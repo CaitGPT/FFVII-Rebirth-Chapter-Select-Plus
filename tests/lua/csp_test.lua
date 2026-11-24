@@ -16,8 +16,7 @@ end
 -- steps ------------------------------------------------------------------------------------------------------------
 test("only vetted steps are offered unless candidates are shown", function()
     local vetted = 0
-    for line in STEPS_TEXT:gmatch("[^
-]+") do if line:find("	vetted	", 1, true) then vetted = vetted + 1 end end
+    for line in STEPS_TEXT:gmatch("[^\n]+") do if line:find("\tvetted\t", 1, true) then vetted = vetted + 1 end end
     eq(steps_module.parse(STEPS_TEXT).count, vetted, "only the vetted steps")
     local s = steps_module.parse(STEPS_TEXT, {show_candidates = true})
     eq(s.count, 149, "all candidates")
