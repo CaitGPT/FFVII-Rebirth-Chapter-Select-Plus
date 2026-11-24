@@ -1,0 +1,6 @@
+csp-log.txt
+__pycache__/
+build/
+*.pak
+*.ucas
+*.utoc
