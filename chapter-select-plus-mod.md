@@ -75,3 +75,18 @@ Steps core (`CaitGPT/FFVII-Rebirth-Story-Steps`, UE4SS folder `StoryStepsCore` a
   after each chapter batch.
 - **Open:** the owner's answer approved the recommendation that included leaving out the 48 Temple of the Ancients
   steps (101 steps), while the plan message names 149. Chapter 13 waits for this to be confirmed.
+
+## Chapter 2 batch (2026-11-24, 13:43–14:20 UTC, evidence `Evidence-20261124h`)
+
+- **Jump checks:** all 10 steps passed the four checks (landed at 0 m, set-up and all 1,068 item counts unchanged,
+  menu free, the step's own objective). `Chapt_0002_120` passed on review: its ~20 s menu lock is over within the
+  core's 30 s re-check.
+- **Vetted (8):** 010, 030, 050, 060, 070, 100, 130, 135.
+- **Held (2):** 110 and 120. The vanilla Chapter Select load after them crashed: after 110 once in two runs, after
+  120 once in one. It is the same call stack (4D716419, `ff7rebirth_+f4a3a3`) as this morning's crashes with core
+  0.1.1. The 0.1.2 ready-wait made it rarer but didn't remove it. No save was damaged: the crash comes before the new
+  chapter's autosave.
+- **This crash blocks the release** until it's understood. A player who uses Chapter Select again after a step
+  could hit it.
+- **Not done yet:** the play-ons (one or two per group, and the outlier 120, whose next objective is the Piko catch, a
+  one-off minigame the owner plays).
