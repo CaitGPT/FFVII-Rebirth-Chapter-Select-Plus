@@ -23,16 +23,15 @@ Steps core (`CaitGPT/FFVII-Rebirth-Story-Steps`, UE4SS folder `StoryStepsCore` a
   - **Fixed in 0.1.2:** 0.1.1 crashed the next Chapter Select load after every jump. The cause was teleporting
     while the game was still replacing the pawn; 0.1.2 waits until the game is ready, and the crashing flow then
     loaded cleanly.
-  - **Fixed in 0.1.3 (not yet tried in the game):** the world origin shifts between regions, so the start point must
-    be resolved live. With stale coordinates the player ended in a black void in Chapter 7.
+  - **Fixed in 0.1.3, proven in the game:** the world origin shifts between regions, so the start point is resolved
+    live. With stale coordinates (0.1.2) the player ended in a black void in Chapter 7. On 0.1.3 the same jump
+    (`Chapt_0007_410`, 2,232 m) placed the player on the start point, and the next Chapter Select load was normal.
 - **The two menu oddities:**
   - **Pause-only after a jump** is the step's own state: `Chapt_0002_120` disables the main menu, and the next step
     re-enables it. No save is written. Per-step acceptance records whether Chapter Select is reachable after a step.
   - **The main menu opening by itself** also happens on a plain Chapter Select arrival, with no jump, on our rig.
     It closes normally. Not caused by CSP.
-- **Not yet proven:** a long open-world jump on 0.1.3 (Chapter 7's `Chapt_0007_410` ended dark in Mount Corel on
-  0.1.2 after the manual fix-up teleport).
 - **CSP must wait for the arrival to settle** before calling the jump: straight after an arrival the core refuses
   with `no_field_control`.
-- **Next:** one game turn with 0.1.3 (the Chapter 7 long jump, Chapter 2 steps), then build the step menu after the
-  vanilla chapter pick (keyboard and pad), then check the steps chapter by chapter.
+- **Next:** build the step menu after the vanilla chapter pick (keyboard and pad), then check the steps chapter by
+  chapter.
