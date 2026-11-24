@@ -27,8 +27,13 @@ Steps core (`CaitGPT/FFVII-Rebirth-Story-Steps`, UE4SS folder `StoryStepsCore` a
     live. With stale coordinates (0.1.2) the player ended in a black void in Chapter 7. On 0.1.3 the same jump
     (`Chapt_0007_410`, 2,232 m) placed the player on the start point, and the next Chapter Select load was normal.
 - **The two menu oddities:**
-  - **Pause-only after a jump** is the step's own state: `Chapt_0002_120` disables the main menu, and the next step
-    re-enables it. No save is written. Per-step acceptance records whether Chapter Select is reachable after a step.
+  - **Pause-only after a jump** came from the early teleport in core 0.1.0/0.1.1 and is gone since 0.1.2. What
+    remains is the game's own:
+    - a ~1 s menu lock after any teleport;
+    - up to ~20 s at `Chapt_0002_120`, whose start point sits inside the first chocobo sighting's "action limit"
+      (forced walk, camera held). This is the owner's slow-walk state, driven by `ActionLimit` rows.
+
+    Core 0.1.5 reports `main_menu` after every jump and never refuses for it. CSP shows the note.
   - **The main menu opening by itself** also happens on a plain Chapter Select arrival, with no jump, on our rig.
     It closes normally. Not caused by CSP.
 - **CSP must wait for the arrival to settle** before calling the jump: straight after an arrival the core refuses
