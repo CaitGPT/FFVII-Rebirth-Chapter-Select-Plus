@@ -54,3 +54,24 @@ Steps core (`CaitGPT/FFVII-Rebirth-Story-Steps`, UE4SS folder `StoryStepsCore` a
     - Backspace isn't read.
     - On the keyboard the clean way out is the first row, "From the start of the chapter".
 - **Next:** check the steps chapter by chapter (vetted steps go in `data/vetted.tsv`, then `tools/build_steps.py`).
+
+## Testing plan (owner, 2026-11-24: "Go with the recommendation")
+
+- **Every step gets an automatic jump check in the game**, scripted to run unattended:
+  1. the vanilla Chapter Select into the chapter;
+  2. the core's jump;
+  3. four checks:
+     - landed on the start point (or placed by the game for a party switch);
+     - levels, stats, gil and items unchanged;
+     - main menu free, or locked where the step is known to lock it;
+     - the step's own objective showing.
+
+  The next step's Chapter Select load also checks that the jump left nothing that crashes the game.
+- **Play on to the next objective** for one or two steps per group (docs/STEP-GROUPS.md in the core) and for every
+  outlier. A play-on that needs a fight or minigame the harness can't handle yet is skipped and marked so, not
+  forced.
+- **A step goes into `data/vetted.tsv`** once its checks pass. Anything that fails is held back and listed.
+- **Order:** the offline grouping first (done: core `docs/STEP-GROUPS.md`), then chapter by chapter, with a report
+  after each chapter batch.
+- **Open:** the owner's answer approved the recommendation that included leaving out the 48 Temple of the Ancients
+  steps (101 steps), while the plan message names 149. Chapter 13 waits for this to be confirmed.
