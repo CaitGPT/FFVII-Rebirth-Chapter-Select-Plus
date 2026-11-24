@@ -57,8 +57,12 @@ local function read_state()
     return {progress = g.progress(), ready = not g.paused() and g.field_control() and g.pawn() ~= nil}
 end
 
-local last_trigger_check = 0
-LoopAsync(200, function()
+-- 50 ms while the step menu is open (a quick tap of B lasts ~100 ms), 200 ms otherwise.
+local last_trigger_check, last_idle = 0, 0
+LoopAsync(50, function()
+    local now = game.now()
+    if not menu:is_open() and not requested and now - last_idle < 0.2 then return false end
+    last_idle = now
     ExecuteInGameThread(function()
         local ok, err = pcall(function()
             local now = game.now()

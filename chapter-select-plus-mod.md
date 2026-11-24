@@ -40,5 +40,17 @@ Steps core (`CaitGPT/FFVII-Rebirth-Story-Steps`, UE4SS folder `StoryStepsCore` a
 - **CSP must wait for the arrival to settle** before calling the jump: straight after an arrival the core refuses
   with `no_field_control`.
 - **Still open:** walking into the Turks zone (the route was blocked ~50 m out; the menu stayed free).
-- **Next:** build the step menu after the vanilla chapter pick (keyboard and pad), then check the steps chapter by
-  chapter.
+- **The step menu works in the game (2026-11-24, 13:19–13:35 UTC, evidence
+  `D:\FF7RebirthModding\Mods\ChapterSelectPlus\Evidence-20261124g`):**
+  - After the vanilla Chapter Select (Chapter 2), the list opened by itself in the game's own window.
+  - **Keyboard:** arrows and Enter picked "Kalm: climb the tower", the confirmation appeared, and the step started
+    (core jump ok, teleport, 0 m from the start, menu free).
+  - **Pad:** D-pad and A picked and started "Kalm: escape to the inn" (ok). B goes back from the confirmation, B on
+    the first page closes the list, and F8 reopens it at the chapter's start.
+  - **Fixed after the test:** the menu now samples every 50 ms while open (at 200 ms a short B could be missed), and
+    labels start with a capital.
+  - **Known:**
+    - Esc closes the list, but the game then opens its own main menu (Esc's own key; it can't be closed from Lua).
+    - Backspace isn't read.
+    - On the keyboard the clean way out is the first row, "From the start of the chapter".
+- **Next:** check the steps chapter by chapter (vetted steps go in `data/vetted.tsv`, then `tools/build_steps.py`).
