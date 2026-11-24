@@ -19,9 +19,20 @@ Steps core (`CaitGPT/FFVII-Rebirth-Story-Steps`, UE4SS folder `StoryStepsCore` a
 
 - Feasibility and probes: `chapter-select-plus-feasibility.md` on FFVII-Modding branch
   `claude/chapter-select-plus-4b459b` (§6 probes, §8 Stage 0b, the scope proposal beside it).
-- Core 0.1.0 ran in the game on 2026-11-24. 0.1.1 has the fixes from that turn and still needs a game turn.
-- **Release blockers to clear:**
-  - after a jump without a chapter reset, Esc opened only Pause;
-  - after the Mythril Mine jump, the main menu opened by itself.
-- **Next:** prove core 0.1.1, investigate both oddities, then build the step menu after the vanilla chapter pick
-  (keyboard and pad), then check the steps chapter by chapter.
+- **Core in the game (2026-11-24, second turn; details in the core's `docs/CORE.md`):**
+  - **Fixed in 0.1.2:** 0.1.1 crashed the next Chapter Select load after every jump. The cause was teleporting
+    while the game was still replacing the pawn; 0.1.2 waits until the game is ready, and the crashing flow then
+    loaded cleanly.
+  - **Fixed in 0.1.3 (not yet tried in the game):** the world origin shifts between regions, so the start point must
+    be resolved live. With stale coordinates the player ended in a black void in Chapter 7.
+- **The two menu oddities:**
+  - **Pause-only after a jump** is the step's own state: `Chapt_0002_120` disables the main menu, and the next step
+    re-enables it. No save is written. Per-step acceptance records whether Chapter Select is reachable after a step.
+  - **The main menu opening by itself** also happens on a plain Chapter Select arrival, with no jump, on our rig.
+    It closes normally. Not caused by CSP.
+- **Not yet proven:** a long open-world jump on 0.1.3 (Chapter 7's `Chapt_0007_410` ended dark in Mount Corel on
+  0.1.2 after the manual fix-up teleport).
+- **CSP must wait for the arrival to settle** before calling the jump: straight after an arrival the core refuses
+  with `no_field_control`.
+- **Next:** one game turn with 0.1.3 (the Chapter 7 long jump, Chapter 2 steps), then build the step menu after the
+  vanilla chapter pick (keyboard and pad), then check the steps chapter by chapter.
