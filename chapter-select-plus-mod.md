@@ -34,9 +34,11 @@ Steps core (`CaitGPT/FFVII-Rebirth-Story-Steps`, UE4SS folder `StoryStepsCore` a
       (forced walk, camera held). This is the owner's slow-walk state, driven by `ActionLimit` rows.
 
     Core 0.1.5 reports `main_menu` after every jump and never refuses for it. CSP shows the note.
-  - **The main menu opening by itself** also happens on a plain Chapter Select arrival, with no jump, on our rig.
-    It closes normally. Not caused by CSP.
+  - **The main menu opening by itself** is the test harness's cutscene auto-skip. It presses Menu to skip a scene
+    and leaves the main menu open when there's nothing to skip; its own log matches every case. Reported as
+    CaitGPT/FFVII-Modding#799. Not CSP, not the game.
 - **CSP must wait for the arrival to settle** before calling the jump: straight after an arrival the core refuses
   with `no_field_control`.
+- **Still open:** walking into the Turks zone (the route was blocked ~50 m out; the menu stayed free).
 - **Next:** build the step menu after the vanilla chapter pick (keyboard and pad), then check the steps chapter by
   chapter.
