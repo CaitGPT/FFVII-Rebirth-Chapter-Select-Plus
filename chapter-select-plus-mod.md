@@ -4,7 +4,9 @@ The vanilla Chapter Select, extended to the story steps inside each chapter. The
 the player's save carries on from the chosen step with their levels, gear and items. It is built on the shared Story
 Steps core (`CaitGPT/FFVII-Rebirth-Story-Steps`, UE4SS folder `StoryStepsCore` and the shared pak `StoryStepsCore_P`).
 
-## Scope of 1.0 (owner, 2026-11-24: "Widen to 149")
+## Scope of 1.0: superseded (see "Scope change" below)
+
+Earlier (owner, 2026-11-24: "Widen to 149"):
 
 - **In:** the 149 open-world and town steps on their chapter's level with a known start point. They ship in chapter
   batches, and each step is checked in the game before it ships.
@@ -90,3 +92,18 @@ Steps core (`CaitGPT/FFVII-Rebirth-Story-Steps`, UE4SS folder `StoryStepsCore` a
   could hit it.
 - **Not done yet:** the play-ons (one or two per group, and the outlier 120, whose next objective is the Piko catch, a
   one-off minigame the owner plays).
+
+## Scope change (owner, 2026-11-24: "I want to get every step working before we release")
+
+- **The release scope is every real story step**, not the 149: the Temple of the Ancients, the interiors (34), the
+  other levels such as Midgar and the Gold Saucer (51), the unread start points (25) and the whistle-gap steps.
+  Nothing releases until all of them work.
+- **The testing plan is unchanged:** an automatic check for every step, plus playing on to the next objective for
+  the sample and the outliers.
+- **Order:**
+  1. the Chapter Select crash first (it blocks everything);
+  2. then the chapters, taking the hard groups as they come: read the missing start points; placement in interiors
+     and on other levels (load first, then teleport); the Temple of the Ancients;
+  3. the whistle: options (compatible builds of Junon Colosseum and No Popups carrying the redirect, or a single
+     shared table build) go to the parent before anything is built;
+  4. anything that needs the owner (for example the Piko catch play-on) is marked, and work goes on with the rest.
