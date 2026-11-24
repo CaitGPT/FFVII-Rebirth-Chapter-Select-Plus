@@ -36,7 +36,8 @@ def read_vetted(path: Path) -> set[str]:
 
 def short_label(label: str) -> str:
     """'Ch2 Kalm: climb the tower' -> 'Kalm: climb the tower' (the window already names the chapter)."""
-    return re.sub(r"^Ch\d+\s+", "", label).strip()
+    text = re.sub(r"^Ch\d+\s+", "", label).strip()
+    return text[:1].upper() + text[1:]
 
 
 def build(core: Path, vetted: set[str]) -> list[dict]:
