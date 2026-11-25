@@ -4,7 +4,10 @@
 -- choose(index) takes the 0-based row the window returned (nil: closed with no choice) and returns an action:
 --   {kind="show"}            show the model's current window
 --   {kind="jump", step=...}  start the step
---   {kind="close"}           close the menu, the player stays at the chapter start
+--   {kind="stay"}            "From the start of the chapter" (in the field: close; on Chapter Select: the chapter)
+--   {kind="close"}           close the menu, nothing started
+-- location: opened from the vanilla Chapter Select (the expand button); the step starts through the game's own
+-- location jump, with Chapter Select's usual questions.
 local M = {}
 M.__index = M
 M.PAGE = 10
@@ -16,6 +19,8 @@ M.TEXT = {
     more = "Later steps...",
     earlier = "Earlier steps...",
     confirm_body = "Continue the story from:\n%s\n\nYour levels, gear and items stay as they are, as with Chapter Select.",
+    confirm_body_location = "Continue the story from:\n%s\n\nChapter Select's usual questions come next. Your levels, "
+        .. "gear and items stay as they are.",
     start = "Start here",
     back = "Back",
     ok = "OK",
@@ -40,12 +45,22 @@ M.REASONS = {
     no_gather_route = "This step isn't ready yet: it can't bring your party along.",
     gather_failed = "Your party didn't join you, so the step wasn't started. Use Chapter Select before you save.",
     party_left_behind = "Your party was left behind. Don't save: use Chapter Select to start the chapter again.",
+    -- From Chapter Select (the game's own location jump, Story Steps core 0.2.0).
+    chapter_select_closed = "Open Chapter Select from the main menu first.",
+    pak_without_location_rows = "Story Steps data is out of date. Reinstall Chapter Select Plus.",
+    no_location_jump_row = "Story Steps data is out of date. Reinstall Chapter Select Plus.",
+    location_jump_not_seen = "Chapter Select didn't start the step. Close the menu and try again.",
+    wrong_row_jumped = "A different step started. Use Chapter Select again before you save.",
+    apply_failed = "The step's story state wasn't set. Use Chapter Select again before you save.",
 }
+-- Reasons that need no message: the player backed out of Chapter Select's questions.
+M.QUIET = {location_jump_cancelled = true}
 M.FALLBACK = "Couldn't start that step (%s)."
 M.MENU_LOCKED = "The main menu opens again once you walk on or the next scene or fight has started."
 
-function M.new(chapter_no, steps)
-    return setmetatable({chapter_no = chapter_no, steps = steps, page = 1, screen = "list", pick = nil, msg = nil}, M)
+function M.new(chapter_no, steps, location)
+    return setmetatable({chapter_no = chapter_no, steps = steps, location = location == true, page = 1, screen = "list",
+        pick = nil, msg = nil}, M)
 end
 
 function M:pages() return math.max(1, math.ceil(#self.steps / M.PAGE)) end
@@ -53,7 +68,8 @@ function M:pages() return math.max(1, math.ceil(#self.steps / M.PAGE)) end
 -- The window to show now: {screen=, body=, options={...}}. On the list screen, rows map to self.rows.
 function M:window()
     if self.screen == "confirm" then
-        return {screen = "confirm", body = string.format(M.TEXT.confirm_body, self.pick.label),
+        local text = self.location and M.TEXT.confirm_body_location or M.TEXT.confirm_body
+        return {screen = "confirm", body = string.format(text, self.pick.label),
             options = {M.TEXT.start, M.TEXT.back}}
     end
     if self.screen == "message" then
@@ -88,7 +104,8 @@ function M:choose(index)
     end
     if not self.rows then self:window() end
     local row = self.rows[index + 1]
-    if not row or row.kind == "stay" then return {kind = "close"} end
+    if not row then return {kind = "close"} end
+    if row.kind == "stay" then return {kind = "stay"} end
     if row.kind == "page" then self.page = row.to; return {kind = "show"} end
     self.pick, self.screen = row.step, "confirm"
     return {kind = "show"}
@@ -98,6 +115,7 @@ end
 function M:result(r)
     local parts = {}
     if not r.ok then
+        if M.QUIET[r.reason] then return nil end
         parts[#parts + 1] = M.REASONS[r.reason] or string.format(M.FALLBACK, tostring(r.reason))
     else
         if r.main_menu == "locked" then parts[#parts + 1] = M.MENU_LOCKED end

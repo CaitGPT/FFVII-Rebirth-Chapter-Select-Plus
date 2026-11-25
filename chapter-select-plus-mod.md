@@ -138,3 +138,20 @@ Earlier (owner, 2026-11-24: "Widen to 149"):
 - Fewer actions per step: no save loads between steps (only at the start of a run or after a crash), one Chapter
   Select per step (CSP always jumps from the chapter's start), waits for conditions instead of fixed sleeps,
   screenshots on failure only.
+
+## The steps page on Chapter Select (owner, 2026-11-25: "Expand button")
+
+- **Design:** in the vanilla Chapter Select, highlight a chapter and press the expand button (pad Y, keyboard F by
+  default; `expand_keys=` in settings.txt) to open that chapter's steps on a page of their own, named by step, paged
+  ten at a time. Never one long list. Confirm on a chapter stays vanilla. "From the start of the chapter" on the page
+  presses the chapter as Confirm would.
+- **How a step starts:** the Story Steps core's location jump (core 0.2.0): CSP presses the step's hidden row, the
+  game asks its usual questions (keep progress, difficulty), then loads straight into the step under its own loading
+  screen. One load, no chapter-start load first. The pak's 374 extra rows are hidden each time the list opens.
+- **Replaced:** the step list that opened by itself after a chapter's start loaded. F8 at a chapter's start still
+  offers the list in the field (the core's teleport jump).
+- **Why not Confirm or inline rows:** a Lua hook can't stop the vanilla press (Confirm always opens the reset
+  question), and the list's extra rows show the chapter's own title (seen: "Chapter 10 Watcher of the Vale" 23 times).
+- **Owed in the game:** the choice window over the Chapter Select menu; which keys the menu leaves free (Y/F
+  assumed); the highlight hook firing on open; the whole flow by keyboard and by pad. Vetting so far used the
+  teleport jump: steps started this way need the location jump vetted (no gather routes needed).

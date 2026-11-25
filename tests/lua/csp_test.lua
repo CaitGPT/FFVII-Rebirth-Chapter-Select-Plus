@@ -1,7 +1,7 @@
 -- Offline tests for Chapter Select Plus. STEPS_TEXT is set by the runner to the generated steps.tsv.
 local steps_module = require("csp.steps")
 local model_module = require("csp.model")
-local trigger_module = require("csp.trigger")
+local browse_module = require("csp.browse")
 local menu_module = require("csp.menu")
 
 local results = {}
@@ -64,9 +64,9 @@ test("picking a step asks first; Back returns to the list; Start jumps", functio
     local a = m:choose(0)
     eq(a.kind, "jump"); eq(a.step.row, "S2")
 end)
-test("stay, or closing the first page, closes the menu", function()
+test("stay picks the chapter's start; closing the first page closes the menu", function()
     local m = model_module.new(2, fake_steps(3)); m:window()
-    eq(m:choose(0).kind, "close")
+    eq(m:choose(0).kind, "stay")
     m = model_module.new(2, fake_steps(3)); m:window()
     eq(m:choose(nil).kind, "close")
 end)
@@ -79,22 +79,22 @@ test("results: failures and a locked menu get a message, a clean jump none", fun
     eq(m:choose(0).kind, "close", "OK on a message closes")
 end)
 
--- trigger ----------------------------------------------------------------------------------------------------------
-test("trigger: offers the picked chapter once it has started and stayed ready", function()
-    local t = trigger_module.new(function(n) return n * 1000 end)
-    eq(t:tick(0, {progress = 12980, ready = true}), nil, "nothing pending")
-    t:on_pressed(1, 10) -- cell 1 = Chapter 2
-    eq(t:tick(11, {progress = 12980, ready = true}), nil, "still loading")
-    eq(t:tick(40, {progress = 2000, ready = false}), nil, "arrived, not ready")
-    eq(t:tick(41, {progress = 2000, ready = true}), nil, "ready, not long enough")
-    eq(t:tick(44, {progress = 2000, ready = true}), 2, "offered")
-    eq(t:tick(45, {progress = 2000, ready = true}), nil, "only once")
+-- browse (the expand button on Chapter Select) -------------------------------------------------------------------
+test("browse: the expand key opens the highlighted chapter, once per press", function()
+    local b = browse_module.new()
+    eq(b:tick(false, true), nil, "Chapter Select closed")
+    b:on_highlight(3)
+    eq(b:tick(true, true), nil, "a key already held when the list is first seen is not a press")
+    eq(b:tick(true, false), nil)
+    eq(b:tick(true, true), 4, "cell 3 = Chapter 4")
+    eq(b:tick(true, true), nil, "held: not again")
+    b:on_highlight(20); eq(b:tick(true, false), nil); eq(b:tick(true, true), nil, "not a vanilla chapter cell")
 end)
-test("trigger: a pick that leads nowhere expires", function()
-    local t = trigger_module.new(function(n) return n * 1000 end)
-    t:on_pressed(2, 0)
-    eq(t:tick(trigger_module.EXPIRE_S + 1, {progress = 3000, ready = true}), nil)
-    eq(t.pending, nil)
+test("browse: drawing a cell past the chapters asks for the location rows to be hidden; closing resets", function()
+    local b = browse_module.new()
+    b:on_setup(5); eq(b.need_hide, false); eq(b.active, true)
+    b:on_setup(14); eq(b.need_hide, true)
+    b:tick(false, false); eq(b.active, false); eq(b.need_hide, false); eq(b.cell, nil)
 end)
 
 -- menu -------------------------------------------------------------------------------------------------------------
@@ -115,6 +115,13 @@ local function fake_core(result, check_reason)
     function c:allows() return true end
     function c:check(row) if check_reason then return nil, check_reason end return {row = row} end
     function c:jump(row, opts, cb) c.jumps[#c.jumps + 1] = row; cb(result or {ok = true, main_menu = "enabled"}) end
+    function c:check_location(row) if check_reason then return nil, check_reason end return {row = row} end
+    function c:jump_via_location(row, opts, cb)
+        c.location_jumps[#c.location_jumps + 1] = row; c.waiting = cb
+    end
+    function c:cancel_location_jump() c.cancelled = true end
+    c.location_jumps, c.presses = {}, {}
+    c.game = {cs_press = function(i) c.presses[#c.presses + 1] = i; return true end}
     return c
 end
 local function steps_of(n) return {of = function() return fake_steps(n) end} end
@@ -162,6 +169,32 @@ test("menu: nothing to offer, or a pending rematch, opens nothing", function()
     local c = fake_core(); function c:allows() return false, "return_pending" end
     m = menu_module.new({game = g, core = c, steps = steps_of(3)})
     eq(m:open(2), false); eq(#g.shown, 0)
+end)
+test("menu from Chapter Select: a step starts by the location jump, unpaused by nobody", function()
+    local g, c = fake_game(), fake_core()
+    g.paused_flag = true -- Chapter Select pauses the game
+    local m = menu_module.new({game = g, core = c, steps = steps_of(3)})
+    assert(m:open(4, {location = true, cell = 3}), "opened")
+    assert(g.open.body:find("Chapter 4", 1, true), g.open.body)
+    g.picked = 1; m:tick(1)
+    assert(g.open.body:find("usual questions", 1, true), "location wording: " .. g.open.body)
+    g.picked = 0; m:tick(2); m:tick(2.6)
+    eq(c.location_jumps[1], "S1"); eq(#c.jumps, 0, "no teleport jump"); eq(g.paused_flag, true, "left as the game had it")
+    m:cancel_waiting_jump(); eq(c.cancelled, true, "browsing again ends the wait")
+    c.waiting({ok = false, reason = "location_jump_cancelled"})
+    eq(m:is_open(), false, "backing out of the questions says nothing")
+end)
+test("menu from Chapter Select: 'From the start of the chapter' presses the chapter", function()
+    local g, c = fake_game(), fake_core()
+    local m = menu_module.new({game = g, core = c, steps = steps_of(3)})
+    m:open(4, {location = true, cell = 3}); g.picked = 0; m:tick(1)
+    eq(m:is_open(), false); eq(c.presses[1], 3)
+end)
+test("menu from Chapter Select: a refused location check shows the reason", function()
+    local g, c = fake_game(), fake_core(nil, "pak_without_location_rows")
+    local m = menu_module.new({game = g, core = c, steps = steps_of(3)})
+    m:open(4, {location = true, cell = 3}); g.picked = 1; m:tick(1); g.picked = 0; m:tick(2); m:tick(3)
+    eq(#c.location_jumps, 0); eq(g.open.body, model_module.REASONS.pak_without_location_rows)
 end)
 
 return table.concat(results, "\n")

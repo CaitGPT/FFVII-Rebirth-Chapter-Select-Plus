@@ -15,17 +15,28 @@ end
 
 function M:is_open() return self.model ~= nil end
 
-function M:open(chapter_no)
+-- opts.location: opened from the vanilla Chapter Select (the expand button) with opts.cell the chapter's cell; steps
+-- start through the game's own location jump (core:jump_via_location) and "From the start of the chapter" picks the
+-- chapter there. Without it: in the field at the chapter's start (F8), steps start by the core's teleport jump.
+function M:open(chapter_no, opts)
     if self.model then return false end
+    opts = opts or {}
     local steps = self.steps:of(chapter_no)
     if #steps == 0 then self.log("open\tchapter " .. chapter_no .. ": no steps offered"); return false end
     local ok, why = self.core:allows("csp_menu")
     if not ok then self.log("open\trefused: " .. tostring(why)); return false end
-    self.model = model_module.new(chapter_no, steps)
-    if not self.game.paused() then self.paused_by_us = self.game.pause(true) end
+    self.location, self.cell = opts.location == true, opts.cell
+    self.model = model_module.new(chapter_no, steps, self.location)
+    -- Chapter Select already pauses the game.
+    if not self.location and not self.game.paused() then self.paused_by_us = self.game.pause(true) end
     self.back_was = nil
-    self.log("open\tchapter " .. chapter_no .. ", " .. #steps .. " steps")
+    self.log("open\tchapter " .. chapter_no .. ", " .. #steps .. " steps" .. (self.location and ", from Chapter Select" or ""))
     return self:show()
+end
+
+-- The player is browsing Chapter Select again while a location jump waits on its questions: end that wait.
+function M:cancel_waiting_jump()
+    if self.jumping and self.location and self.core.cancel_location_jump then self.core:cancel_location_jump() end
 end
 
 function M:show()
@@ -49,6 +60,16 @@ function M:on_closed(choice)
     self.log("chosen\t" .. tostring(choice) .. "\t" .. action.kind)
     if action.kind == "show" then return self:show() end
     if action.kind == "close" then return self:close("closed") end
+    if action.kind == "stay" then
+        local location, cell, g = self.location, self.cell, self.core.game
+        self:close("stay")
+        -- From Chapter Select: the chapter itself, as Confirm on it would (the vanilla questions follow).
+        if location and cell and g and g.cs_press then
+            local ok, err = g.cs_press(cell)
+            self.log("stay\tchapter cell " .. tostring(cell) .. (ok and "" or (" failed: " .. tostring(err))))
+        end
+        return
+    end
     if action.kind == "jump" then
         local step = action.step
         self.window = nil
@@ -61,16 +82,19 @@ end
 function M:start_jump()
     local step = self.pending_step
     self.pending_step, self.jump_at = nil, nil
-    local ok, why, detail = self.core:check(step.row)
+    local ok, why, detail
+    if self.location then ok, why, detail = self.core:check_location(step.row)
+    else ok, why, detail = self.core:check(step.row) end
     if not ok then
         self.log("jump\trefused " .. step.row .. ": " .. tostring(why) .. " " .. tostring(detail))
         self.model:result({ok = false, reason = why})
-        if not self.game.paused() then self.paused_by_us = self.game.pause(true) end
+        if not self.location and not self.game.paused() then self.paused_by_us = self.game.pause(true) end
         return self:show()
     end
     self.jumping = true
-    self.log("jump\tstart " .. step.row)
-    self.core:jump(step.row, nil, function(r)
+    self.log("jump\tstart " .. step.row .. (self.location and " (location jump)" or ""))
+    local start = self.location and self.core.jump_via_location or self.core.jump
+    start(self.core, step.row, nil, function(r)
         self.jumping = false
         self.log(string.format("jump\t%s %s %s placed_by=%s start_m=%s main_menu=%s", step.row,
             r.ok and "ok" or "failed", tostring(r.reason or ""), tostring(r.placed_by), tostring(r.start_m),
