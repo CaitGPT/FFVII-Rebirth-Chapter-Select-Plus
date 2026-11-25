@@ -107,3 +107,32 @@ Earlier (owner, 2026-11-24: "Widen to 149"):
   3. the whistle: options (compatible builds of Junon Colosseum and No Popups carrying the redirect, or a single
      shared table build) go to the parent before anything is built;
   4. anything that needs the owner (for example the Piko catch play-on) is marked, and work goes on with the rest.
+
+## The crash after some jumps, fixed in core 0.1.6 (2026-11-24/25)
+
+- Cause: a step whose party set-up doesn't run where the player is leaves the party at the chapter's opening spots;
+  once that area unloads, the next save-data export (Chapter Select or a save) can crash. Details in the core's
+  `docs/CORE.md`.
+- Core 0.1.6: every step needs a confirmed gather route (`data/gather.tsv`): `self`, or a step whose set-up brings the
+  party, jumped to first. No route: refused (`no_gather_route`). A party member over 200 m away after placement fails
+  the jump (`party_left_behind`). CSP 0.1.0 now needs core 0.1.6 and explains the three new refusals.
+- Checked: 110 and 120 through 100, 4 Chapter Selects and 3-4 test saves each, no crash (Evidence-20261125).
+- Steps with no party set-up at or before them (all of Chapters 3 and 13, most of 8, some of 1, 4, 12 and 14) are
+  tried with their own jump first; the guard decides. The game's own location jump (probe LJ1, built, untried) is the
+  fallback for steps that strand the party.
+
+## Vetting rules (owner, 2026-11-25)
+
+- **One round per step:** the core's jump from the chapter's start, then items, set-up, progress, objective, main
+  menu, party distances (all must read positively), a test save to slot 10, and a vanilla Chapter Select back to the
+  chapter's start (exit 0, progress back, no crash). **Three rounds** when round 1 looks off: a party member over
+  30 m away, an arrival over 120 s, or a warning.
+- **Fail loudly:** a missing reading, a timeout, a refused action, an unexpected screen or a non-zero exit is a
+  failure. A failing step is held with its reason and a screenshot; the run goes on only if a Chapter Select brings the
+  game back to the chapter's start cleanly. A crash always stops the run.
+- Tool: `Stage0b/vet3.py` (outside the repos). Self-test: the core's guard flagged party members moved 1 km away;
+  vet3's party decision checked on the recorded readings (stranded fails, gathered passes, unreadable fails). The plain
+  jump to 120 gathered the party 3 of 3 on 2026-11-25 (unexplained), so it no longer serves as the known-bad case.
+- Fewer actions per step: no save loads between steps (only at the start of a run or after a crash), one Chapter
+  Select per step (CSP always jumps from the chapter's start), waits for conditions instead of fixed sleeps,
+  screenshots on failure only.
