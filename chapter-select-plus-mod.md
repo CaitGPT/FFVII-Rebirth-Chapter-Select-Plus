@@ -131,8 +131,10 @@ Earlier (owner, 2026-11-24: "Widen to 149"):
   failure. A failing step is held with its reason and a screenshot; the run goes on only if a Chapter Select brings the
   game back to the chapter's start cleanly. A crash always stops the run.
 - Tool: `Stage0b/vet3.py` (outside the repos). Self-test: the core's guard flagged party members moved 1 km away;
-  vet3's party decision checked on the recorded readings (stranded fails, gathered passes, unreadable fails). The plain
-  jump to 120 gathered the party 3 of 3 on 2026-11-25 (unexplained), so it no longer serves as the known-bad case.
+  vet3's party decision checked on the recorded readings (stranded fails, gathered passes, unreadable fails). "Plain"
+  jumps to 120 seemed to gather the party on 2026-11-25; the cause was the tool: its `self` route didn't send
+  `gather=self`, so the core used the catalogue's route through 100. Fixed (vet3, core test a0a8f99); the real
+  known-bad self-test is rerun after the Chapter 2 batch.
 - Fewer actions per step: no save loads between steps (only at the start of a run or after a crash), one Chapter
   Select per step (CSP always jumps from the chapter's start), waits for conditions instead of fixed sleeps,
   screenshots on failure only.
