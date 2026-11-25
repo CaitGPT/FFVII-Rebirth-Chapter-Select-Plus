@@ -36,6 +36,10 @@ M.REASONS = {
     placed_far_from_start = "The step started, but you weren't placed at its start. Check where you are before you save.",
     setup_changed = "The step started, but something of yours changed. Please report it.",
     jump_stalled = "The step didn't finish starting. Check where you are before you save.",
+    -- The party left behind (Story Steps core 0.1.6): saving in that state can crash the game.
+    no_gather_route = "This step isn't ready yet: it can't bring your party along.",
+    gather_failed = "Your party didn't join you, so the step wasn't started. Use Chapter Select before you save.",
+    party_left_behind = "Your party was left behind. Don't save: use Chapter Select to start the chapter again.",
 }
 M.FALLBACK = "Couldn't start that step (%s)."
 M.MENU_LOCKED = "The main menu opens again once you walk on or the next scene or fight has started."
