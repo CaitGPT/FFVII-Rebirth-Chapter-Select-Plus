@@ -1,3 +1,1 @@
 # Steps held back from release, with the reason. Columns: row, date, reason.
-Chapt_0002_110	2026-11-24	checks passed twice, but the next Chapter Select load crashed after one of the two runs (EXCEPTION_ACCESS_VIOLATION, call stack 4D716419)
-Chapt_0002_120	2026-11-24	checks passed (the menu lock is over within the core's 30 s re-check), but the next Chapter Select load crashed (call stack 4D716419)
