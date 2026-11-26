@@ -141,7 +141,7 @@ Earlier (owner, 2026-11-24: "Widen to 149"):
 
 ## The steps page on Chapter Select (owner, 2026-11-25: "Expand button")
 
-- **Design:** in the vanilla Chapter Select, highlight a chapter and press the expand button (pad Y, keyboard F by
+- **Design:** in the vanilla Chapter Select, highlight a chapter and press the expand button (pad Y, keyboard Tab by
   default; `expand_keys=` in settings.txt) to open that chapter's steps on a page of their own, named by step, paged
   ten at a time. Never one long list. Confirm on a chapter stays vanilla. "From the start of the chapter" on the page
   presses the chapter as Confirm would.

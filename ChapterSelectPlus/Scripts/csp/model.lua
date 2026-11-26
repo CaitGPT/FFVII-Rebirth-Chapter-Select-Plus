@@ -24,6 +24,7 @@ M.TEXT = {
     start = "Start here",
     back = "Back",
     ok = "OK",
+    no_steps = "Chapter %d has no story steps to choose from yet.",
 }
 
 -- Messages for a jump that didn't happen or needs a word (reasons from the Story Steps core's jump).

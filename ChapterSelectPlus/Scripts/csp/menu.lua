@@ -5,7 +5,9 @@ local model_module = require("csp.model")
 
 local M = {}
 M.__index = M
-M.BACK_KEYS = {"Gamepad_FaceButton_Right", "Escape", "BackSpace"} -- B on the pad; Esc and Backspace on the keyboard
+M.BACK_KEYS = {"Gamepad_FaceButton_Right"} -- B on the pad (read by polling)
+-- Esc and Backspace: the keyboard isn't readable by polling while a menu has the focus (2026-11-26), so main.lua
+-- binds them (UE4SS RegisterKeyBind) and calls back_key().
 M.JUMP_DELAY = 0.5 -- seconds between closing the window (unpausing) and asking the core to jump
 
 function M.new(deps)
@@ -15,6 +17,9 @@ end
 
 function M:is_open() return self.model ~= nil end
 
+-- A keyboard back key (Esc, Backspace) was pressed: handled on the next tick while a window is up.
+function M:back_key() if self.model and self.window then self.kb_back = true end end
+
 -- opts.location: opened from the vanilla Chapter Select (the expand button) with opts.cell the chapter's cell; steps
 -- start through the game's own location jump (core:jump_via_location) and "From the start of the chapter" picks the
 -- chapter there. Without it: in the field at the chapter's start (F8), steps start by the core's teleport jump.
@@ -22,14 +27,18 @@ function M:open(chapter_no, opts)
     if self.model then return false end
     opts = opts or {}
     local steps = self.steps:of(chapter_no)
-    if #steps == 0 then self.log("open\tchapter " .. chapter_no .. ": no steps offered"); return false end
+    if #steps == 0 and not opts.location then
+        self.log("open\tchapter " .. chapter_no .. ": no steps offered"); return false
+    end
     local ok, why = self.core:allows("csp_menu")
     if not ok then self.log("open\trefused: " .. tostring(why)); return false end
     self.location, self.cell = opts.location == true, opts.cell
     self.model = model_module.new(chapter_no, steps, self.location)
+    -- From Chapter Select, the expand button on a chapter with nothing to offer says so (the press isn't lost).
+    if #steps == 0 then self.model:message(string.format(model_module.TEXT.no_steps, chapter_no)) end
     -- Chapter Select already pauses the game.
     if not self.location and not self.game.paused() then self.paused_by_us = self.game.pause(true) end
-    self.back_was = nil
+    self.back_was, self.kb_back = nil, false
     self.log("open\tchapter " .. chapter_no .. ", " .. #steps .. " steps" .. (self.location and ", from Chapter Select" or ""))
     return self:show()
 end
@@ -123,7 +132,9 @@ function M:tick(now)
     end
     -- Back (B, Esc, Backspace): pressed after being up. The window doesn't close on these keys itself.
     local down = next(self.game.system_keys_down(M.BACK_KEYS)) ~= nil
-    if down and self.back_was == false then
+    local kb = self.kb_back
+    self.kb_back = false
+    if (down and self.back_was == false) or kb then
         self.game.hide(self.window)
         self.log("back\tkey")
         self:on_closed(nil)
