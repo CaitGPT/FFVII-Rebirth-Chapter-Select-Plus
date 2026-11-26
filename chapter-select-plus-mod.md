@@ -219,3 +219,10 @@ Story menu shows them.
   reset the profile (gil 6,746 -> 0, every member's stats to base). Off in the pak; the whistle gap stays open.
 - **Harness:** redeployed at c97f2376 (MCP). The exporter samplers were not installed: `Install-PersistentSamplers.ps1`
   refuses because `FF7RNavigationProbe` is disabled in this rig's mods.txt (the coordinator's call).
+- **Chapter 2 re-vetted on the location-jump path (vet3 `VET_MODE=location`, the steps page's path):** 7 of the 10
+  pass (010, 030, 050, 060 and 110 with 3 rounds each, for the party scattered around Kalm by the story, 83-125 m, and
+  110's 125 s arrival; 070 and 100 with one). Each round: the jump, items and set-up unchanged, progress, the game's
+  objective equal to the step's official Story step, main menu, party, a test save and a Chapter Select, no crash.
+  120, 130 and 135 next turn (`Evidence-20261126b/vet3-ch2-lj.tsv`).
+- **Tool fixes on the way:** vet3's party reading replaced the driver's probe (the next jump ran the wrong probe);
+  `tasklist` answering empty for a moment read as a crash. Both fixed in `Stage0b`.
