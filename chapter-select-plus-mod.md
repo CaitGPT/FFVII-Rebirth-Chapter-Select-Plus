@@ -226,3 +226,26 @@ Story menu shows them.
   120, 130 and 135 next turn (`Evidence-20261126b/vet3-ch2-lj.tsv`).
 - **Tool fixes on the way:** vet3's party reading replaced the driver's probe (the next jump ran the wrong probe);
   `tasklist` answering empty for a moment read as a crash. Both fixed in `Stage0b`.
+
+### Game turn 2026-11-26 (05:17-06:36 UTC, evidence `Evidence-20261126c`): Chapter 2 done, Chapter 3 begun, footage
+
+- **Chapter 2 passes on the location-jump path, all 10 steps** (120, 130 and 135 this turn, one round each; the other
+  seven last turn). `data/vetted.tsv` now carries the location-path evidence for each.
+- **Chapter 3:** 020, 030 and 040 pass with 3 rounds each. 020 and 030: Barret and Red XIII stand where the story puts
+  them (528 m and 247 m; `data/elsewhere.tsv` in the core); 040: both 49 m off. The core accepted those placements;
+  the test tool (vet3) now reads the catalogue's `elsewhere` too and counts such members toward the 3-round rule.
+- **Held: `Chapt_0003_050` (Barret's part).** It arrives with the main menu locked: pausing shows only Resume, still
+  locked 5 min later, so Chapter Select can't be reached until the segment moves on. The Mythril Mine's tables set
+  camera limits over Barret's part (`lim1230_Barret_Long`, look-at on Cloud, 500 m interest radius; action type 207
+  in `Action.csv`), so vanilla very likely locks it there too. To confirm against a vanilla save at that point before
+  it is offered. Recovered by force-closing and reloading the Chapter 12 save. 060-090 next turn.
+- **Footage (Mod Demo, recording active):** Chapter Select, Y on Chapter 2 (the steps page with the official names,
+  pictures and summaries), down to "A Date with Aerith", Confirm, the vanilla questions, the loading screen, Cloud at
+  the clock tower stairs in Kalm (core check ok, 1 m from the start, main menu enabled). **2026-11-26 06:32:28Z to
+  06:35:08Z.** No production test event: registration was refused because Boss Rematch's test from 05:09Z ("Relive
+  Memories at Chadley's machine") was still open in the harness. Cut by time from the session recording.
+- **Scope in the steps list:** `tools/build_steps.py` now follows the owner's "every real story step" (2026-11-26):
+  262 non-developer steps with a location-jump row, interiors and other levels included (was the 149 open-world
+  steps). 13 vetted.
+- **Tool fixes:** vet3 looks again 5 s later before deciding Chapter Select didn't open (it drew late after a test
+  save at 040).

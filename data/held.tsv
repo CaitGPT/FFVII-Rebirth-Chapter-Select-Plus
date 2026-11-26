@@ -1,1 +1,2 @@
 # Steps held back from release, with the reason. Columns: row, date, reason.
+Chapt_0003_050	2026-11-26	main menu locked on arrival (Barret's part, Escape the Depths; pause shows only Resume, still locked after 5 min). The Mythril Mine's own camera limits (lim1230_Barret_Long, 500 m) likely lock it in vanilla too: compare with a vanilla save at that point before offering it
