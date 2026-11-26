@@ -323,3 +323,19 @@ All three to check in the game.
 offered: it passed the jump, items, set-up, progress and objective checks; the locked main menu is taken as the game's
 own (core step note, `Chapt_0003_050`), and the mod's message tells the player the menu opens again once they walk on.
 No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
+
+### Game turn 2026-11-26 (12:04-13:06 UTC, evidence `Evidence-20261126f`): pak hang test, Bottomswell, Abandoned Dock
+
+- **Core pak load hang (investigator's plan, `D:\AgentWork\story-steps-core-notes\core-pak-hang-2026-11-26.md`):**
+  five cold loads of library save `2b1964276e83` plus Boss Rematch's teleport, no hang: 3/3 on the old pak
+  (`25708bc`), 2/2 on the pak with distinct `UniqueIndex` (`77c0340`). By the plan, an intermittent engine stall;
+  Boss Rematch may run with the pak.
+- **`Chapt_0004_080` held again: the Bottomswell cutscene freezes on its first shot** after our jump (walk ~15 m onto
+  the jetty: the cutscene starts, then Cloud and Priscilla stay in the first shot, 70+ s). Same as Boss Rematch's three
+  freezes on saves made from these jumps. Keeping the step's debug party preset changed nothing. Cause unknown.
+- **Abandoned Dock still crashes** (`ff7rebirth_+257b31f`), now also in a developer row's slot (index 42) with distinct
+  `UniqueIndex`, and with On Our Way's title, text and picture. So it is neither the 389th row nor the shared index
+  nor the menu fields. Common to all five crashes: a second Chapter clone of one source row (`Chapt_0002_100`). Next:
+  build the dock from another source row (e.g. `Chapt_0002_110` with its flags rolled back), or read the jump in the
+  disassembly. The 388-row cap stays in the planner as a precaution until a 389th row is shown to work.
+- Saves identical to the start (no test save this turn).
