@@ -153,6 +153,10 @@ Earlier (owner, 2026-11-24: "Widen to 149"):
   jumps to 120 seemed to gather the party on 2026-11-25; the cause was the tool: its `self` route didn't send
   `gather=self`, so the core used the catalogue's route through 100. Fixed (vet3, core test a0a8f99); the real
   known-bad self-test is rerun after the Chapter 2 batch.
+- **Unreachable main menu (owner, 2026-11-26: "When the menu isnt reachable after a step, as long as we can move
+  around, don't consider that a blocker"):** when the test save can't open the main menu, or the step's note says the
+  game locks it (`No test save or Chapter Select back`), vet3 proves the player moves (one or two short pulses, at
+  least 0.5 m) and goes back by a fresh load instead of a Chapter Select. First case: `Chapt_0004_060` (dolphin pier).
 - Fewer actions per step: no save loads between steps (only at the start of a run or after a crash), one Chapter
   Select per step (CSP always jumps from the chapter's start), waits for conditions instead of fixed sleeps,
   screenshots on failure only.
