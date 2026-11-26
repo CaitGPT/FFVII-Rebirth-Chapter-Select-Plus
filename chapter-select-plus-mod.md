@@ -276,3 +276,11 @@ Story menu shows them.
 - **Tool changes (Stage0b, not in a repo):** vet3 writes the harness's full objective reply per step
   (`objective-<row>.json`) and saves its screenshots in the current evidence folder (they went to
   `Evidence-20261125b` before).
+
+### Official steps with no start point (owner, 2026-11-26: "We'll save that for later")
+
+The page lists the game's own start points only (Chapter table rows). Chapter 2's Story menu has 20 official steps;
+11 of them (and one named part) have a start point. The other 9 (Searching for Friends, which the chapter start
+covers, View from the Top, Quite the Sight, Abandoned Dock, Shopkeeper Chloe, Downtime, Bringing the World to Life,
+Practice, Break in the Saddle) and the parts Maghnata Books, Armed and Dangerous and Up and Over have none. Building our
+own starts for them (story flags, position, party) is deferred: not for the first release unless the owner asks.
