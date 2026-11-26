@@ -199,3 +199,23 @@ Story menu shows them.
 - **Found on the way:** after the location jump to Chapter 3 020/030/050/060 the HUD objective read "Shadowy
   Figures" (a step 010 sub-step) where the Story data expects "Where They Lead" / "Escape the Depths": the step's
   story flags aren't all set. To fix in the core before those steps can be vetted.
+
+### Game turn 2026-11-26 (02:31-, evidence `Evidence-20261126b`): the steps page in the game
+
+- **Works (CSP 0.3.0, core 0.3.0):** Tab (keyboard) and Y (pad) on Chapter 2 turn the vanilla list into the chapter's
+  steps, drawn by the game: "Chapter 2 A New Journey Begins" (the chapter's start), then Bucolic Kalm, A Date with
+  Aerith, Fugitives, Fleeing the Scene, Help from a Local, On Our Way, Bill's Chocobo Ranch, Tracing the Tracks, Home
+  on the Range, Piko's Prep. The panel shows each step's picture and summary (A Date with Aerith: "After reuniting
+  with Aerith at the base of the clock tower..."). Enter on "A Date with Aerith": the vanilla questions, the jump, the
+  core's check ok (1 m from the start, main menu enabled), Cloud at the clock tower stairs. Y/Tab again returns to
+  the chapters; B/Esc leave Chapter Select as in vanilla.
+- **Fixed in the turn:** the highlight now lands on the first step on entering and back on the chapter on leaving
+  (`SetSelectedIndex` with the callback; the panel follows).
+- **Look:** the Story menu's pictures are rectangular, so they fill the panel instead of the round frame.
+- **The stale "Shadowy Figures":** only the HUD's objective banner at arrival. After the jump to Chapter 3 020 the
+  story flags are right (step 010 and its sub-step complete, step 020 in progress) and the game's objective is
+  "Where They Lead".
+- **Whistle preset: a dead end.** The core's `ChangeChapter(140, Debug)` with a whistle-only `DebugPartyList` preset
+  reset the profile (gil 6,746 -> 0, every member's stats to base). Off in the pak; the whistle gap stays open.
+- **Harness:** redeployed at c97f2376 (MCP). The exporter samplers were not installed: `Install-PersistentSamplers.ps1`
+  refuses because `FF7RNavigationProbe` is disabled in this rig's mods.txt (the coordinator's call).
