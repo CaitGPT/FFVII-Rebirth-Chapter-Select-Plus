@@ -174,7 +174,7 @@ LoopAsync(50, function()
                 end
                 if n and page.active then
                     page:exit()
-                    core:show_cells(browse.VANILLA_ROWS)
+                    core:show_cells(browse.VANILLA_ROWS, n - 1) -- the highlight back on the chapter
                     log("steps page\tback to the chapters")
                 elseif n then
                     local count = page:enter(n, n - 1, steps:of(n), core.catalogue)
@@ -183,7 +183,7 @@ LoopAsync(50, function()
                         menu:notify(string.format(model_module.TEXT.no_steps, n))
                     else
                         browse.hidden = true
-                        local shown, err = core:show_cells(count)
+                        local shown, err = core:show_cells(count, 1) -- the highlight on the first step
                         log("expand\tchapter " .. n .. ": " .. count .. " cells" ..
                             (shown and "" or (" failed: " .. tostring(err))))
                         if not shown then page:exit() end
