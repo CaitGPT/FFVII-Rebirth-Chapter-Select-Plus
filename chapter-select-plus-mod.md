@@ -155,3 +155,47 @@ Earlier (owner, 2026-11-24: "Widen to 149"):
 - **Owed in the game:** the choice window over the Chapter Select menu; which keys the menu leaves free (Y/F
   assumed); the highlight hook firing on open; the whole flow by keyboard and by pad. Vetting so far used the
   teleport jump: steps started this way need the location jump vetted (no gather routes needed).
+
+### Game turn 2026-11-26 (evidence `Evidence-20261126`)
+
+- **Worked, by pad and keyboard:** Y (pad) or Tab (keyboard) on Chapter 2 opened its steps page over Chapter Select;
+  a step, its confirm page, the vanilla questions, then the location jump put Cloud 1 m from "Kalm: climb the tower"
+  (party guard passed, main menu enabled). B and Esc close the steps page only; Chapter Select stays open. Chapter 1
+  (no steps) shows a message. The refusal path showed "Story Steps data is out of date" when the pak lacked the rows.
+- **Fixed during the turn:** F confirms in Chapter Select (now Tab). The keyboard isn't readable by polling while a
+  menu has the focus (Tab held 400 ms unseen), so keyboard keys come from UE4SS key binds. Hiding the location rows
+  0.5 s after the list opened crashed the game (access violation); they are now hidden 1 s after, with no hook on
+  cell set-up (no crash in 3 openings since). One game-thread call at a time (UE4SS's `lua_instances` race).
+- **Open:** pad taps are polled: Y was missed 1 of 5 at the harness's 120 ms tap (all 150 ms and longer taps seen).
+  A hook-driven or per-frame read would fix it.
+
+### Owner, 2026-11-26: the steps page is the vanilla Chapter Select screen itself
+
+"I want the list of substeps to be displayed on a screen just like this screen [Chapter Select] ... not as a popup
+menu", with the game's **official step names** (Chapter 2: "Searching for Friends", "Bucolic Kalm" with two child
+steps, "A Date with Aerith" ...), and the **right-hand panel filled with each step's description and picture** as the
+Story menu shows them.
+
+- **Proven in the game (probe `eval-csinfo.lua remap`):** pre-hooks on `OnChapterListSetupItem` and
+  `OnChapterListSelectedIndexChanged` that add an offset to the cell index (`param:set`), plus `SetItemCount` and
+  `RefreshItems`, make the vanilla list draw a chapter's own step rows (rows 29-44 for Chapter 2) with the game's
+  cells, highlight and right-hand panel; undoing it restores the 14 chapters. `_ChapterInfos` (18 leftover
+  description ids) is not what the cells are drawn from.
+- **Official names, descriptions:** the game's Story tables (`StoryResident` and per-area `Story`; columns
+  `ItemName` title id, `Description`, `ParentID`, `StoryType` 1 chapter / 2 step / 4 sub-step,
+  `StoryProgressFlagID`). Titles `$str<area>_ChNN_StepNNN`, sub-steps `..._sNNN`. A Chapter row links to its
+  current step through the story flags its actions raise (268 of 366 rows resolved offline; the rest need more
+  tracing or a runtime read). Mapping: `Evidence-20261126/chapter-row-step-names.tsv` (development data, not shipped).
+  The mod ships text ids only; the game draws its own text.
+- **Plan:**
+  1. Pak: each step's location row gets the step's title and description text ids and the step's picture (the Story
+     row's image column, to be found), so the game draws them.
+  2. CSP: expand (Y / Tab) remaps the list to that chapter's rows (cell, highlight and press), one cell per step;
+     Confirm on a step goes through the vanilla questions; the core watches that press and applies the step.
+  3. Back: B/Esc on the steps page should return to the chapters, not close Chapter Select (vanilla handles B; to
+     be solved: re-open, or catch it before the menu closes).
+  4. Rows the Story data names twice (e.g. Chapter 3 020/030/040 all "Where They Lead") need a rule: one cell per
+     official step (the first row reaching it), or sub-step names where they differ.
+- **Found on the way:** after the location jump to Chapter 3 020/030/050/060 the HUD objective read "Shadowy
+  Figures" (a step 010 sub-step) where the Story data expects "Where They Lead" / "Escape the Depths": the step's
+  story flags aren't all set. To fix in the core before those steps can be vetted.
