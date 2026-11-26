@@ -57,7 +57,7 @@ Earlier (owner, 2026-11-24: "Widen to 149"):
     - On the keyboard the clean way out is the first row, "From the start of the chapter".
 - **Next:** check the steps chapter by chapter (vetted steps go in `data/vetted.tsv`, then `tools/build_steps.py`).
 
-## Chapter 12 date partner (core 2164f92, 2026-11-26; not yet checked in the game)
+## Chapter 12 date partner (core 2164f92, 2026-11-26; 131 proven in the game, the others after core a3efdc7)
 
 - The partner is six story flags, `stfStory2350_GOLDS_ch12_datePartner_is{Tifa,Aerith,Yuffie,Barret,RedXIII,Hazure}`.
   Rows `Chapt_0012_130`-`135` are one story step (`2350_GOLDS_ch12_step065_010`, "before joining the colosseum") in
@@ -379,3 +379,24 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
 - **`Chapt_0004_060` held:** at the dolphin pier the main menu won't open for the test save.
 - Not run: Chapter 4 040/090 (no objective on arrival), 070, 499-680.
 - Saves restored (only test slot 10 differs). Boss Rematch told about the fix (new saves need a pak from `736f12b`).
+
+### Game turn 2026-11-26 (21:16-22:35 UTC, evidence `Evidence-20261126i`): steps-page scrolling, Junon, date partner
+
+- **Steps-page scrolling (owner: the list ran past the screen; core c21dbe7) works:** Chapter 13's steps page (20
+  rows with the development setting showing unchecked steps) stays in the 14-row frame and scrolls as the highlight
+  moves, down to the last step ("In Wicked Hands") and back up to the chapter's own row, by D-pad and by keyboard.
+  Y/Tab back gives the 14 chapters with Chapter 13 highlighted; Y/Tab again re-expands. The core logged the list's
+  own values once (`DesiredCount=0 ItemCount=14`). Screenshots `scroll-01` to `scroll-12`.
+- **To retest: keyboard right after the first Tab.** The first time, 21 keyboard Down presses after Tab did nothing
+  until a D-pad press. Later in the same session, Tab then keyboard Down worked at once. Not reproduced, so the cause
+  is unknown.
+- **Junon 510, 530, 540, 550 pass** (3 rounds each, Yuffie at her own story point 495-691 m away; the trial
+  catalogue's elsewhere rows, now verified in core a3efdc7). 510 passes with core 784ca4f's row fix. 570, 610 and
+  630-680 next turn.
+- **Date partner:** from a save with Tifa as partner, the jump to 131 (Aerith) applied and left only `isAerith` set,
+  so the allOFF fix works. 130 and 133 were refused as `wrong_row_jumped`: the game reports the row's own
+  `rswChapterProgress` (12130 for all six versions), not its sort (12131-12135). Core a3efdc7 checks that value. The
+  same mismatch affects 17 other steps (Chapter 8 040-044/100-104/110-114, Chapter 12 120-125, 128start/end, Chapter
+  13's start rows). To re-check 130 and 133 next turn.
+- **For the harness session:** a save with no story step active (the 499 jump), `f2bdd20e408d` in the save library.
+- Saves restored (only test slot 10 differs); rig down; Chapter Select Plus was installed only for the scroll check.

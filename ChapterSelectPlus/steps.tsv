@@ -47,11 +47,11 @@ Chapt_0004_090	4	4055	vetted	Side Junon: after Roche, quests open
 Chapt_0004_060	4	4060	vetted	Under Junon: before the dolphin jump	main menu locked on arrival and while standing on the dolphin pier (Ready to Fly): the story's assign state for this stretch (asc1310_JNONV_Ch04_05_branch1) puts obj1310_Dolphin_Menu_Maneger in Hide, which runs act1310_DolphinJump_Swim_MenuOff (eclTypeDisableOptionButton) until the dolphin jump succeeds (state End, Ch04_06). Esc gives only the pause screen. The game's own lock, as at Chapt_0003_050 (owner, 2026-11-26). No test save or Chapter Select back is possible from the arrival.
 Chapt_0004_070	4	4070	vetted	Under Junon: crane controls	
 Chapt_0004_499	4	4499	candidate	Under Junon: revisit after clearing	
-Chapt_0004_510	4	4510	candidate	Junon: start	
+Chapt_0004_510	4	4510	vetted	Junon: start	
 Chapt_0004_520	4	4520	vetted	Junon: airport	
-Chapt_0004_530	4	4530	candidate	Junon: before the Shinra base	
-Chapt_0004_540	4	4540	candidate	Junon: corridor before the waiting room	
-Chapt_0004_550	4	4550	candidate	Junon: waiting room	
+Chapt_0004_530	4	4530	vetted	Junon: before the Shinra base	
+Chapt_0004_540	4	4540	vetted	Junon: corridor before the waiting room	
+Chapt_0004_550	4	4550	vetted	Junon: waiting room	
 Chapt_0004_570	4	4570	candidate	Junon: Upper Junon	
 Chapt_0004_610	4	4610	candidate	Junon: the attempt on Rufus	
 Chapt_0004_630	4	4630	candidate	Junon: Shinra facility, level 3	
