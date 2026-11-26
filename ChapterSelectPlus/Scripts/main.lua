@@ -1,12 +1,14 @@
--- Chapter Select Plus: in the vanilla Chapter Select, highlight a chapter and press the expand button to see the
--- story steps inside it; the chosen step starts through the Story Steps core (StoryStepsCore, shipped alongside),
--- by the game's own location jump. Confirm on a chapter stays vanilla. F8 at a chapter's start offers the same list
--- in the field (the core's teleport jump).
+-- Chapter Select Plus: in the vanilla Chapter Select, highlight a chapter and press the expand button (pad Y,
+-- keyboard Tab): the same list then shows that chapter's story steps by their official names, with each step's
+-- summary and picture in the right-hand panel (the game draws them from the pak's step rows; csp/steps_page.lua).
+-- Confirm on a step asks Chapter Select's usual questions and the game's own location jump starts it; the Story
+-- Steps core (StoryStepsCore, shipped alongside) then applies the step. The expand button again returns to the
+-- chapters. F8 at a chapter's start offers a step list in the field (the core's teleport jump).
 local MOD_DIR = (debug.getinfo(1, "S").source:match("^@(.*[\\/])[Ss]cripts[\\/]")) or ""
 package.path = MOD_DIR .. "Scripts\\?.lua;" .. MOD_DIR .. "..\\StoryStepsCore\\Scripts\\?.lua;" .. package.path
 
-local VERSION = "0.2.0"
-local CORE_MIN = "0.2.0"
+local VERSION = "0.3.0"
+local CORE_MIN = "0.3.0"
 
 local function log(msg)
     local f = io.open(MOD_DIR .. "csp-log.txt", "a")
@@ -43,6 +45,9 @@ local steps = require("csp.steps").parse(read(MOD_DIR .. "steps.tsv") or "", {sh
 local starts = {}
 for _, c in pairs(core.catalogue.chapters) do starts[c.chapter_no] = c.sort end
 local browse = require("csp.browse").new()
+local page = require("csp.steps_page").new()
+local model_module = require("csp.model")
+local pending_step = nil -- a step row pressed on the steps page, handed to the core on the next tick
 local game = require("csp.window")
 local menu = require("csp.menu").new({game = game, core = core, steps = steps, log = log})
 log(string.format("version %s, core %s, %d steps offered%s, expand keys %s", VERSION, api.VERSION, steps.count,
@@ -51,15 +56,35 @@ log(string.format("version %s, core %s, %d steps offered%s, expand keys %s", VER
 -- The vanilla Chapter Select's list: the highlighted chapter, cells being drawn, and presses.
 local MENU = "/Script/EndGame.EndChapterSelectMenu:"
 local DEBUG = settings.debug == "1"
+-- While the steps page is active these pre-hooks replace the cell index with the row it shows (page:map); the game
+-- then draws, describes and starts that row itself.
+local function remap(cell)
+    local m = page:map(cell:get())
+    if m then cell:set(m) end
+end
 local hooked = pcall(RegisterHook, MENU .. "OnChapterListSelectedIndexChanged", function(_, cell)
-    local n = cell and cell:get()
+    if not cell then return end
+    if page.active then remap(cell); return end
+    local n = cell:get()
     if DEBUG then log("highlight\t" .. tostring(n)) end
     browse:on_highlight(n)
 end)
+pcall(RegisterHook, MENU .. "OnChapterListSetupItem", function(_, _, cell)
+    if cell and page.active then remap(cell) end
+end)
 pcall(RegisterHook, MENU .. "OnChapterListPressedItem", function(_, cell)
-    local n = cell and cell:get()
+    if not cell then return end
+    local n = cell:get()
+    if page.active then
+        -- A new press ends any wait on an earlier press whose questions the player backed out of.
+        core:cancel_location_jump()
+        pending_step = page:step_at(n)
+        remap(cell)
+        if DEBUG then log("pressed\tcell " .. tostring(n) .. " -> " .. tostring(pending_step or "chapter start")) end
+        return
+    end
     -- A chapter pressed while one of our steps waits on Chapter Select's questions: the player chose otherwise.
-    if n and n < browse.VANILLA_ROWS then menu:cancel_waiting_jump() end
+    if n < browse.VANILLA_ROWS then menu:cancel_waiting_jump() end
 end)
 if not hooked then log("Chapter Select hooks unavailable: the step list opens with F8 at a chapter's start only") end
 
@@ -93,13 +118,28 @@ local IN_FLIGHT_STALE = 2
 local last_idle, last_menu_check, chapter_select_open, in_flight = 0, 0, false, nil
 LoopAsync(50, function()
     local now = game.now()
-    if not menu:is_open() and not requested and not browse.active and now - last_idle < 0.2 then return false end
+    if not menu:is_open() and not requested and not browse.active and not pending_step and now - last_idle < 0.2 then
+        return false
+    end
     if in_flight and now - in_flight < IN_FLIGHT_STALE then return false end
     last_idle, in_flight = now, now
     ExecuteInGameThread(function()
         local ok, err = pcall(function()
             local now = game.now()
             if menu:is_open() then menu:tick(now); return end
+            if pending_step then
+                local row = pending_step
+                pending_step = nil
+                log("step\tpressed " .. row .. ": watching the location jump")
+                core:jump_via_location(row, {pressed = true}, function(r)
+                    log(string.format("step\t%s %s %s placed_by=%s start_m=%s main_menu=%s", row,
+                        r.ok and "ok" or "failed", tostring(r.reason or ""), tostring(r.placed_by), tostring(r.start_m),
+                        tostring(r.main_menu)))
+                    local text = model_module.new(0, {}, true):result(r)
+                    if text then menu:notify(text) end
+                end)
+                return
+            end
             if requested then
                 requested = false
                 local s = read_state()
@@ -123,6 +163,8 @@ LoopAsync(50, function()
                 local tapped = kb_expand_at ~= nil and os.clock() - kb_expand_at <= KB_FRESH
                 kb_expand_at = nil
                 local n = browse:tick(chapter_select_open, down, now, tapped)
+                if not chapter_select_open and page.active then page:exit(); log("steps page\tclosed with the menu") end
+                if page.active then browse.hidden = true end
                 if browse:want_hide(now) then
                     local rows = core.game.cs_menu_rows()
                     if rows and rows > browse.VANILLA_ROWS then
@@ -130,9 +172,22 @@ LoopAsync(50, function()
                         log("chapter select\tlocation rows hidden: " .. tostring(total) .. " -> " .. tostring(shown))
                     end
                 end
-                if n then
-                    log("expand\tchapter " .. n)
-                    menu:open(n, {location = true, cell = n - 1})
+                if n and page.active then
+                    page:exit()
+                    core:show_cells(browse.VANILLA_ROWS)
+                    log("steps page\tback to the chapters")
+                elseif n then
+                    local count = page:enter(n, n - 1, steps:of(n), core.catalogue)
+                    if not count then
+                        log("expand\tchapter " .. n .. ": no steps offered")
+                        menu:notify(string.format(model_module.TEXT.no_steps, n))
+                    else
+                        browse.hidden = true
+                        local shown, err = core:show_cells(count)
+                        log("expand\tchapter " .. n .. ": " .. count .. " cells" ..
+                            (shown and "" or (" failed: " .. tostring(err))))
+                        if not shown then page:exit() end
+                    end
                 end
             end
         end)

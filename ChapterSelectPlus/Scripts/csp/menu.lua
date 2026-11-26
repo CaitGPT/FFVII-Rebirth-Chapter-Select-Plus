@@ -43,6 +43,17 @@ function M:open(chapter_no, opts)
     return self:show()
 end
 
+-- A message on its own (the steps page: no steps to offer, or a step that didn't start cleanly). OK closes it.
+function M:notify(text)
+    if self.model then return false end
+    self.location, self.cell = true, nil
+    self.model = model_module.new(0, {}, true)
+    self.model:message(text)
+    self.back_was, self.kb_back = nil, false
+    self.log("notify\t" .. tostring(text))
+    return self:show()
+end
+
 -- The player is browsing Chapter Select again while a location jump waits on its questions: end that wait.
 function M:cancel_waiting_jump()
     if self.jumping and self.location and self.core.cancel_location_jump then self.core:cancel_location_jump() end

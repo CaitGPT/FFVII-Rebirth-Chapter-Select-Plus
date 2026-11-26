@@ -101,6 +101,25 @@ test("browse: the location rows are hidden once per opening, after the list has 
     b:on_highlight(1); b:tick(true, false, 20); eq(b:want_hide(21.2), true, "again after reopening")
 end)
 
+-- steps page (the vanilla list shows a chapter's steps) ------------------------------------------------------------
+local page_module = require("csp.steps_page")
+local function fake_catalogue(t) return {get = function(_, row) return t[row] end} end
+test("steps page: the chapter's start first, then one cell per official step, mapped to the pak rows", function()
+    local cat = fake_catalogue({
+        A = {lj_index = 29, title_id = "$bucolic"}, B = {lj_index = 30, title_id = "$date"},
+        C = {lj_index = 31, title_id = "$date"}, D = {lj_index = 32, title_id = ""}, E = {lj_index = 33, title_id = "$fug"}})
+    local p = page_module.new()
+    eq(p:map(0), nil, "inactive: no remap")
+    eq(p:enter(2, 1, {{row = "A"}, {row = "B"}, {row = "C"}, {row = "D"}, {row = "E"}}, cat), 4,
+        "chapter + A, B, E (C has B's name, D no name)")
+    eq(p:map(0), 1, "cell 0: the chapter's own row"); eq(p:step_at(0), nil)
+    eq(p:map(1), 29); eq(p:step_at(1), "A"); eq(p:map(3), 33); eq(p:step_at(3), "E")
+    eq(p:map(4), nil, "past the page")
+    p:exit(); eq(p:map(1), nil); eq(p.active, false)
+    eq(p:enter(3, 2, {{row = "D"}}, cat), nil, "nothing nameable: no page"); eq(p.active, false)
+end)
+
+
 -- menu -------------------------------------------------------------------------------------------------------------
 local function fake_game()
     local g = {shown = {}, paused_flag = false, keys = {}, open = nil, picked = nil}
@@ -219,4 +238,11 @@ test("menu from Chapter Select: a refused location check shows the reason", func
     eq(#c.location_jumps, 0); eq(g.open.body, model_module.REASONS.pak_without_location_rows)
 end)
 
+test("menu: notify shows a message on its own; OK closes it", function()
+    local g = fake_game()
+    local m = menu_module.new({game = g, core = fake_core(), steps = steps_of(0)})
+    assert(m:notify("Chapter 1 has no story steps to choose from yet."))
+    eq(g.open.options[1], model_module.TEXT.ok)
+    g.picked = 0; m:tick(1); eq(m:is_open(), false)
+end)
 return table.concat(results, "\n")
