@@ -249,3 +249,30 @@ Story menu shows them.
   steps). 13 vetted.
 - **Tool fixes:** vet3 looks again 5 s later before deciding Chapter Select didn't open (it drew late after a test
   save at 040).
+
+### Game turn 2026-11-26 (07:54-09:19 UTC, evidence `Evidence-20261126d`): Chapter 3 done but 050, Chapter 4 begun
+
+- **Chapter 3: 060, 070, 080 and 090 pass** (one round each, 070 three rounds: Tifa and Aerith 38-39 m off). Chapter 3
+  is 7 of 8; 050 stays held.
+- **`Chapt_0003_050` probed again** (`probe050-console.txt`, `p050-standing.png`): the location jump places Barret's
+  party on the step's own set-up points (the "Cave" points, 124 m from `Start_Chapt_0003_050`, 51 m below the Gate
+  aim-camera point). `IsEnableFieldFullScreenMainMenu` stayed false for 60 s standing; the route to the objective was
+  refused (317 m away, off the baked navmesh), so walking on wasn't tried. Still no vanilla save at that point to
+  compare. Force-closed and reloaded the Chapter 12 save.
+- **Chapter 4 (location path): 010, 020, 080 and 030 pass** (020 and 030 three rounds: Red XIII 61 m, Yuffie 77 m).
+- **040, 050, 060 and 090 held on the objective check.** The game's objective on arrival is exactly what each row's
+  own debug flags predict: 050 Step080 ("Fact-Finding" on the HUD), 060 Step093, 040 and 090 none (040's HUD still
+  showed Chapter 4's first objective; 090's was empty). The page had named 050 and 060 after the next step, because
+  the naming also counted flags the step's scene objects raise later. **Core `032237c`** names each step by its
+  arrival state, falling back to the objects' flags only where the row's own flags name no step. That changes 19 rows'
+  names and gives `Chapt_0012_120`-`125`, which had none, a name. 050 and 060 need checking again.
+- **No objective on arrival, predicted offline for 25 rows** (their own flags name no step): Ch1 010, 020, 110;
+  Ch4 040, 090, 510; Ch5 020, 040, 060; Ch6 0300; Ch9 220, 410, 420, 610, 620, 630, 640; Ch11 050, 540, 550;
+  Ch12 140; Ch14 010, 020, 040, 050. For each, the game turn has to show whether the story moves on from the arrival
+  (a trigger nearby) or the step is stuck.
+- **The run stopped at 060's Chapter Select back:** the harness refused an Esc in the field (`field_input_not_requested`).
+  To look at next turn. 070 and 499-680 not run.
+- **No footage this turn.** Saves restored (slot 000, common, device); only test slot 10 differs.
+- **Tool changes (Stage0b, not in a repo):** vet3 writes the harness's full objective reply per step
+  (`objective-<row>.json`) and saves its screenshots in the current evidence folder (they went to
+  `Evidence-20261125b` before).
