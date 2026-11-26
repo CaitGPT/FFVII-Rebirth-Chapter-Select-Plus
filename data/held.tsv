@@ -1,4 +1,3 @@
 # Steps held back from release, with the reason. Columns: row, date, reason.
 Chapt_0004_040	2026-11-26	no Main Scenario objective on arrival (harness reads none; the HUD still showed Chapter 4's first objective). The row's own debug flags end at Step070 complete and raise no later step; to check in the game whether the story moves on from here (Evidence-20261126d)
 Chapt_0004_090	2026-11-26	no Main Scenario objective on arrival (Side Junon; HUD empty). The row's debug actions set quest flags only; to check in the game whether the story moves on from here (Evidence-20261126d)
-Chapt_0004_060	2026-11-26	arrives on Step093 (Ready to Fly, its arrival-state name since core 032237c), but at the dolphin pier the main menu won't open for the test save (main_menu_cursor_unreadable, 8 Esc tries; Evidence-20261126g ch4-060-stop.png); the 09:14 run stopped at the same place
