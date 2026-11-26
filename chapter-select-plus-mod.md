@@ -284,3 +284,17 @@ The page lists the game's own start points only (Chapter table rows). Chapter 2'
 covers, View from the Top, Quite the Sight, Abandoned Dock, Shopkeeper Chloe, Downtime, Bringing the World to Life,
 Practice, Break in the Saddle) and the parts Maghnata Books, Armed and Dangerous and Up and Over have none. Building our
 own starts for them (story flags, position, party) is deferred: not for the first release unless the owner asks.
+
+### Abandoned Dock, Through the Swamplands and Down and Out (owner, 2026-11-26)
+
+Owner: "try adding the Abandoned Dock and Through the Swamplands steps and put the start points as the Fast Travel
+Arrival point for the Grasslands' Abandoned Dock ... also put Down and Out on there too".
+- **Abandoned Dock** (`Chapt_0002_105`, core `1ddf724`): our own step row (core `data/extra_steps.tsv`), a clone of
+  On Our Way (`Chapt_0002_100`) with the Abandoned Dock story flags (Step010 complete, Step020) and its start at the
+  dock's fast travel arrival point (`Area_1000_PlaceIcon_03_WarpPoint`). Progress 2100, as at On Our Way.
+- **Through the Swamplands** (`Chapt_0002_140`, `180`, `190`; the page shows the first): the game's own start points.
+  The whistle gap is closed on the location path: each step's ChapterReset clone gives the chocobo whistle back, as
+  the vanilla Chapter 3 reset does.
+- **Down and Out** (`Chapt_0002_080`, Kalm underground) was never dropped: it was an interior, outside the old
+  149-step scope, and hasn't had its game check yet.
+All three to check in the game.
