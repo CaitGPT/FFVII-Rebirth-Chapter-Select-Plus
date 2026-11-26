@@ -2,8 +2,9 @@
 
     python tools/build_steps.py --core <path to the FFVII-Rebirth-Story-Steps checkout>
 
-1.0 scope (owner, 2026-11-24, "Widen to 149"): open-world and town steps on their chapter's level with a known start
-point; no developer rows, no known gaps, no interiors. Each step's `status` starts as `candidate` and becomes `vetted`
+Scope (owner, 2026-11-26: "every real story step", which replaced the 149 open-world steps of 2026-11-24): every
+story step that isn't a developer row and has its location-jump row in the core's pak (lj_index). Interiors, other
+levels and the whistle-gap steps are in; nothing releases until all of them work. Each step's `status` starts as `candidate` and becomes `vetted`
 once it passes its check in the game (data/vetted.tsv). Only vetted steps are offered unless the development setting
 show_candidates is on.
 """
@@ -15,10 +16,6 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-# Labels that name an interior filed under the open world (mines, reactors, the Shinra Manor, Junon's facility...):
-# out of 1.0 until each interior has had its own teleport test.
-INTERIOR = re.compile(r"mine|reactor|cave|manor|basement|underground|sewer|tunnel|lab|interior|inside|tower top|temple|"
-                      r"ship|cargo|prison|facility|mako|ruins|crater|depths", re.I)
 COLUMNS = ["row", "chapter_no", "sort", "status", "label", "note"]
 
 
@@ -43,8 +40,7 @@ def short_label(label: str) -> str:
 def build(core: Path, vetted: set[str]) -> list[dict]:
     out = []
     for r in read_catalogue(core):
-        if r["type"] != "1" or r["dev"] == "1" or r["gap"] or r["same_level"] != "1" or not r["x"] \
-                or not r["start_dist_m"] or INTERIOR.search(r["label"]):
+        if r["type"] != "1" or r["dev"] == "1" or not r.get("lj_index"):
             continue
         out.append({"row": r["row"], "chapter_no": r["chapter_no"], "sort": r["sort"],
                     "status": "vetted" if r["row"] in vetted else "candidate",
