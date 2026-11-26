@@ -21,7 +21,7 @@ Chapt_0002_060	2	2060	vetted	Kalm: avoid the soldiers
 Chapt_0002_070	2	2070	vetted	Kalm: outside the inn's back door	
 Chapt_0002_080	2	2080	vetted	Kalm: underground	
 Chapt_0002_100	2	2100	vetted	World: after escaping Kalm	
-Chapt_0002_105	2	2100	candidate	World: Abandoned Dock	
+Chapt_0002_105	2	2100	vetted	World: Abandoned Dock	
 Chapt_0002_110	2	2110	vetted	World: Chocobo Ranch (first visit)	
 Chapt_0002_120	2	2120	vetted	World: before the chocobo tracks	main menu locked for up to ~20 s after arrival: the start point is inside the first chocobo sighting (forced walk, camera held; ActionLimit lim_CamLookWalk_OverCinema, 200 m). Seen 2026-11-24, core 0.1.5.
 Chapt_0002_130	2	2130	vetted	World: Chocobo Ranch (second visit)	
@@ -39,10 +39,10 @@ Chapt_0003_080	3	3080	vetted	Mythril Mine: before the Mythril Golem
 Chapt_0003_090	3	3090	vetted	Mythril Mine: before everyone regroups	
 Chapt_0004_010	4	4010	vetted	Under Junon: village entrance	
 Chapt_0004_020	4	4020	vetted	Under Junon: a voice calling for help	
-Chapt_0004_080	4	4025	candidate	Under Junon: before Terror of the Deep (Bottomswell)	
+Chapt_0004_080	4	4025	vetted	Under Junon: before Terror of the Deep (Bottomswell)	
 Chapt_0004_030	4	4030	vetted	Under Junon: the inn	
 Chapt_0004_040	4	4040	candidate	Under Junon: Roche's call	
-Chapt_0004_050	4	4050	candidate	Under Junon: talk to Priscilla	
+Chapt_0004_050	4	4050	vetted	Under Junon: talk to Priscilla	
 Chapt_0004_090	4	4055	candidate	Side Junon: after Roche, quests open	
 Chapt_0004_060	4	4060	candidate	Under Junon: before the dolphin jump	
 Chapt_0004_070	4	4070	candidate	Under Junon: crane controls	

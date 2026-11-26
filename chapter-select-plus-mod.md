@@ -343,3 +343,17 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
   applies the step with `ChangeChapter("Chapt_0002_105", Debug=true)`; the pak had only `Chapt_0002_105_L`, so the game
   read a missing row. Not a row limit. Core `596b4bb` adds the step's own cleaned row and tests that every offered
   step's row exists. To check next turn.
+
+### Game turn 2026-11-26 (14:38-15:59 UTC, evidence `Evidence-20261126g`): Abandoned Dock and Bottomswell work
+
+- **Abandoned Dock (`Chapt_0002_105`) passes**, one round, objective "Abandoned Dock", on core `596b4bb` (its own
+  Chapter row). Chapter 2 now offers every official step that has a start point.
+- **Bottomswell (`Chapt_0004_080`) fixed and passes** (3 rounds: Yuffie 67 m away, out in the boat). Core `736f12b`
+  row fix: the developers' boss-check row marked the fight done (Step050/055) and used a party set with Yuffie absent,
+  so no Yuffie was in the boat and the cutscene waited for her. **The owner spotted the empty boat.** With the fix,
+  Yuffie is spawned at the boat, the cutscene plays and the Terror of the Deep fight begins (`bs5-after3.png`). The
+  step's page name is now "Trouble Brewing" (the fight's own step).
+- **`Chapt_0004_050` passes** (3 rounds: one slow arrival, 143 s), arriving on Step080 as its new name says.
+- **`Chapt_0004_060` held:** at the dolphin pier the main menu won't open for the test save.
+- Not run: Chapter 4 040/090 (no objective on arrival), 070, 499-680.
+- Saves restored (only test slot 10 differs). Boss Rematch told about the fix (new saves need a pak from `736f12b`).
