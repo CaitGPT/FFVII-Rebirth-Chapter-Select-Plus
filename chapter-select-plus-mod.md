@@ -339,3 +339,7 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
   build the dock from another source row (e.g. `Chapt_0002_110` with its flags rolled back), or read the jump in the
   disassembly. The 388-row cap stays in the planner as a precaution until a 389th row is shown to work.
 - Saves identical to the start (no test save this turn).
+- **Abandoned Dock crash explained (13:15, the pak-hang review's disassembly):** after the location jump the core
+  applies the step with `ChangeChapter("Chapt_0002_105", Debug=true)`; the pak had only `Chapt_0002_105_L`, so the game
+  read a missing row. Not a row limit. Core `596b4bb` adds the step's own cleaned row and tests that every offered
+  step's row exists. To check next turn.
