@@ -21,6 +21,7 @@ Chapt_0002_060	2	2060	vetted	Kalm: avoid the soldiers
 Chapt_0002_070	2	2070	vetted	Kalm: outside the inn's back door	
 Chapt_0002_080	2	2080	candidate	Kalm: underground	
 Chapt_0002_100	2	2100	vetted	World: after escaping Kalm	
+Chapt_0002_105	2	2100	candidate	World: Abandoned Dock (fast travel arrival)	
 Chapt_0002_110	2	2110	vetted	World: Chocobo Ranch (first visit)	
 Chapt_0002_120	2	2120	vetted	World: before the chocobo tracks	main menu locked for up to ~20 s after arrival: the start point is inside the first chocobo sighting (forced walk, camera held; ActionLimit lim_CamLookWalk_OverCinema, 200 m). Seen 2026-11-24, core 0.1.5.
 Chapt_0002_130	2	2130	vetted	World: Chocobo Ranch (second visit)	
