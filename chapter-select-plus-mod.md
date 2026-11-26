@@ -298,3 +298,21 @@ Arrival point for the Grasslands' Abandoned Dock ... also put Down and Out on th
 - **Down and Out** (`Chapt_0002_080`, Kalm underground) was never dropped: it was an interior, outside the old
   149-step scope, and hasn't had its game check yet.
 All three to check in the game.
+
+### Game turn 2026-11-26 (10:05-11:21 UTC, evidence `Evidence-20261126e`): Down and Out, Swamplands, Abandoned Dock
+
+- **Down and Out (`Chapt_0002_080`) passes**, one round.
+- **Through the Swamplands passes on all three rows (140, 180, 190)**, one round each. The chocobo whistle is given by
+  each step's ChapterReset clone (0 at Chapter 2's start, 1 after the jump; core `1ddf724`). The page shows the step
+  once (140). Chapter 2 will offer 12 page entries once Abandoned Dock passes: every official step with a start point.
+- **Abandoned Dock (`Chapt_0002_105`) crashed the game three times on its jump** (`EXCEPTION_ACCESS_VIOLATION` at
+  `ff7rebirth_+257b31f`, dumps in `crashes/`): with the fast travel arrival point, with the story's lie-low point
+  (`obl1000_Point_Story_WaitingArea`), and as a plain copy of On Our Way with On Our Way's start point. The common
+  factor was its menu index, 388: the 389th StoryJump row. Every row up to 387 works. Core `25708bc`: our own steps
+  take a developer row's slot (Abandoned Dock takes `Chapt_0002_140_Debug2`'s, index 42), the tables keep the sizes
+  that work, and the pak planner refuses more than 388 rows. Start point back to the fast travel arrival point (the
+  game's target-point registry resolves it in the Chapter 2 world: `probe-points-console.txt`). To check next turn.
+- **Tool fixes (Stage0b):** vet3 waits up to a minute for the Chapter Select list and also asks the core whether the
+  menu is open (the screen-text read missed the drawn list twice right after a Chapter Select back to Chapter 2); it
+  expects the whistle on the whistle steps; the menu's row count comes from the catalogue.
+- Saves restored; only test slot 10 differs.
