@@ -1,1 +1,3 @@
 # Steps held back from release, with the reason. Columns: row, date, reason.
+Chapt_0004_499	2026-11-26	no Story row in the catalogue and no objective on arrival (Under Junon, revisit after clearing); to decide whether it is offered (Evidence-20261126h)
+Chapt_0004_510	2026-11-26	the harness reads no active objective (objective_none_active) while the HUD shows Main Scenario "Under a Steel Sky" (v3-Chapt_0004_510-fail.png); past the party guard with a proposed elsewhere row (Yuffie 691 m). Needs a HUD-text objective check (Evidence-20261126h)
