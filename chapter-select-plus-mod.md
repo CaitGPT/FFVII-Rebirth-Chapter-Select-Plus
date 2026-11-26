@@ -57,6 +57,24 @@ Earlier (owner, 2026-11-24: "Widen to 149"):
     - On the keyboard the clean way out is the first row, "From the start of the chapter".
 - **Next:** check the steps chapter by chapter (vetted steps go in `data/vetted.tsv`, then `tools/build_steps.py`).
 
+## Chapter 12 date partner (core 2164f92, 2026-11-26; not yet checked in the game)
+
+- The partner is six story flags, `stfStory2350_GOLDS_ch12_datePartner_is{Tifa,Aerith,Yuffie,Barret,RedXIII,Hazure}`.
+  Rows `Chapt_0012_130`-`135` are one story step (`2350_GOLDS_ch12_step065_010`, "before joining the colosseum") in
+  six partner versions: 130 Tifa, 131 Aerith, 132 Yuffie, 133 Barret, 134 Nanaki, 135 the others (Cait Sith). The
+  developer rows `138debug1`-`3` (Colosseum fights; not offered, Boss Rematch uses them) set Barret.
+- Each row's debug group sets its own flag (Type 202) and never clears the others. Only
+  `act2350_setFlag_datePartner_ch12_allOFF` (Type 57, unset) does, and no row runs it. A jump from a save with another
+  partner left two set (Boss Rematch: a Tifa save plus 133 gave Tifa and Barret). The game's conditions test them in a
+  fixed order, so the earlier partner wins and the row's own party set and lock don't run.
+- **Fix (core row_fixes):** all nine rows run allOFF before their own group, so after the jump only the row's partner
+  is set. The steps page lists the six versions by partner, so the player picks the partner; nothing of the old
+  partner is kept.
+- **Possible later (not built):** offer one entry that picks the version matching the save's own partner flag (the
+  core can read story flags, `game_ue4ss.lua` IsStoryFlag), falling back to the list when none is set.
+- **Check at Chapter 12 vetting:** from a save with another partner, jump to 133; only `isBarret` is set and Barret is
+  in the party. Then the same for one more version.
+
 ## Testing plan (owner, 2026-11-24: "Go with the recommendation")
 
 - **Every step gets an automatic jump check in the game**, scripted to run unattended:
