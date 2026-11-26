@@ -316,3 +316,10 @@ All three to check in the game.
   menu is open (the screen-text read missed the drawn list twice right after a Chapter Select back to Chapter 2); it
   expects the whistle on the whistle steps; the menu's row count comes from the catalogue.
 - Saves restored; only test slot 10 differs.
+
+### Chapter 3 050: owner decision (2026-11-26)
+
+"The vanilla game probably is menu-locked there, I wouldn't worry about it." `Chapt_0003_050` (Barret's part) is
+offered: it passed the jump, items, set-up, progress and objective checks; the locked main menu is taken as the game's
+own (core step note, `Chapt_0003_050`), and the mod's message tells the player the menu opens again once they walk on.
+No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.

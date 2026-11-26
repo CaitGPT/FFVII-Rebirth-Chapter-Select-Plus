@@ -32,7 +32,7 @@ Chapt_0002_190	2	2190	vetted	World: before the Mythril Mine entrance
 Chapt_0003_020	3	3020	vetted	Mythril Mine: Cloud's part	
 Chapt_0003_030	3	3030	vetted	Mythril Mine: before the central plaza	
 Chapt_0003_040	3	3040	vetted	Mythril Mine: before the Turks	
-Chapt_0003_050	3	3050	candidate	Mythril Mine: Barret's part	
+Chapt_0003_050	3	3050	vetted	Mythril Mine: Barret's part	main menu locked on arrival and while standing (Barret's part, Escape the Depths; the Mythril Mine's aim-camera limits). The vanilla game is taken to lock it there too (owner, 2026-11-26: "the vanilla game probably is menu-locked there, I wouldn't worry about it"). No test save or Chapter Select back is possible from the arrival.
 Chapt_0003_060	3	3060	vetted	Mythril Mine: rail switch	
 Chapt_0003_070	3	3070	vetted	Mythril Mine: dropping the minecart	
 Chapt_0003_080	3	3080	vetted	Mythril Mine: before the Mythril Golem	
