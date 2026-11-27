@@ -4,6 +4,8 @@
 -- Confirm on a step asks Chapter Select's usual questions and the game's own location jump starts it; the Story
 -- Steps core (StoryStepsCore, shipped alongside) then applies the step. The expand button again returns to the
 -- chapters. F8 at a chapter's start offers a step list in the field (the core's teleport jump).
+-- With the native helper (dlls/main.dll, csp/native.lua) Confirm on a chapter also opens its steps page, and Back on
+-- the page returns to the chapters; without it only the expand button does, as before.
 local MOD_DIR = (debug.getinfo(1, "S").source:match("^@(.*[\\/])[Ss]cripts[\\/]")) or ""
 package.path = MOD_DIR .. "Scripts\\?.lua;" .. MOD_DIR .. "..\\StoryStepsCore\\Scripts\\?.lua;" .. package.path
 
@@ -28,6 +30,7 @@ end
 --   expand_keys=...     the expand button: key names, comma separated (default: pad Y and keyboard Tab;
 --                       F and Enter confirm in Chapter Select, seen 2026-11-26)
 --   debug=1             log the highlighted chapter, the expand key and Chapter Select opening and closing
+--   native=0            don't use the native helper (Confirm and Back stay vanilla; Y / Tab as always)
 local settings = {}
 for line in ((read(MOD_DIR .. "settings.txt") or "") .. "\n"):gmatch("(.-)\r?\n") do
     local k, v = line:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
@@ -45,13 +48,31 @@ local steps = require("csp.steps").parse(read(MOD_DIR .. "steps.tsv") or "", {sh
 local starts = {}
 for _, c in pairs(core.catalogue.chapters) do starts[c.chapter_no] = c.sort end
 local browse = require("csp.browse").new()
-local page = require("csp.steps_page").new()
+local page_module = require("csp.steps_page")
+local page = page_module.new()
 local model_module = require("csp.model")
 local pending_step = nil -- a step row pressed on the steps page, handed to the core on the next tick
 local game = require("csp.window")
 local menu = require("csp.menu").new({game = game, core = core, steps = steps, log = log})
 log(string.format("version %s, core %s, %d steps offered%s, expand keys %s", VERSION, api.VERSION, steps.count,
     settings.show_candidates == "1" and " (candidates shown: development)" or "", table.concat(EXPAND_KEYS, ",")))
+
+-- The native helper (csp/native.lua). Its channel is KismetMathLibrary:Abs_Int, called on the game thread only;
+-- the object is checked first (a call on an invalid object is an error pcall can't catch).
+local native_module = require("csp.native")
+local KML = "/Script/Engine.Default__KismetMathLibrary"
+local kml = nil
+local native = native_module.new(function(a)
+    if not (kml and kml:IsValid()) then kml = StaticFindObject(KML) end
+    if not (kml and kml:IsValid()) then return nil end
+    return kml:Abs_Int(a)
+end, log)
+if settings.native == "0" then native.tried = true; log("native\toff in settings.txt: Y / Tab only") end
+-- Confirm opens a page only on chapters that have one; the others keep vanilla Confirm (Chapter 1 has no steps).
+local page_mask = 0
+for n = 1, browse.VANILLA_ROWS do
+    if page_module.has_page(steps:of(n), core.catalogue) then page_mask = page_mask | (1 << (n - 1)) end
+end
 
 -- The vanilla Chapter Select's list: the highlighted chapter, cells being drawn, and presses.
 local MENU = "/Script/EndGame.EndChapterSelectMenu:"
@@ -103,6 +124,53 @@ for _, name in ipairs(EXPAND_KEYS) do
 end
 for _, k in ipairs({Key.ESCAPE, Key.BACKSPACE}) do
     pcall(RegisterKeyBind, k, function() menu:back_key() end)
+end
+
+-- The steps page of chapter n (the expand button on a chapter, or Confirm with the helper). quiet: say nothing if the
+-- chapter has no page. True when the page is showing.
+local function open_page(n, quiet)
+    local count = page:enter(n, n - 1, steps:of(n), core.catalogue)
+    if not count then
+        log("expand\tchapter " .. n .. ": no steps offered")
+        if not quiet then menu:notify(string.format(model_module.TEXT.no_steps, n)) end
+        return false
+    end
+    browse.hidden = true
+    local shown, err = core:show_cells(count, 1) -- the highlight on the first step
+    log("expand\tchapter " .. n .. ": " .. count .. " cells" .. (shown and "" or (" failed: " .. tostring(err))))
+    if not shown then page:exit() end
+    return shown ~= nil
+end
+-- Back to the 14 chapters, the highlight on the page's chapter (the expand button on the page, or Back with the
+-- helper).
+local function back_to_chapters()
+    local n = page.chapter_no
+    page:exit()
+    core:show_cells(browse.VANILLA_ROWS, n - 1)
+    log("steps page\tback to the chapters")
+end
+
+-- The helper's part of a tick while the browse loop runs: keep it told, and act on what it swallowed.
+local function native_tick(open)
+    if not open then native:sync(false, false); return end
+    if not native:hello(page_mask) then return end
+    native:sync(native:can_confirm(), page.active)
+    local ev = native:poll()
+    if not ev then return end
+    local act = native_module.action(ev, page.active)
+    if DEBUG then log("native\t" .. ev.kind .. (ev.cell and (" cell " .. ev.cell) or "") .. " -> " .. tostring(act)) end
+    if act == "open" then
+        menu:cancel_waiting_jump()
+        if not open_page(ev.cell + 1, true) then
+            -- No page after all: the chapter as vanilla Confirm would have it (the helper lets this press through).
+            native:sync(false, false, true)
+            local ok, err = core.game.cs_press(ev.cell)
+            log("confirm\tchapter " .. (ev.cell + 1) .. ": no page, vanilla press " .. (ok and "ok" or tostring(err)))
+        end
+    elseif act == "back" then
+        back_to_chapters()
+    end
+    native:sync(native:can_confirm(), page.active, true) -- after every event: the helper waits for it
 end
 
 local function read_state()
@@ -173,22 +241,11 @@ LoopAsync(50, function()
                     end
                 end
                 if n and page.active then
-                    page:exit()
-                    core:show_cells(browse.VANILLA_ROWS, n - 1) -- the highlight back on the chapter
-                    log("steps page\tback to the chapters")
+                    back_to_chapters()
                 elseif n then
-                    local count = page:enter(n, n - 1, steps:of(n), core.catalogue)
-                    if not count then
-                        log("expand\tchapter " .. n .. ": no steps offered")
-                        menu:notify(string.format(model_module.TEXT.no_steps, n))
-                    else
-                        browse.hidden = true
-                        local shown, err = core:show_cells(count, 1) -- the highlight on the first step
-                        log("expand\tchapter " .. n .. ": " .. count .. " cells" ..
-                            (shown and "" or (" failed: " .. tostring(err))))
-                        if not shown then page:exit() end
-                    end
+                    open_page(n)
                 end
+                native_tick(chapter_select_open)
             end
         end)
         in_flight = nil
