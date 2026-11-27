@@ -453,3 +453,19 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
   flags; offline research in `csp-ch6-findings-20261127.md`). 0411 is played as Aerith; Barret and Cloud stand 204 m
   away (core elsewhere row proposed). 0900 and 0999 not run (paused for time).
 - Saves restored (only test slot 10 differs); rig down.
+
+### Game turn 2026-11-27 (06:39-08:06 UTC, evidence `Evidence-20261127c`): Chapter 6 fixes, Chapter 7 begun
+
+- **Chapter 6 0900 passes** (3 rounds, "On the Road Again") with core bbb4470's row fix: the developer row ended the
+  chapter (`act2100_Ch06_Parent_End`). The vet tool now ignores vehicles (Costa del Sol's rental bikes).
+- **0999 left out** (`data/held.tsv`): the jump plays Yuffie joining (progress 7000), then the row sets 6998 with every
+  Chapter 6 step complete: no story step active. Chapter 7's start, which vanilla Chapter Select offers, follows it.
+- **0300, 0411 and 0651 still arrive with no objective, even with core row fixes.** Cause (offline research,
+  `csp-ch6-findings-20261127.md`): their levels run their own ChangeChapter to the step on arrival (an assign state's
+  Type 201 action, `act2100_ChapterStart_COSTA_Ch06_NNN`), after the core's apply and without its Debug arrays, which
+  resets the step's story flags; 0900's state has none. A second apply (core 883c7bf) didn't help, so it is off
+  (2467463). Core 5ed3eb3 writes the step's flags directly after the level settles (`SetStoryFlagBP`,
+  `data/post_flags.json`), read back and rechecked: first game test next turn. Other rows with such an action:
+  Chapter 6 0500/0600/0800 (developer rows), Chapter 7 001/002, Chapter 11 510/810.
+- **Chapter 7: 010, 030 and 050 pass.** 070 held: Barret, Tifa and Yuffie 304-305 m away (elsewhere row proposed).
+- Saves restored (only test slot 10 differs); rig down.
