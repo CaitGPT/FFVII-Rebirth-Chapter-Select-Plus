@@ -18,6 +18,11 @@ local function log(msg)
     print("[ChapterSelectPlus] " .. msg .. "\n")
 end
 
+-- No game-thread call until the game is up: one queued while mods start stops the game under Proton (2026-11-27).
+-- game_thread_gate.lua makes this mod's first call on the game thread, when the game first possesses a pawn.
+local gate = require("game_thread_gate")
+gate.start(log)
+
 local function read(path)
     local f = io.open(path, "rb")
     if not f then return nil end
@@ -185,13 +190,14 @@ end
 local IN_FLIGHT_STALE = 2
 local last_idle, last_menu_check, chapter_select_open, in_flight = 0, 0, false, nil
 LoopAsync(50, function()
+    if not gate.is_ready() then return false end
     local now = game.now()
     if not menu:is_open() and not requested and not browse.active and not pending_step and now - last_idle < 0.2 then
         return false
     end
     if in_flight and now - in_flight < IN_FLIGHT_STALE then return false end
     last_idle, in_flight = now, now
-    ExecuteInGameThread(function()
+    gate.run(function()
         local ok, err = pcall(function()
             local now = game.now()
             if menu:is_open() then menu:tick(now); return end
