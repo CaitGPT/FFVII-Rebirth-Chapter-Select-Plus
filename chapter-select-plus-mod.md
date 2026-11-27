@@ -486,3 +486,21 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
   main menu is no blocker at any step if the player can move; the vet tool now sends any locked-menu arrival to the
   movement check (Stage0b vet3).
 - Saves restored (only test slot 10 differs); rig down.
+
+### Owner decision implemented offline (2026-11-27 ~10:30 UTC): keep the player's date partner
+
+- Owner: "Keep the player's date partner." Core 61b32e3: the date rows 120-125 ("Before the date") and 130-135
+  ("Before joining the colosseum") no longer set or lock a partner (row fixes drop their partner groups and keep the
+  rest), so a jump leaves the save's partner flags as they were; the rows' assign states set the party and lock for
+  that partner. This replaces the earlier "clear all, then set the row's own" fix for those twelve rows.
+- One entry per step: 121 and 131 are offered (labels without a partner name); the other ten versions are left out
+  (`data/held.tsv`). 251 steps.
+- No partner set yet (a save from before the hotel front desk, where the game decides it with
+  `act2350_datePartner_fix_ch12`): the core refuses these steps (`requires_flag_unset`, `data/requires_flag.tsv`)
+  until it can apply the game's affinity rule (candidate: `GetPlayerTypeListSortFavPointBP(..., Chapter12)`, to probe
+  in the game against the front desk's own choice).
+- Open: Boss Rematch's colosseum rows 138debug1-3 still set Barret (clear-first fix); its owner to confirm they may
+  use the save's partner. Chapter 8 has the same design (rows 040-044, 100-104, 110-114, its own five flags,
+  `act2350_datePartner_fix_ch08`): does the owner's rule extend to it? 128start/128end ("do not select" in the labels)
+  may arrive with no LOVELESS heroine: to check when vetting.
+- Research: `csp-ch12-datepartner-20261127.md` in the coordinator's side-session notes folder.
