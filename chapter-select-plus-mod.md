@@ -640,7 +640,7 @@ the logic tests alone.
 - **Built:** `D:\FF7RebirthModding\Mods\ChapterSelectPlus\native-build-010\Release\main.dll`, SHA-256
   `C4BC233224CA29F2F135949B561F74B5D754142D9BA5E29D733EF207F3AD7DB0`, against UE4SS 3.0.1 (MSVC 19.44). It exports
   `start_mod` / `uninstall_mod` and imports from `UE4SS.dll` only what Simulator Stages' helper already uses, plus
-  `UFunction::GetFuncPtr` and `GetNumParms`.
+  `UFunction::GetFuncPtr` (read for the trace only).
 - **The bytes:** read from the dump (above), the same as the research's addresses; slot 118 of the vtable holds the key
   handler in the running game; `Virtual_Back` held FName 0x472d4.
 - **The decisions:** `native\tests\logic_test.cpp` (the channel's numbers, lease, settling, Confirm per chapter and
