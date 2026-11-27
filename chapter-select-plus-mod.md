@@ -507,3 +507,13 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
 - Open: 128start/128end ("do not select" in the labels)
   may arrive with no LOVELESS heroine: to check when vetting.
 - Research: `csp-ch12-datepartner-20261127.md` in the coordinator's side-session notes folder.
+
+### Open release issue (owner noticed 2026-11-27): Chapter Select shows the core's location rows
+
+- The vanilla Chapter Select list draws one cell per StoryJump row, so with the core's pak installed it draws the 374
+  location rows ("Chapter 10 Homeward Bound", ...) past the bottom of the screen (screenshots `popup-03`/`popup-05`
+  in `Evidence-20261127e`, during the vet tool's walk). Chapter Select Plus hides them, but only 1 s after the menu
+  opens (hiding while the list was still drawing crashed the game on 2026-11-26), so a player sees them briefly each
+  time; with the core's pak but without Chapter Select Plus (Boss Rematch alone) nothing hides them at all.
+- To solve before any release that ships the pak: hide them before the list first draws (a safe pre-draw hook), or
+  have the core itself hide them for every mod that ships it.
