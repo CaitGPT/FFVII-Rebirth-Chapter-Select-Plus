@@ -532,3 +532,8 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
 - Owner: a party placement check (each member where the step's set-up puts them, partner-dependent spots included) for
   steps vetted from now on; do not recheck passed steps. Not built yet.
 - Saves restored (only test slot 10 differs); rig down.
+- 2026-11-27 12:34-13:13 (Evidence-20261127f): the core's early hide doesn't work yet. The press hook runs before the
+  menu exists; hiding in the window where the list holds 388 rows and no cell (found by a probe) didn't hold (the
+  count is set again afterwards); two variants hung or crashed the game and are reverted (core back at 60eb17c).
+  Options and evidence: `core-chapterselect-rows-20261127.md` (side-session notes). The fallback (StoryJump rows in a
+  CSP-only pak) needs the owner's decision.
