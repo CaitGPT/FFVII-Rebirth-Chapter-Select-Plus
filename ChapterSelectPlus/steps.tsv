@@ -97,8 +97,8 @@ Chapt_0009_640	9	9640	candidate	Old reactor: Tifa's part, after the boss fight
 Chapt_0009_800	9	9800	candidate	Old reactor: right after the Weapon part ends	
 Chapt_0009_810	9	9810	candidate	Gongaga village: after Tifa wakes	
 Chapt_0009_820	9	9820	candidate	Gongaga village: right after quests open	
-Chapt_0010_010	10	10010	candidate	On the way to Cosmo Canyon	
-Chapt_0010_030	10	10030	candidate	Before the observatory	
+Chapt_0010_010	10	10010	vetted	On the way to Cosmo Canyon	
+Chapt_0010_030	10	10030	vetted	Before the observatory	
 Chapt_0010_040	10	10040	candidate	To the seminar	
 Chapt_0010_050	10	10050	candidate	Night, before the star-sending rite	
 Chapt_0010_060	10	10060	candidate	After the rite, to the useless door	
@@ -128,16 +128,16 @@ Chapt_0012_100	12	12100	candidate	Arrival at the Gold Saucer
 Chapt_0012_131	12	12130	vetted	Before joining the colosseum	
 Chapt_0012_140	12	12140	candidate	After the colosseum	
 Chapt_0012_150	12	12150	candidate	Heliport after the Turks escape	
-Chapt_0013_w01	13	13005	candidate	Just before landing on the northern continent	
-Chapt_0013_010	13	13010	candidate	Arrival in the northern land	
-Chapt_0013_110	13	13110	candidate	Level 1: maze entrance	
-Chapt_0013_120	13	13120	candidate	Level 1: before the gravity switch	
-Chapt_0013_200	13	13200	candidate	Level 2: entrance	
-Chapt_0013_210	13	13210	candidate	Level 2: Cloud 1 start	
+Chapt_0013_w01	13	13005	vetted	Just before landing on the northern continent	
+Chapt_0013_010	13	13010	vetted	Arrival in the northern land	
+Chapt_0013_110	13	13110	vetted	Level 1: maze entrance	
+Chapt_0013_120	13	13120	vetted	Level 1: before the gravity switch	
+Chapt_0013_200	13	13200	vetted	Level 2: entrance	
+Chapt_0013_210	13	13210	vetted	Level 2: Cloud 1 start	
 Chapt_0013_230	13	13230	candidate	Level 2: Aerith 1 start	
-Chapt_0013_232	13	13232	candidate	Level 2: Aerith 1, upper level, first magic circle	
+Chapt_0013_232	13	13232	vetted	Level 2: Aerith 1, upper level, first magic circle	
 Chapt_0013_250	13	13250	candidate	Level 2: Cloud 2 start	
-Chapt_0013_252	13	13252	candidate	Level 2: Cloud 2, soldiers swept away	
+Chapt_0013_252	13	13252	vetted	Level 2: Cloud 2, soldiers swept away	
 Chapt_0013_270	13	13270	candidate	Level 2: Aerith 2 start	
 Chapt_0013_290	13	13290	candidate	Level 2: exit	
 Chapt_0013_300	13	13300	candidate	Level 3: resting place entrance	
