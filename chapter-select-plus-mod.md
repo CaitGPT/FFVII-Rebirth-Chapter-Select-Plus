@@ -517,3 +517,18 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
   time; with the core's pak but without Chapter Select Plus (Boss Rematch alone) nothing hides them at all.
 - To solve before any release that ships the pak: hide them before the list first draws (a safe pre-draw hook), or
   have the core itself hide them for every mod that ships it.
+
+### Game turn 2026-11-27 (10:39-12:01 UTC, evidence `Evidence-20261127e`): date partner retest, early hide
+
+- **Date partner kept:** from the test save (Tifa as partner in both chapters), jumps to Chapter 12 121/131 and
+  Chapter 8 041/101/111 left the partner flags exactly as they were (`chk_partner.py`). Chapter 8's location jumps land
+  at 8545 (the Gold Saucer arrival), now `lj_progress` (core 60eb17c).
+- **Chapter 12 131 passes** (3 rounds, "The Fight for Naming Rights"). 121 and Chapter 8 041 arrive with no objective
+  (to look at); Chapter 8 101 has Aerith, Red XIII and Yuffie 222-383 m away and 041 Aerith/Red XIII 297-424 m
+  (elsewhere rows proposed); 111 reached its objective ("Tragedy") but was held by a case bug in the vet tool (fixed),
+  to rerun. Chapter starts: 8 reports 8545 and 12 reports 11910 (the vet tool accepts both).
+- **Early hide of the location rows (core 173ab65): not working yet.** With the pak alone, the list still drew the
+  location rows and the core logged nothing; core 60eb17c tries every menu and logs what it sees on each press.
+- Owner: a party placement check (each member where the step's set-up puts them, partner-dependent spots included) for
+  steps vetted from now on; do not recheck passed steps. Not built yet.
+- Saves restored (only test slot 10 differs); rig down.
