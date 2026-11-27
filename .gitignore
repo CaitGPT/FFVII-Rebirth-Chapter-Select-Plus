@@ -4,3 +4,5 @@ build/
 *.pak
 *.ucas
 *.utoc
+native/build-config.local.json
+csp-native-trace.txt
