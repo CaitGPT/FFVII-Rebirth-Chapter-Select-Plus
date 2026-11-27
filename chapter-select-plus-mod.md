@@ -512,9 +512,14 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
 
 - The vanilla Chapter Select list draws one cell per StoryJump row, so with the core's pak installed it draws the 374
   location rows ("Chapter 10 Homeward Bound", ...) past the bottom of the screen (screenshots `popup-03`/`popup-05`
-  in `Evidence-20261127e`, during the vet tool's walk). Chapter Select Plus hides them, but only 1 s after the menu
-  opens (hiding while the list was still drawing crashed the game on 2026-11-26), so a player sees them briefly each
-  time; with the core's pak but without Chapter Select Plus (Boss Rematch alone) nothing hides them at all.
+  in `Evidence-20261127e`, during the vet tool's walk). Not a flash (owner, 2026-11-27): "all of the steps from
+  chapter 10 stay on the screen, and the actual chapter select menu is behind it the whole time ... as long as you're
+  on that screen." Seen in the vet tool's runs, where Chapter Select Plus isn't installed: the tool's hide
+  (`hide_location_rows` -> `cs_menu_show_rows`, SetItemCount only, no RefreshItems) leaves the drawn cells on screen
+  for as long as the menu is open (popup-03 and popup-05, 16 s apart, show the same overflow). With the core's pak
+  but without Chapter Select Plus (Boss Rematch alone) nothing hides them at all. With Chapter Select Plus installed
+  the keyboard retest's screenshot 1 s+ after opening showed a clean 14-chapter list (`kb-01-chapters`,
+  `Evidence-20261127a`); whether that holds every time is part of the research.
 - To solve before any release that ships the pak: hide them before the list first draws (a safe pre-draw hook), or
   have the core itself hide them for every mod that ships it.
 
@@ -554,7 +559,8 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
    is explained by a verified elsewhere row or by the set-up model (`party_placement.tsv`, within max(25 m, 15 %)),
    and three for steps with new or unverified fixes (proposed elsewhere rows, post_flags, row fixes or lj_progress
    still marked to verify).
-4. Chapter Select rows: research continues in a separate session (no flash before either mod ships).
+4. Chapter Select rows: research continues in a separate session; neither mod ships while the location rows can
+   stay drawn over the menu.
 5. "The ones that are predicted to fail, I would say just drop all those" (owner, 2026-11-27): the review's
    checker on core 230ec8a predicts 3 of the offered steps to fail: 10_410 and 14_005 (their level moves on to
    10_420 / 14_010, which now carry those entries) and 12_121 (its arrival scene advances a story object that the
