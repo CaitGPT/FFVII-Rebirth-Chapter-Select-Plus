@@ -540,3 +540,18 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
 - 2026-11-27 13:13-13:57: **Chapter 8 101 and 111 pass** (3 rounds each, "Paint the Town Red", "Tragedy"; the save's
   partner Tifa kept). 041 still arrives with no objective (with Chapter 12 121, to look at offline). Saves restored
   (only test slot 10 differs); rig down.
+
+### Owner decisions (2026-11-27 ~15:00 UTC, via the coordinator), implemented
+
+1. Steps page: "repeats should merge into one entry, and unnamed steps should be left out." `tools/build_steps.py`
+   now offers each official Story step (title id, else Story row) once, at the first row that reaches it, and leaves
+   out rows with no official step; `data/merged.tsv` lists the rest. **152 steps offered** (51 vetted; 73 merged, 14
+   unnamed). Twelve vetted rows are now merged into an earlier entry (e.g. Junon 640-660 into 630).
+2. Vet rule: Zack's steps with no readable objective, and steps arriving in a minigame or forced fight (the deep
+   review's `arrival_busy`), pass "if the scene starts correctly and play continues, just like the menu rule" (vet3:
+   two readings 5 s apart, not paused, control or a fight running; fresh load back).
+3. "1 round instead of 3, where the model explains the distances": vet3 runs one round when every member over 30 m
+   is explained by a verified elsewhere row or by the set-up model (`party_placement.tsv`, within max(25 m, 15 %)),
+   and three for steps with new or unverified fixes (proposed elsewhere rows, post_flags, row fixes or lj_progress
+   still marked to verify).
+4. Chapter Select rows: research continues in a separate session (no flash before either mod ships).
