@@ -24,6 +24,10 @@ Lua side ignore a helper that is present.
 The helper writes `csp-native-trace.txt` in the mod folder: its start-up steps, the build it recognised or why it
 refused, arming, the first commands from Lua and the first swallowed presses.
 
+Known limit: UE4SS 3.0.1 can't remove a ProcessEvent callback, so UE4SS's hot reload of C++ mods (off unless
+`EnableHotReloadSystem` is set) would leave the helper's callbacks pointing into an unloaded DLL. Simulator Stages'
+helper has the same limit. Restart the game instead.
+
 ## Build
 
 Needs Visual Studio 2022 (C++), CMake, the RE-UE4SS 3.0.1 sources and an import library from a 3.0.1 build (the same as
