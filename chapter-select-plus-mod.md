@@ -555,3 +555,8 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
    and three for steps with new or unverified fixes (proposed elsewhere rows, post_flags, row fixes or lj_progress
    still marked to verify).
 4. Chapter Select rows: research continues in a separate session (no flash before either mod ships).
+5. "The ones that are predicted to fail, I would say just drop all those" (owner, 2026-11-27): the review's
+   checker on core 230ec8a predicts 3 of the offered steps to fail: 10_410 and 14_005 (their level moves on to
+   10_420 / 14_010, which now carry those entries) and 12_121 (its arrival scene advances a story object that the
+   apply puts back). All three left out (`data/held.tsv`); none is one of Boss Rematch's checkpoint rows. **150 steps
+   offered** (51 vetted).
