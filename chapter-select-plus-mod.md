@@ -499,8 +499,9 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
   `act2350_datePartner_fix_ch12`): the core refuses these steps (`requires_flag_unset`, `data/requires_flag.tsv`)
   until it can apply the game's affinity rule (candidate: `GetPlayerTypeListSortFavPointBP(..., Chapter12)`, to probe
   in the game against the front desk's own choice).
-- Open: Boss Rematch's colosseum rows 138debug1-3 still set Barret (clear-first fix); its owner to confirm they may
-  use the save's partner. Chapter 8 has the same design (rows 040-044, 100-104, 110-114, its own five flags,
+- Boss Rematch's colosseum rows 138debug1-3 (agreed by Boss Rematch): core a4130aa runs the game's own
+  `acg2350_partySet_datePartner_ch12_beforeColosseum` (the save's partner's party) instead of Barret's.
+- Open: Chapter 8 has the same design (rows 040-044, 100-104, 110-114, its own five flags,
   `act2350_datePartner_fix_ch08`): does the owner's rule extend to it? 128start/128end ("do not select" in the labels)
   may arrive with no LOVELESS heroine: to check when vetting.
 - Research: `csp-ch12-datepartner-20261127.md` in the coordinator's side-session notes folder.
