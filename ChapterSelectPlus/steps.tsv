@@ -67,11 +67,10 @@ Chapt_0006_0200	6	6200	vetted	Before Johnny appears
 Chapt_0006_0300	6	6300	candidate	Sword put down in the room	
 Chapt_0006_0411	6	6411	candidate	After the missing memory	
 Chapt_0006_0651	6	6651	candidate	After Costa at dusk	
-Chapt_0006_0900	6	6900	candidate	Before Yuffie's invitation	
-Chapt_0006_0999	6	6998	candidate	Start: from the cut where Yuffie joins	
-Chapt_0007_010	7	7010	candidate	Corel: mountain path entrance	
-Chapt_0007_030	7	7030	candidate	Corel: before Yuffie runs off	
-Chapt_0007_050	7	7050	candidate	Corel: midway up the mountain path	
+Chapt_0006_0900	6	6900	vetted	Before Yuffie's invitation	
+Chapt_0007_010	7	7010	vetted	Corel: mountain path entrance	
+Chapt_0007_030	7	7030	vetted	Corel: before Yuffie runs off	
+Chapt_0007_050	7	7050	vetted	Corel: midway up the mountain path	
 Chapt_0007_070	7	7070	candidate	Corel: before the climbers	
 Chapt_0007_090	7	7090	candidate	Corel: before the Custom Heli-Gunner	
 Chapt_Zack_020	7	7100	candidate	Zack 2 (Chapter 7)	
