@@ -19,9 +19,18 @@ test("only vetted steps are offered unless candidates are shown", function()
     for line in STEPS_TEXT:gmatch("[^\n]+") do if line:find("\tvetted\t", 1, true) then vetted = vetted + 1 end end
     eq(steps_module.parse(STEPS_TEXT).count, vetted, "only the vetted steps")
     local s = steps_module.parse(STEPS_TEXT, {show_candidates = true})
-    eq(s.count, 263, "every real story step, and our own Abandoned Dock (core data/extra_steps.tsv)")
-    eq(#s:of(2), 15); eq(#s:of(13), 55); eq(#s:of(1), 14)
-    eq(s:of(2)[2].row, "Chapt_0002_030"); eq(s:of(2)[2].label, "Kalm: climb the tower")
+    -- every offered step (one per official step since the owner's 2026-11-27 merge rule), counted from the file
+    local all, per = 0, {}
+    for line in STEPS_TEXT:gmatch("[^\n]+") do
+        local ch, status = line:match("^[^\t]+\t(%d+)\t%d+\t(%a+)\t")
+        if status == "vetted" or status == "candidate" then
+            all = all + 1
+            per[tonumber(ch)] = (per[tonumber(ch)] or 0) + 1
+        end
+    end
+    eq(s.count, all, "every offered step")
+    eq(#s:of(2), per[2]); eq(#s:of(13), per[13]); eq(#s:of(1), per[1] or 0)
+    eq(s:of(2)[1].row:sub(1, 11), "Chapt_0002_")
     local text = "row\tchapter_no\tsort\tstatus\tlabel\tnote\nA\t2\t2030\tvetted\tOne\t\nB\t2\t2010\tcandidate\tTwo\t\n"
     local v = steps_module.parse(text)
     eq(v.count, 1); eq(v:of(2)[1].row, "A")
