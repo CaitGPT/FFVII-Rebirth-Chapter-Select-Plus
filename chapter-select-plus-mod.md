@@ -723,3 +723,12 @@ Install `dlls\main.dll` in `Mods\ChapterSelectPlus\`, `debug=1` in settings.txt.
   chapters left (`nav-kb-*`). Pad: A on Chapter 13 opened its steps; B returned with Chapter 13 highlighted; B on the
   chapters left (`nav-pad-*`). The mouse path is the same code as on Epic.
 - Not yet: Proton (no Proton machine here); the hover-before-click behaviour seen on Epic.
+
+### Game turn 2026-11-27/28 (22:12-23:48 UTC, evidence `Evidence-20261127k`): Chapters 13 and 10
+
+- **Pass:** Chapter 13 w01, 010, 110, 120, 200, 210, 232, 252; Chapter 10 010, 030.
+- **Held:** 13_230 (`not_ready` after the apply, the same as 10_270: a pattern to look at), 13_250
+  (`arrival_not_seen`), and the run stopped at 13_270's first Chapter Select back (the chapter start wasn't settled).
+- Not run (paused for the queue): Chapter 10 from 040, Chapters 11, 9, 14_050, 1.
+- Also: CSP has the Proton start-up gate (a28908b, from the proton-egt-fix session's patch), not yet run in the game.
+- Saves restored (only test slot 10 differs); rig down.
