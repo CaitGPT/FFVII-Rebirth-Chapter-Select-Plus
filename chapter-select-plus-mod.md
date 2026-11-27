@@ -537,3 +537,6 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
   count is set again afterwards); two variants hung or crashed the game and are reverted (core back at 60eb17c).
   Options and evidence: `core-chapterselect-rows-20261127.md` (side-session notes). The fallback (StoryJump rows in a
   CSP-only pak) needs the owner's decision.
+- 2026-11-27 13:13-13:57: **Chapter 8 101 and 111 pass** (3 rounds each, "Paint the Town Red", "Tragedy"; the save's
+  partner Tifa kept). 041 still arrives with no objective (with Chapter 12 121, to look at offline). Saves restored
+  (only test slot 10 differs); rig down.
