@@ -46,7 +46,6 @@ Chapt_0004_050	4	4050	vetted	Under Junon: talk to Priscilla
 Chapt_0004_090	4	4055	vetted	Side Junon: after Roche, quests open	
 Chapt_0004_060	4	4060	vetted	Under Junon: before the dolphin jump	main menu locked on arrival and while standing on the dolphin pier (Ready to Fly): the story's assign state for this stretch (asc1310_JNONV_Ch04_05_branch1) puts obj1310_Dolphin_Menu_Maneger in Hide, which runs act1310_DolphinJump_Swim_MenuOff (eclTypeDisableOptionButton) until the dolphin jump succeeds (state End, Ch04_06). Esc gives only the pause screen. The game's own lock, as at Chapt_0003_050 (owner, 2026-11-26). No test save or Chapter Select back is possible from the arrival.
 Chapt_0004_070	4	4070	vetted	Under Junon: crane controls	
-Chapt_0004_499	4	4499	candidate	Under Junon: revisit after clearing	
 Chapt_0004_510	4	4510	vetted	Junon: start	
 Chapt_0004_520	4	4520	vetted	Junon: airport	
 Chapt_0004_530	4	4530	vetted	Junon: before the Shinra base	
@@ -58,8 +57,8 @@ Chapt_0004_630	4	4630	vetted	Junon: Shinra facility, level 3
 Chapt_0004_640	4	4640	vetted	Junon: Shinra facility, level 2	
 Chapt_0004_650	4	4650	vetted	Junon: Shinra facility, level 1	
 Chapt_0004_660	4	4660	vetted	Junon: Shinra facility boss fight	
-Chapt_0004_670	4	4670	candidate	Junon: Shinra facility exit	
-Chapt_0004_680	4	4680	candidate	Junon: the harbour	
+Chapt_0004_670	4	4670	vetted	Junon: Shinra facility exit	
+Chapt_0004_680	4	4680	vetted	Junon: the harbour	
 Chapt_0005_020	5	5020	candidate	Cargo ship: after the tournament	
 Chapt_0005_040	5	5040	candidate	Cargo ship: after the emergency broadcast cut	
 Chapt_0005_060	5	5060	candidate	Cargo ship: after Tifa joins	

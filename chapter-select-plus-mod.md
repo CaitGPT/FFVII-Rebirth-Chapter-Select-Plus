@@ -414,5 +414,29 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
   - 570's elsewhere row lacked Barret and Red XIII, who stand at their story points 95 m away; added and verified.
     The vet tool also missed costume pawns (`5_01_Yuffie_Moogle_C`) when matching elsewhere rows; fixed (Stage0b).
 - 640, 650 and 660 show the same official Story step as 630 ("Hue and Cry"), so the steps page shows them as one cell.
-- Next turn: 670 and 680, and the keyboard retest (moved: it needs Chapter Select Plus installed and a restart).
+- Done the next turn (2026-11-27 02:52-03:59): 670, 680 and the keyboard retest.
 - Saves restored (only test slot 10 differs); rig down.
+
+### Game turn 2026-11-27 (02:52-03:59 UTC, evidence `Evidence-20261127a`): Junon done, keyboard, Chapter 5
+
+- **Junon 670 and 680 pass** (3 rounds each; Cloud alone, the others at their Port points 61-163 m away, under the
+  200 m guard). Chapter 4 is done: every step but 499 is vetted.
+- **499 left out** (`data/held.tsv`, "left out: ..."; `tools/build_steps.py` now skips such rows): the jump leaves no
+  story step active (no objective), so the story may not continue from it, and no official Story step names it.
+- **Keyboard right after the first Tab works:** a fresh Chapter Select, Down to Chapter 13, Tab, then keyboard Down x5
+  moved the highlight five rows at once, and Down x10 more scrolled the list to its last step
+  (`kb-01` to `kb-06`). The earlier miss didn't recur. Esc on the steps page still closes Chapter Select (the open
+  "Back" item).
+- **Chapter 5 (the cargo ship): all four steps held, fixes in core e9a226c, to rerun next turn.**
+  - The chapter's start reports 5005 (its own flow, `act1360_Progress_5005`); the vet tool now accepts a chapter
+    start up to its first step's progress.
+  - 020 reported 5019: its own set-up replays the tournament ending (`act1360_Progress_5019`). The catalogue takes that
+    value from the core's new `data/arrival_progress.tsv`.
+  - 040 and 080 arrived with no objective; 060 showed "Passengers in Peril" on the HUD, but the harness read the
+    chapter's Parent flag as off for all of them. Chapter 5 rows raise no Chapter 5 story flag of their own (their
+    debug group covers chapters 1-4), so core row fixes add Parent and the steps done by then (020, 040, 060, 080).
+    080 now has its Story row (Step100_010).
+  - 060's Yuffie stands at her story point 213 m away (`obl1360_Point_Yuffie_Ch05_050`); proposed elsewhere row.
+    080's Aerith and Red XIII (252/255 m) likewise, proposed.
+  - Offline research: `csp-ch5-findings-20261127.md` in the coordinator's side-session notes folder.
+- Saves restored (only test slot 10 differs); rig down; Chapter Select Plus was installed only for the keyboard check.
