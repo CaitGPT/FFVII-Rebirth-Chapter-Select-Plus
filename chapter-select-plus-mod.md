@@ -469,3 +469,20 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
   Chapter 6 0500/0600/0800 (developer rows), Chapter 7 001/002, Chapter 11 510/810.
 - **Chapter 7: 010, 030 and 050 pass.** 070 held: Barret, Tifa and Yuffie 304-305 m away (elsewhere row proposed).
 - Saves restored (only test slot 10 differs); rig down.
+
+### Game turn 2026-11-27 (08:38-09:59 UTC, evidence `Evidence-20261127d`): Chapter 6 done, Chapter 7 continued
+
+- **Chapter 6 complete:** 0300, 0411 and 0651 pass (3 rounds each) with core 5ed3eb3's `post_flags`: their levels run
+  their own ChangeChapter to the step after the core's and reset its story flags, so the core writes the step's flags
+  with `SetStoryFlagBP` once the level has settled and reads them back (22/22, 27/27, 40/40; never cleared again).
+  First use of that setter on the game's own story flags. 0651 also has a second Yuffie pawn 2481 m away beside the
+  party's moogle-costume Yuffie; the vet tool notes such a far duplicate with `VET_DUP_OK=1`, and the test saves and
+  Chapter Select backs ran without a crash.
+- **Chapter 7: 070, 090 and 130 pass** (070 with its elsewhere row, verified). 110 arrives with no objective (no
+  Story row; to look at).
+- **Owner decisions (2026-11-27, via the coordinator):** "Keep the player's date partner": Chapter 12's six
+  partner rows become one entry per step, and a jump must not change the player's partner flags (where none is set,
+  the game's own affinity rule). Offline research running; retest next turn. "It does apply to every step": a locked
+  main menu is no blocker at any step if the player can move; the vet tool now sends any locked-menu arrival to the
+  movement check (Stage0b vet3).
+- Saves restored (only test slot 10 differs); rig down.
