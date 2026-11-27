@@ -397,6 +397,22 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
   so the allOFF fix works. 130 and 133 were refused as `wrong_row_jumped`: the game reports the row's own
   `rswChapterProgress` (12130 for all six versions), not its sort (12131-12135). Core a3efdc7 checks that value. The
   same mismatch affects 17 other steps (Chapter 8 040-044/100-104/110-114, Chapter 12 120-125, 128start/end, Chapter
-  13's start rows). To re-check 130 and 133 next turn.
+  13's start rows). Re-checked 2026-11-27: all three pass.
 - **For the harness session:** a save with no story step active (the 499 jump), `f2bdd20e408d` in the save library.
 - Saves restored (only test slot 10 differs); rig down; Chapter Select Plus was installed only for the scroll check.
+
+### Game turn 2026-11-26/27 (23:52-01:28 UTC, evidence `Evidence-20261126j`): date partner, Junon
+
+- **Date partner works (core a3efdc7):** from a save with Tifa as partner, the jumps to 130, 133 and 131 each left
+  only their own partner set (Tifa, then Barret, then Aerith), at progress 12130, in the field at the Gold Saucer
+  entrance. These are partner checks only; the date rows go through the full vet3 path when Chapter 12 comes up.
+- **Junon 570, 610, 630, 640, 650, 660 pass** (3 rounds each). Two fixes were needed first:
+  - 610 is played as Yuffie (`act1350_SetParty_YuffieSolo`), who starts at her own point 39 m from the step's start.
+    The catalogue took the set-up's first named point (Aerith's), so the core refused the landing
+    (`placed_far_from_start`). Core 8de581a takes the solo member's point; for the `CloudSolo` steps 630-680 it now
+    excuses no landing (before, Aerith's point would have).
+  - 570's elsewhere row lacked Barret and Red XIII, who stand at their story points 95 m away; added and verified.
+    The vet tool also missed costume pawns (`5_01_Yuffie_Moogle_C`) when matching elsewhere rows; fixed (Stage0b).
+- 640, 650 and 660 show the same official Story step as 630 ("Hue and Cry"), so the steps page shows them as one cell.
+- Next turn: 670 and 680, and the keyboard retest (moved: it needs Chapter Select Plus installed and a restart).
+- Saves restored (only test slot 10 differs); rig down.
