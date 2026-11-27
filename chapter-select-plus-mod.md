@@ -581,3 +581,13 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
   frames in 1,080, with Chapter Select Plus 0 in 4,800; the steps page and a steps-page jump work. The template path
   lookup missed on the research session's first run, before its name fallback (f0783d1); with the fallback both later
   cold starts sized the list on the first press. Open: mouse wheel untested.
+
+### Game turn 2026-11-27 (17:20-18:42 UTC, evidence `Evidence-20261127h`): Boss Rematch's checkpoint rows
+
+- **Pass (for Boss Rematch's checkpoints):** Chapter 13 180, 265, 282, 285, 440.
+- **Not yet:** 10_270 (objective "To Thine Own Self Be True" right, but the core's apply reported `not_ready`; 10_280
+  not run); Chapter 9 420/620 (the vet tool's walk couldn't open the main menu at Chapter 9's start); 14_050 (the core
+  refused it as `setup_changed`: Chapter 14's start is Zack's Midgar, where every party record reads level 1 and gil 0,
+  so the jump to Cloud's step looks like a set-up change; a false alarm the core needs a rule for).
+- Chapter starts: 10 reports 10010, 13 reports 12980 (the Bronco); the vet tool accepts both.
+- Saves restored (only test slot 10 differs); rig down.
