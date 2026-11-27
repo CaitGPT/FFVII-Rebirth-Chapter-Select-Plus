@@ -694,3 +694,22 @@ Install `dlls\main.dll` in `Mods\ChapterSelectPlus\`, `debug=1` in settings.txt.
   so the jump to Cloud's step looks like a set-up change; a false alarm the core needs a rule for).
 - Chapter starts: 10 reports 10010, 13 reports 12980 (the Bronco); the vet tool accepts both.
 - Saves restored (only test slot 10 differs); rig down.
+
+### Native helper proven on the Epic copy (2026-11-27 20:29-21:03 UTC, evidence `Evidence-20261127i`)
+
+- Helper E9D30562 (native-build-011) in `Mods\ChapterSelectPlus\dlls\main.dll`, CSP from this branch (merged with
+  main f7ba506), core 73c882d. Trace: code checks passed for epic-1.005, callbacks registered, armed at 10 s, "ready on
+  epic-1.005: Confirm on, Back on" (`csp-native-trace-epic.txt`).
+- Keyboard: Enter on Chapter 2 opened its steps (no prompt; only Chapter 2's steps, also scrolled to the end); Esc on
+  the steps returned to the 14 chapters with Chapter 2 highlighted; Esc on the chapters left Chapter Select as vanilla
+  (`nav-kb-*`).
+- Pad: A on Chapter 11 opened its 10 steps; B returned with Chapter 11 highlighted; B on the chapters left (`nav-pad-*`).
+- Mouse: right-click on the steps page returned to the chapters (Chapter 13 highlighted); left-click confirmed the
+  highlighted chapter (Chapter 13) into its steps with no prompt (`mouse-*`). Moving the cursor over another row didn't
+  move the highlight before the click (to look at: hover).
+- Mouse wheel (harness #839): 3 notches down moved the highlight 3 rows on Chapter 13's steps page, 3 up back.
+- "From the start of the chapter" still gives the vanilla quest-reset prompt; Esc in the prompt cancels it and stays on
+  the steps page (`first-*`). Y and Tab still toggle as before (`tab-*`).
+- Helper absent (`dlls\` removed): CSP logs "no helper: Y / Tab only"; Enter on a chapter gives the vanilla prompt; Tab
+  opens the steps (`nohelper-*`).
+- Not yet: the Steam copy (needs the harness pointed at it and the D3D12IntelFilter proxy); Proton.
