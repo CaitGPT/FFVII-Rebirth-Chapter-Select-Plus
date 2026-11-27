@@ -440,3 +440,16 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
     080's Aerith and Red XIII (252/255 m) likewise, proposed.
   - Offline research: `csp-ch5-findings-20261127.md` in the coordinator's side-session notes folder.
 - Saves restored (only test slot 10 differs); rig down; Chapter Select Plus was installed only for the keyboard check.
+
+### Game turn 2026-11-27 (04:28-05:49 UTC, evidence `Evidence-20261127b`): Chapter 5 done, Chapter 6 begun
+
+- **Chapter 5 passes: 020, 040, 060, 080** (3 rounds each), with core e9a226c's row fixes (the chapter's Parent story
+  flag and the earlier steps' flags; Chapter 5 rows set none of their own) and the elsewhere rows (060 Yuffie 213 m,
+  080 Aerith/Red XIII 252-255 m, now verified).
+- **020 needed a second core change (47ad445):** the location jump lands at 5019 (the location row replays the
+  tournament ending) and applying the step then sets the row's own 5020. The catalogue keeps `progress` (5020) and adds
+  `lj_progress` (5019, from `data/lj_progress.tsv`), which the core checks straight after the location jump.
+- **Chapter 6:** 0200 passes. 0300 and 0651 arrive with no objective (likely the Chapter 5 pattern: missing story
+  flags; offline research in `csp-ch6-findings-20261127.md`). 0411 is played as Aerith; Barret and Cloud stand 204 m
+  away (core elsewhere row proposed). 0900 and 0999 not run (paused for time).
+- Saves restored (only test slot 10 differs); rig down.
