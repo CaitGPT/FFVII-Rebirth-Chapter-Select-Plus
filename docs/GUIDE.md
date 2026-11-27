@@ -12,15 +12,19 @@ levels, gear and items.
 
 ## Keys
 
-| | Pad | Keyboard |
-| --- | --- | --- |
-| Show a chapter's steps | Y on the chapter | Tab on the chapter |
-| Back to the chapters | Y again | Tab again |
-| Start a step | A (Confirm) | Enter or F (Confirm) |
-| Close Chapter Select | B | Esc |
+| | Pad | Keyboard | Mouse |
+| --- | --- | --- | --- |
+| Show a chapter's steps | A (Confirm) or Y on the chapter | Enter, F or Tab on the chapter | click the chapter |
+| Back to the chapters | B or Y | Esc or Tab | |
+| Start a step | A (Confirm) | Enter or F (Confirm) | click the step |
+| Close Chapter Select | B on the chapters | Esc on the chapters | |
 
-The first row of a chapter's steps is the chapter itself: Confirm there is the vanilla chapter start. The expand keys
-can be changed with `expand_keys=` in `ChapterSelectPlus/settings.txt` (key names, comma separated).
+The first row of a chapter's steps is the chapter itself: Confirm there is the vanilla chapter start. A chapter with no
+steps to offer (Chapter 1) starts on Confirm as in vanilla. The expand keys can be changed with `expand_keys=` in
+`ChapterSelectPlus/settings.txt` (key names, comma separated).
+
+Confirm on a chapter and Back on the steps page need the native helper (`ChapterSelectPlus/dlls/main.dll`, Epic Games
+Store 1.005). Without it, or on another game version, they behave as in vanilla and Y / Tab open and close the page.
 
 ## Install
 

@@ -1,0 +1,69 @@
+# The native helper
+
+A small UE4SS 3.0.1 C++ mod for Chapter Select Plus. On the vanilla Chapter Select it lets **Confirm** (pad A, Enter, a
+click) on a chapter open that chapter's steps page, and **Back** (pad B, Esc) on the steps page return to the 14
+chapters, both without the game's prompt, fade or sounds. UE4SS's Lua can do neither: a Lua hook can't skip the press's
+native code (which always opens the "keep progress?" prompt), and Back is handled by the menu's C++ key handler, which
+no hook reaches. Without the helper, or when it refuses to start, CSP works as before: Y / Tab open and close the page.
+
+- `src/main.cpp`: the mod: start-up checks, the two ProcessEvent callbacks, the key handler, the trace.
+- `src/logic.hpp`: its decisions and the channel to Lua, plain C++ (tested by `tests/logic_test.cpp`).
+- Lua side: `ChapterSelectPlus/Scripts/csp/native.lua`, used by `main.lua`.
+
+Design, supported builds and the in-game proof plan: [chapter-select-plus-mod.md](../chapter-select-plus-mod.md),
+"Native helper".
+
+## Install
+
+`End\Binaries\Win64\ue4ss\Mods\ChapterSelectPlus\dlls\main.dll`, in CSP's own mod folder beside `Scripts\`. UE4SS 3.0.1
+makes a Lua mod and a C++ mod from one folder that has both `scripts` and `dlls` (`UE4SSProgram.cpp`, mod discovery) and
+starts each by its type from the same `enabled.txt` or `mods.txt` line, so one switch turns both on or off. Simulator
+Stages ships its helper the same way. Removing `dlls\` is the way back to Lua only; `native=0` in `settings.txt` makes the
+Lua side ignore a helper that is present.
+
+The helper writes `csp-native-trace.txt` in the mod folder: its start-up steps, the build it recognised or why it
+refused, arming, the first commands from Lua and the first swallowed presses.
+
+## Build
+
+Needs Visual Studio 2022 (C++), CMake, the RE-UE4SS 3.0.1 sources and an import library from a 3.0.1 build (the same as
+Simulator Stages and Junon Colosseum).
+
+1. Copy `build-config.example.json` to `build-config.local.json` and set your paths.
+2. `tools\Build-Native.ps1 -BuildDirectory <folder> -ConfigPath native\build-config.local.json` (runs at BelowNormal
+   priority). It prints the SHA-256 of `<folder>\Release\main.dll`.
+3. The decisions alone: add `-TestsOnly` (builds and runs `logic_test.exe`; no UE4SS needed).
+
+## What it reads and writes in the game
+
+All addresses are Epic Games Store 1.005 at the exe's preferred base 0x140000000. Each is checked byte for byte at
+start-up (on UE4SS's thread, under `__try`); the bytes were read from that exe's code in a full process dump of the game
+(`TestEvidence\StoryRematch\2026-11-26-turn6`) and agree with the disassembly in the 2026-11-27 research.
+
+| Address | What it is | Check | Why it is safe |
+| --- | --- | --- | --- |
+| PE header | link time stamp 0x6A176A26, image size 0x99D9000 | equal | identifies the build first |
+| 0x143c19294 | exec thunk of `EndChapterSelectMenu:OnChapterListPressedItem` | prologue and its last 24 bytes | proves it calls the press with (menu, CellIndex) and does nothing after |
+| 0x14354b66c | the press | all 32 bytes | `cmp byte [rcx+0x3c8],2; je ret; call <prompt>; ret`: with the state byte at 2 it does nothing |
+| menu +0x3c8 | the menu's state byte (1 open, 2 closing) | in the press and key handler bytes | set to 2 only for the one press call, only from 1, and put back to 1 right after |
+| 0x143548b0c | `UEndChapterSelectMenu`'s key handler (NativeOnKeyDown) | all 0x119 bytes | still runs, unchanged, for every key event the helper doesn't take |
+| 0x1465aecc8 slot 118 | the class's vtable entry for that handler | holds 0x143548b0c; the class default object's vtable pointer is 0x1465aecc8 | the only write to the game's image: one pointer, compare-exchanged, put back on unload; only Chapter Select menus (the class and its Blueprint `MainMenu_ChapterSelect_Top_C`) use this vtable |
+| 0x140dd819c | `FKeyEvent::GetKey` | all bytes | proves the key's FName is the qword at event +0x18 (bIsRepeat at +0xa comes from the handler's bytes) |
+| 0x140dd8bb4 | `FReply::Handled` | all bytes (a leaf) | the helper fills the reply exactly as the handler does |
+| 0x14907f4e0 | `Virtual_Back` FName (a copy of `Gamepad_FaceButton_Right`) | its address is inside the checked handler bytes | read at each key event, compared as the handler compares it |
+
+Through reflection, once armed (10 s after start-up, on UE4SS's thread): `OnChapterListPressedItem`'s one int32
+parameter `CellIndex`, `KismetMathLibrary:Abs_Int`'s `A` and `ReturnValue`, and `Default__EndChapterSelectMenu`.
+
+What it changes: the press's state byte for the length of one swallowed press; the `ReturnValue` of an `Abs_Int` call
+whose argument carries CSP's tag; the vtable slot. It reads nothing else and changes no save.
+
+## Supported builds
+
+- **Epic Games Store 1.005**: supported (every check above).
+- **Steam, January 2025 build**: recognised (Simulator Stages' loader check) and refused with a trace line. To support
+  it, the same functions' bytes are needed from the Steam exe (offline: search its `.text` for the patterns above with
+  the rel32 fields wildcarded, then read the vtable slot), and a second `Build` entry.
+- **Anything else**: refused ("unknown game build" in the trace).
+
+A refusal registers nothing: Lua then finds no helper and CSP works with Y / Tab only.
