@@ -578,5 +578,6 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
 - 2026-11-27 ~17:40: **fixed** in core ffc8e02 (merge of the research session's cs-rows-desiredcount): the list
   template is sized to 14 rows before the menu exists, and the core's settled hide holds DesiredCount and redraws.
   Proven in the game (Evidence-csrows-20261127, cs-rows-fix-20261127.md in the side notes): pak alone 0 overflow
-  frames in 1,080, with Chapter Select Plus 0 in 4,800; the steps page and a steps-page jump work. Open: the template
-  lookup failed once on a first game start (the settled hide then cleared the rows after ~0.5 s); mouse wheel untested.
+  frames in 1,080, with Chapter Select Plus 0 in 4,800; the steps page and a steps-page jump work. The template path
+  lookup missed on the research session's first run, before its name fallback (f0783d1); with the fallback both later
+  cold starts sized the list on the first press. Open: mouse wheel untested.
