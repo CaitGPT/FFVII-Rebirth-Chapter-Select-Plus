@@ -566,3 +566,12 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
    10_420 / 14_010, which now carry those entries) and 12_121 (its arrival scene advances a story object that the
    apply puts back). All three left out (`data/held.tsv`); none is one of Boss Rematch's checkpoint rows. **150 steps
    offered** (51 vetted).
+
+### Game turn 2026-11-27 (14:12-15:52 UTC, evidence `Evidence-20261127g`): Chapter 8 041, Chapter 7
+
+- **Pass:** Chapter 8 041 (3 rounds; with the deep review's flags and the date-partner fix; the save's partner Tifa);
+  Chapter 7 110 (review add_flags), 210, 230, 270, 290, 310, 330.
+- **Held:** Chapter 7 250 (`placed_far_from_start` 56 m: the landing isn't at the step's start or set-up point);
+  12_121 (no objective; left out anyway, predicted fail).
+- Not run: Chapter 7 350-570 (paused for the queue).
+- Saves restored (only test slot 10 differs); rig down.
