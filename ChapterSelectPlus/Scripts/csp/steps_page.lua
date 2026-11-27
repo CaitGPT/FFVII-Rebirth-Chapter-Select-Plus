@@ -11,9 +11,8 @@ M.__index = M
 
 function M.new() return setmetatable({active = false, rows = nil, chapter_no = nil}, M) end
 
--- offered: the chapter's offered steps ({row=...}, in story order); catalogue: core.catalogue (get(row) ->
--- {lj_index=, title_id=}). Returns the number of cells, or nil, reason ("no_steps").
-function M:enter(chapter_no, chapter_cell, offered, catalogue)
+-- The page's rows: the chapter's own row (cell), then one per offered step with an official name not seen before.
+local function rows_for(chapter_cell, offered, catalogue)
     local rows, seen = {{cell = chapter_cell}}, {}
     for _, s in ipairs(offered or {}) do
         local c = catalogue:get(s.row)
@@ -23,6 +22,17 @@ function M:enter(chapter_no, chapter_cell, offered, catalogue)
             rows[#rows + 1] = {cell = c.lj_index, step = s.row}
         end
     end
+    return rows
+end
+
+-- True when the chapter would get a page (at least one step besides its start): the native helper's Confirm opens
+-- only those; the others keep vanilla Confirm.
+function M.has_page(offered, catalogue) return #rows_for(0, offered, catalogue) >= 2 end
+
+-- offered: the chapter's offered steps ({row=...}, in story order); catalogue: core.catalogue (get(row) ->
+-- {lj_index=, title_id=}). Returns the number of cells, or nil, reason ("no_steps").
+function M:enter(chapter_no, chapter_cell, offered, catalogue)
+    local rows = rows_for(chapter_cell, offered, catalogue)
     if #rows < 2 then return nil, "no_steps" end
     self.active, self.rows, self.chapter_no = true, rows, chapter_no
     return #rows

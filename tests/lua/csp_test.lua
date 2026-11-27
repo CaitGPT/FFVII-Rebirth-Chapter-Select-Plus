@@ -254,4 +254,85 @@ test("menu: notify shows a message on its own; OK closes it", function()
     eq(g.open.options[1], model_module.TEXT.ok)
     g.picked = 0; m:tick(1); eq(m:is_open(), false)
 end)
+
+-- native helper channel (csp/native.lua; the C++ side is native/src/logic.hpp, tested by native/tests) -------------
+local native_module = require("csp.native")
+-- A fake helper speaking the protocol as logic.hpp does (the numbers are the same literals as logic_test.cpp's).
+local function fake_helper(opts)
+    opts = opts or {}
+    local h = {caps = opts.caps or 3, proto = opts.proto or 1, helloed = false, flags = 0, mask = 0, events = {}, calls = {}}
+    function h.call(a)
+        h.calls[#h.calls + 1] = a
+        if opts.absent then return a end           -- no helper: Abs_Int's own answer
+        if opts.raise then error("UE4SS call failed") end
+        local cmd, arg = (a >> 20) & 0xF, a & 0xFFFFF
+        local function answer(v) return 0x48000000 | (cmd << 20) | (v & 0xFFFFF) end
+        if cmd == 1 then
+            h.helloed = arg == 1 and h.caps ~= 0
+            return answer((h.proto << 8) | (h.helloed and h.caps or 0))
+        elseif cmd == 2 then
+            if h.helloed then h.mask = arg & 0x3FFF end
+            return answer(h.helloed and h.mask or 0xFFFFF)
+        elseif cmd == 3 then
+            if h.helloed then h.flags = arg & 3 end
+            return answer(h.helloed and h.flags or 0xFFFFF)
+        elseif cmd == 4 then
+            return answer(table.remove(h.events, 1) or 0)
+        end
+        return a
+    end
+    return h
+end
+
+test("native: the literal encodings match the helper's", function()
+    eq(native_module.encode(1, 1), 0x43100001); eq(native_module.encode(4, 0), 0x43400000)
+    eq(native_module.encode(2, 0x3FFE), 0x43203FFE); eq(native_module.encode(3, 3), 0x43300003)
+end)
+test("native: no helper, an old helper, a refusing helper or a raising call: Y / Tab only", function()
+    for _, opts in ipairs({{absent = true}, {proto = 2}, {caps = 0}, {raise = true}}) do
+        local h = fake_helper(opts)
+        local n = native_module.new(h.call)
+        eq(n:hello(0x3FFE), false); eq(n.available, false)
+        eq(n:sync(true, false), false); eq(n:poll(), nil)
+        local calls = #h.calls
+        eq(n:hello(0x3FFE), false); eq(#h.calls, calls, "hello is tried once")
+    end
+end)
+test("native: hello sends the mask; set only on change or when forced; poll decodes events", function()
+    local h = fake_helper()
+    local n = native_module.new(h.call)
+    eq(n:hello(0x3FFE), true); eq(h.mask, 0x3FFE); eq(n:can_confirm(), true); eq(n:can_back(), true)
+    eq(n:sync(true, false), true); eq(h.flags, 1)
+    local calls = #h.calls
+    n:sync(true, false); eq(#h.calls, calls, "unchanged: not sent")
+    n:sync(true, false, true); eq(#h.calls, calls + 1, "forced: sent")
+    n:sync(true, true); eq(h.flags, 3)
+    eq(n:poll(), nil)
+    h.events = {0x105, 0x200}
+    local ev = n:poll(); eq(ev.kind, "confirm"); eq(ev.cell, 5)
+    eq(n:poll().kind, "back")
+    local only_back = native_module.new(fake_helper({caps = 2}).call)
+    only_back:hello(0x3FFE); eq(only_back:can_confirm(), false); eq(only_back:can_back(), true)
+end)
+test("native: a helper that stops answering turns it off", function()
+    local h = fake_helper()
+    local n = native_module.new(h.call)
+    n:hello(0x3FFE)
+    n.call = function(a) return a end
+    eq(n:poll(), nil); eq(n.available, false)
+    eq(n:sync(true, true), false)
+end)
+test("native: what an event does depends on the page", function()
+    eq(native_module.action({kind = "confirm", cell = 1}, false), "open")
+    eq(native_module.action({kind = "confirm", cell = 1}, true), nil, "the page already opened")
+    eq(native_module.action({kind = "back"}, true), "back")
+    eq(native_module.action({kind = "back"}, false), nil)
+    eq(native_module.action(nil, true), nil)
+end)
+test("steps page: has_page says which chapters Confirm may open", function()
+    local cat = fake_catalogue({A = {lj_index = 29, title_id = "$a"}, D = {lj_index = 32, title_id = ""}})
+    eq(page_module.has_page({{row = "A"}}, cat), true)
+    eq(page_module.has_page({{row = "D"}}, cat), false, "no official name")
+    eq(page_module.has_page({}, cat), false)
+end)
 return table.concat(results, "\n")

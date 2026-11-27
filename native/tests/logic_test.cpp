@@ -1,0 +1,116 @@
+// Offline tests for the helper's decisions (src/logic.hpp): no game, no UE4SS.
+//   cmake -S native -B <dir> -DCSP_LOGIC_TESTS_ONLY=ON && cmake --build <dir> --config Release && <dir>/Release/logic_test.exe
+// The command and reply numbers are spelled out as literals here and in tests/lua/csp_test.lua, so the two sides
+// can't drift apart unnoticed.
+#include "../src/logic.hpp"
+#include <cstdio>
+
+static int failures = 0;
+#define CHECK(cond) do { if(!(cond)) { std::printf("FAIL line %d: %s\n", __LINE__, #cond); ++failures; } } while(0)
+
+using csp::State;
+using Confirm = csp::State::Confirm;
+using csp::KeyAction;
+
+static int32_t Call(State& s, int32_t a, uint64_t now)
+{
+    int32_t reply = a;   // Abs_Int's own answer for a positive A
+    s.Rpc(a, now, reply);
+    return reply;
+}
+static State Ready(uint64_t now, uint32_t flags, uint32_t caps = csp::CanConfirm | csp::CanBack)
+{
+    State s;
+    s.caps = caps;
+    Call(s, 0x43100001, now);           // hello, protocol 1
+    Call(s, 0x43203FFE, now);           // mask: every chapter but Chapter 1
+    Call(s, 0x43300000 | int32_t(flags), now);
+    return s;
+}
+
+int main()
+{
+    // The literal encodings.
+    CHECK(csp::Encode(csp::Hello, 1) == 0x43100001);
+    CHECK(csp::Encode(csp::Poll, 0) == 0x43400000);
+    CHECK(csp::Answer(csp::Hello, 0x103) == 0x48100103);
+
+    {   // hello: version and capabilities; a wrong version gets capabilities 0 and nothing works
+        State s; s.caps = 3;
+        CHECK(Call(s, 0x43100001, 10) == 0x48100103);
+        CHECK(s.helloed);
+        State t; t.caps = 3;
+        CHECK(Call(t, 0x43100002, 10) == 0x48100100);
+        CHECK(!t.helloed);
+        CHECK(Call(t, 0x43203FFE, 10) == 0x482FFFFF);   // mask before a good hello: refused
+        State none;                                     // checks failed: caps 0
+        CHECK(Call(none, 0x43100001, 10) == 0x48100100);
+    }
+    {   // not ours: untouched
+        State s; s.caps = 3;
+        int32_t reply = 5;
+        CHECK(!s.Rpc(5, 0, reply) && reply == 5);
+        CHECK(!s.Rpc(0x43F00000, 0, reply));          // unknown command
+        CHECK(!s.Rpc(-0x43100001, 0, reply));
+    }
+    {   // Confirm on a chapter with steps: swallowed once, Lua polls it, then set clears the settling
+        State s = Ready(1000, csp::WantConfirm);
+        CHECK(s.mask == 0x3FFE);
+        CHECK(s.OnConfirm(0, csp::MenuOpen, 1100) == Confirm::Pass);     // Chapter 1: not in the mask
+        CHECK(s.OnConfirm(14, csp::MenuOpen, 1100) == Confirm::Pass);    // a location row
+        CHECK(s.OnConfirm(-1, csp::MenuOpen, 1100) == Confirm::Pass);
+        CHECK(s.OnConfirm(1, csp::MenuClosing, 1100) == Confirm::Pass);  // a menu already closing
+        CHECK(s.OnConfirm(1, csp::MenuOpen, 1100) == Confirm::Signal);
+        s.Commit(Confirm::Signal, 1, 1100);
+        CHECK(s.OnConfirm(2, csp::MenuOpen, 1120) == Confirm::Drop);     // a second press before Lua acted
+        CHECK(Call(s, 0x43400000, 1150) == 0x48400101);                  // poll: confirm on cell 1
+        CHECK(Call(s, 0x43400000, 1200) == 0x48400000);                  // nothing more
+        CHECK(Call(s, 0x43300003, 1210) == 0x48300003);                  // set: Confirm | Page
+        CHECK(s.OnConfirm(3, csp::MenuOpen, 1250) == Confirm::Pass);     // on the steps page: vanilla (the step's prompts)
+    }
+    {   // Confirm off, or Lua silent for the lease: vanilla
+        State s = Ready(1000, 0);
+        CHECK(s.OnConfirm(1, csp::MenuOpen, 1100) == Confirm::Pass);
+        State t = Ready(1000, csp::WantConfirm);
+        CHECK(t.OnConfirm(1, csp::MenuOpen, 1000 + csp::LeaseMs - 1) == Confirm::Signal);
+        CHECK(t.OnConfirm(1, csp::MenuOpen, 1000 + csp::LeaseMs) == Confirm::Pass);
+        t.settling = true;                                               // even a settling swallow lapses with the lease
+        CHECK(t.OnConfirm(1, csp::MenuOpen, 1000 + csp::LeaseMs) == Confirm::Pass);
+        State u = Ready(1000, csp::WantConfirm, csp::CanBack);           // the press checks failed
+        CHECK(u.OnConfirm(1, csp::MenuOpen, 1100) == Confirm::Pass);
+    }
+    {   // Back on the steps page: swallowed, its repeats too; then vanilla on the chapters
+        State s = Ready(1000, csp::WantConfirm | csp::PageShowing);
+        CHECK(s.OnBack(true, csp::MenuOpen, 1100) == KeyAction::Original);  // a repeat of a key not ours
+        CHECK(s.OnBack(false, csp::MenuOpen, 1100) == KeyAction::HandledAndSignal);
+        CHECK(s.OnBack(true, csp::MenuOpen, 1150) == KeyAction::Handled);   // still held
+        CHECK(s.OnBack(false, csp::MenuOpen, 1160) == KeyAction::Handled);  // pressed again before Lua acted: dropped
+        CHECK(Call(s, 0x43400000, 1170) == 0x48400200);                     // poll: back
+        CHECK(Call(s, 0x43300001, 1180) == 0x48300001);                     // set: Confirm (page gone)
+        CHECK(s.OnBack(false, csp::MenuOpen, 1300) == KeyAction::Original); // on the chapters: leaves Chapter Select
+        CHECK(s.OnBack(true, csp::MenuOpen, 1320) == KeyAction::Original);
+    }
+    {   // Back while closing, without the capability, or with Lua silent: vanilla
+        State s = Ready(1000, csp::PageShowing);
+        CHECK(s.OnBack(false, csp::MenuClosing, 1100) == KeyAction::Original);
+        CHECK(s.OnBack(false, csp::MenuOpen, 1000 + csp::LeaseMs) == KeyAction::Original);
+        State t = Ready(1000, csp::PageShowing, csp::CanConfirm);
+        CHECK(t.OnBack(false, csp::MenuOpen, 1100) == KeyAction::Original);
+    }
+    {   // events: in order, stale ones dropped, a new hello clears everything
+        State s = Ready(1000, csp::WantConfirm);
+        s.Push(0x105, 1000); s.Push(0x200, 1010);
+        CHECK(Call(s, 0x43400000, 1020) == 0x48400105);
+        CHECK(Call(s, 0x43400000, 1030) == 0x48400200);
+        s.Push(0x106, 1000);
+        CHECK(Call(s, 0x43400000, 1000 + csp::EventMaxAgeMs + 1) == 0x48400000);
+        s.Push(0x107, 5000); s.settling = true;
+        CHECK(Call(s, 0x43100001, 5001) == 0x48100103);
+        CHECK(s.count == 0 && !s.settling && s.flags == 0 && !s.Fresh(5002));
+        for(int i = 0; i < 10; ++i) s.Push(0x100 + i, 6000);                 // full: the oldest go
+        CHECK(Call(s, 0x43300000, 6001) == 0x48300000);
+        CHECK(Call(s, 0x43400000, 6002) == 0x48400102);
+    }
+    std::printf(failures ? "%d failure(s)\n" : "all passed\n", failures);
+    return failures ? 1 : 0;
+}

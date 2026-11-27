@@ -575,6 +575,109 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
   12_121 (no objective; left out anyway, predicted fail).
 - Not run: Chapter 7 350-570 (paused for the queue).
 - Saves restored (only test slot 10 differs); rig down.
+
+## Native helper (owner, 2026-11-27: Confirm opens a chapter's steps, Back returns), built offline, not yet in the game
+
+Owner's decision: keep Y / Tab exactly as they are, and add, with a native helper: Confirm (pad A / Enter / a click)
+on a chapter opens its steps page cleanly (no prompt, no prompt sounds); Back (pad B / Esc / right-click) on the steps
+page returns to the 14 chapters cleanly (no close and reopen, no cancel sound), the highlight on that chapter. Back
+on the chapters leaves Chapter Select as in vanilla; Confirm on the steps page (its first row included) works as today.
+Without the helper, or if it refuses, everything works as today. Research: `csp-steps-page-confirm-back-20261127.md`
+(coordinator's side-session notes). Branch `native-confirm-back`.
+
+### Design
+
+- **What it is:** a UE4SS 3.0.1 C++ mod in `native/` (one source file plus `logic.hpp`), shipped as
+  `ChapterSelectPlus\dlls\main.dll` in CSP's own folder: UE4SS 3.0.1 makes a Lua mod and a C++ mod from one folder
+  and starts both from the same `enabled.txt` (Simulator Stages ships its helper the same way). Details, addresses and
+  why each is safe: [native/README.md](native/README.md).
+- **Confirm on a chapter.** The press's native code (`0x14354b66c`) is reached only through
+  `OnChapterListPressedItem` and does exactly one thing: unless the menu's state byte (`+0x3c8`) reads 2 (closing), it
+  opens the keep-progress prompt. A Lua hook can't skip it. The helper's ProcessEvent pre-callback sets that byte from 1
+  to 2 for the one press call, and its post-callback sets it back to 1; the press then does nothing (no window, no
+  `UI055`/`UI056` sounds). Lua's own hooks on the press still run. Only cells 0-13, only chapters that have a page
+  (Chapter 1 has none: vanilla Confirm), only while CSP says the steps page is not showing.
+- **Back on the steps page.** The menu's C++ key handler (`0x143548b0c`, vtable `0x1465aecc8` slot 118) closes Chapter
+  Select on `Virtual_Back` (pad B; Esc is turned into it by the game). The helper puts its own function in that one
+  vtable slot: while CSP says the steps page shows, Back (and its key repeats) answers `FReply::Handled` and nothing
+  else runs (no `UI003_Cancel`, no `Menu_In` reversed); every other key event, and Back on the chapters, goes to the
+  game's handler unchanged.
+- **Talking to Lua:** `csp/native.lua` calls `KismetMathLibrary:Abs_Int(A)` on the game thread with a tagged `A`; the
+  helper's post-callback overwrites the return value with its answer. No helper: Abs_Int returns `A`, which Lua reads
+  as "no helper". Commands: hello (protocol version; answer: what the helper's checks proved), mask (the chapters with
+  a page), set (CSP wants Confirm; the page shows), poll (what was swallowed: Confirm on cell n, or Back). No files, no
+  shared memory, nothing on the UE4SS side's Lua internals. Set and poll renew a 1.5 s lease: if Lua stops talking,
+  the helper swallows nothing. After a swallow, further presses are dropped (never vanilla) until Lua answers.
+- **What Lua does with it** is exactly what Y / Tab do: the page opens with the highlight on its first row; Back
+  returns to the 14 chapters with the highlight on the chapter. If a swallowed chapter can't show its page after all,
+  CSP presses the chapter with the helper told to let it through, so the vanilla prompt follows.
+- **Safety (Simulator Stages' Proton lessons):** code checks once on UE4SS's thread in `on_unreal_init` under `__try`;
+  the two callbacks registered once, there, after reserving UE4SS's callback lists; nothing on the game thread until 10
+  s after start-up (the callbacks compare one pointer with null and return); the game's objects looked up and the vtable
+  slot set from UE4SS's thread; game-thread log lines queued and written by `on_update`; a trace file
+  (`csp-native-trace.txt`); no `thread_local`.
+
+### Supported builds
+
+- **Epic Games Store 1.005 and Steam 1.005** (follow-up, 2026-11-27): every byte the helper relies on is checked
+  exactly, per build: the PE time stamp and image size, the press thunk, the press, the key handler, `GetKey`,
+  `FReply::Handled` and the vtable slot. `native/tools/scan_csp_exe.py` finds them in each exe file, read-only (no RTTI:
+  the key handler by its code with displacements open, the vtable by the one pointer to it); a re-run of `main.cpp`'s
+  table against both exe files passes each build on its own exe and refuses it on the other. The Epic table is
+  unchanged and also matches a full process dump of the Epic rig's game
+  (`D:\FF7RebirthModding\TestEvidence\StoryRematch\2026-11-26-turn6`) and the research's disassembly. Steam's vtable
+  start is supported by 74 of its first 125 slots holding the same functions as Epic's at the same index; the helper
+  also checks at arming that the class default object's vtable pointer is that vtable.
+- **Steam January 2025 build:** recognised by Simulator Stages' loader check and refused with a trace line (its code
+  hasn't been read). The Steam exe on disk (1.005, SHA-256 75280718...) is not that build.
+- **Anything else:** refused ("unknown game build").
+
+### Build
+
+`tools\Build-Native.ps1 -BuildDirectory <folder> -ConfigPath native\build-config.local.json` (keys as in
+`native\build-config.example.json`; Simulator Stages' and Junon Colosseum's configs work). `-TestsOnly` builds and runs
+the logic tests alone.
+
+### Proven offline (2026-11-27)
+
+- **Built:** `D:\FF7RebirthModding\Mods\ChapterSelectPlus\native-build-011\Release\main.dll` (Epic and Steam 1.005),
+  SHA-256 `E9D30562A02886CC7B52263E249DEE80FF9774658B504C226FCFD41F0605BC31` (010, Epic only: C4BC2332...), against UE4SS 3.0.1 (MSVC 19.44). It exports
+  `start_mod` / `uninstall_mod` and imports from `UE4SS.dll` only what Simulator Stages' helper already uses, plus
+  `UFunction::GetFuncPtr` (read for the trace only).
+- **The bytes:** read from the dump (above), the same as the research's addresses; slot 118 of the vtable holds the key
+  handler in the running game; `Virtual_Back` held FName 0x472d4.
+- **The decisions:** `native\tests\logic_test.cpp` (the channel's numbers, lease, settling, Confirm per chapter and
+  state, Back and its repeats, stale events) all pass. Lua: `tests/run_tests.py` covers `csp/native.lua` (no helper,
+  an old or refusing helper, set on change or forced, poll, losing the helper) and `steps_page.has_page`; all new tests
+  pass. (The one failing test is the existing step count, 263 expected, 150 offered since the owner's 2026-11-27
+  merge; not this branch's.)
+- **Not proven, needs the game:** that the checks pass on the live exe (Epic and Steam); Steam's slot 118 as its
+  vtable index (offline evidence above; the arming check confirms it); that the one-call state byte skips the prompt
+  with no side effect and focus stays on the list; that the list itself plays no sound on a swallowed press; that Esc
+  and right-click reach the key handler as `Virtual_Back` (right-click: unknown); that UE4SS's Lua sees the overwritten
+  `Abs_Int` return value; timings; Proton.
+
+### In-game proof plan (Epic rig, then a Steam install for steps 1, 2 and 7, a save with Chapter Select, OBS recording with game audio)
+
+Install `dlls\main.dll` in `Mods\ChapterSelectPlus\`, `debug=1` in settings.txt. Before the first input, check
+`csp-native-trace.txt` ("code checks passed for epic-1.005" or "steam-1.005", "arming", "ready on ...: Confirm on, Back on") and
+`csp-log.txt` ("native helper ready").
+
+1. **Pad.** On Chapter Select, Chapter 2: A. Screenshot right after: only Chapter 2's steps, highlight on row 1, no
+   prompt; no window sounds. Scroll to the end: screenshot (only Chapter 2's steps). B: back on the 14 chapters,
+   highlight on Chapter 2, no fade, no cancel sound; screenshot, and scrolled to the end (only the 14 chapters). B again:
+   Chapter Select closes as vanilla. Repeat on Chapter 13 (55 steps, scrolling).
+2. **Keyboard.** The same with Enter (and F) to open, Esc to return, Esc on the chapters to leave.
+3. **Mouse.** Click a chapter: its page opens. Right-click on the page: note what it does (returns, nothing, or closes
+   Chapter Select; if it closes, the page resets as today).
+4. **Confirm on the page still vanilla:** "From the start of the chapter" (row 1): the vanilla prompts; cancel them and
+   stay on the page; accept: Chapter 2 starts (one load). A step row: the prompts, then the core's location jump.
+5. **Y / Tab unchanged:** open and close the page with Y and Tab on the same chapters.
+6. **Edges:** Chapter 1 (no page): Confirm gives the vanilla prompt. A then B quickly, B held, A twice quickly: no
+   vanilla prompt, no lost menu, no crash. Ten open/back cycles per device.
+7. **Helper absent:** remove `dlls\` (or `native=0`): Y / Tab work, Confirm on a chapter gives the vanilla prompt, B
+   closes Chapter Select; the log says "no helper: Y / Tab only".
+8. Keep the trace, the CSP log, UE4SS.log and the screenshots in an `Evidence-` folder.
 - 2026-11-27 ~17:40: **fixed** in core ffc8e02 (merge of the research session's cs-rows-desiredcount): the list
   template is sized to 14 rows before the menu exists, and the core's settled hide holds DesiredCount and redraws.
   Proven in the game (Evidence-csrows-20261127, cs-rows-fix-20261127.md in the side notes): pak alone 0 overflow
@@ -591,3 +694,32 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
   so the jump to Cloud's step looks like a set-up change; a false alarm the core needs a rule for).
 - Chapter starts: 10 reports 10010, 13 reports 12980 (the Bronco); the vet tool accepts both.
 - Saves restored (only test slot 10 differs); rig down.
+
+### Native helper proven on the Epic copy (2026-11-27 20:29-21:03 UTC, evidence `Evidence-20261127i`)
+
+- Helper E9D30562 (native-build-011) in `Mods\ChapterSelectPlus\dlls\main.dll`, CSP from this branch (merged with
+  main f7ba506), core 73c882d. Trace: code checks passed for epic-1.005, callbacks registered, armed at 10 s, "ready on
+  epic-1.005: Confirm on, Back on" (`csp-native-trace-epic.txt`).
+- Keyboard: Enter on Chapter 2 opened its steps (no prompt; only Chapter 2's steps, also scrolled to the end); Esc on
+  the steps returned to the 14 chapters with Chapter 2 highlighted; Esc on the chapters left Chapter Select as vanilla
+  (`nav-kb-*`).
+- Pad: A on Chapter 11 opened its 10 steps; B returned with Chapter 11 highlighted; B on the chapters left (`nav-pad-*`).
+- Mouse: right-click on the steps page returned to the chapters (Chapter 13 highlighted); left-click confirmed the
+  highlighted chapter (Chapter 13) into its steps with no prompt (`mouse-*`). Moving the cursor over another row didn't
+  move the highlight before the click (to look at: hover).
+- Mouse wheel (harness #839): 3 notches down moved the highlight 3 rows on Chapter 13's steps page, 3 up back.
+- "From the start of the chapter" still gives the vanilla quest-reset prompt; Esc in the prompt cancels it and stays on
+  the steps page (`first-*`). Y and Tab still toggle as before (`tab-*`).
+- Helper absent (`dlls\` removed): CSP logs "no helper: Y / Tab only"; Enter on a chapter gives the vanilla prompt; Tab
+  opens the steps (`nohelper-*`).
+- Not yet: the Steam copy (needs the harness pointed at it and the D3D12IntelFilter proxy); Proton.
+
+### Native helper proven on the Steam copy (2026-11-27 21:52-22:12 UTC, evidence `Evidence-20261127j`)
+
+- Steam 1.005 (D:\SteamLibrary; installed player-style with `Stage0b\steam_rig.py`, restored by snapshot afterwards),
+  harness on the Steam store. Trace: "ready on steam-1.005: Confirm on, Back on" (the Steam vtable start check passed;
+  `csp-native-trace-steam.txt`).
+- Keyboard: Enter on Chapter 2 opened its steps (no prompt); Esc returned with Chapter 2 highlighted; Esc on the
+  chapters left (`nav-kb-*`). Pad: A on Chapter 13 opened its steps; B returned with Chapter 13 highlighted; B on the
+  chapters left (`nav-pad-*`). The mouse path is the same code as on Epic.
+- Not yet: Proton (no Proton machine here); the hover-before-click behaviour seen on Epic.
