@@ -713,3 +713,13 @@ Install `dlls\main.dll` in `Mods\ChapterSelectPlus\`, `debug=1` in settings.txt.
 - Helper absent (`dlls\` removed): CSP logs "no helper: Y / Tab only"; Enter on a chapter gives the vanilla prompt; Tab
   opens the steps (`nohelper-*`).
 - Not yet: the Steam copy (needs the harness pointed at it and the D3D12IntelFilter proxy); Proton.
+
+### Native helper proven on the Steam copy (2026-11-27 21:52-22:12 UTC, evidence `Evidence-20261127j`)
+
+- Steam 1.005 (D:\SteamLibrary; installed player-style with `Stage0b\steam_rig.py`, restored by snapshot afterwards),
+  harness on the Steam store. Trace: "ready on steam-1.005: Confirm on, Back on" (the Steam vtable start check passed;
+  `csp-native-trace-steam.txt`).
+- Keyboard: Enter on Chapter 2 opened its steps (no prompt); Esc returned with Chapter 2 highlighted; Esc on the
+  chapters left (`nav-kb-*`). Pad: A on Chapter 13 opened its steps; B returned with Chapter 13 highlighted; B on the
+  chapters left (`nav-pad-*`). The mouse path is the same code as on Epic.
+- Not yet: Proton (no Proton machine here); the hover-before-click behaviour seen on Epic.
