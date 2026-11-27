@@ -619,14 +619,17 @@ Without the helper, or if it refuses, everything works as today. Research: `csp-
 
 ### Supported builds
 
-- **Epic Games Store 1.005:** every byte the helper relies on is checked exactly: the PE time stamp and image size,
-  the press thunk, the press, the key handler, `GetKey`, `FReply::Handled` and the vtable slot. The bytes were read from
-  a full process dump of the Epic rig's game (`D:\FF7RebirthModding\TestEvidence\StoryRematch\2026-11-26-turn6`,
-  read-only; the game's install folder wasn't opened) and match the research's disassembly.
-- **Steam (January 2025 build):** recognised by Simulator Stages' loader check and refused with a trace line
-  ("Steam January 2025 build recognised, but its Chapter Select code has not been read yet"). Needed: the same
-  functions' bytes from the Steam exe (search its code for the Epic patterns with the rel32 fields wildcarded, read the
-  vtable slot), then a second build entry in `main.cpp`.
+- **Epic Games Store 1.005 and Steam 1.005** (follow-up, 2026-11-27): every byte the helper relies on is checked
+  exactly, per build: the PE time stamp and image size, the press thunk, the press, the key handler, `GetKey`,
+  `FReply::Handled` and the vtable slot. `native/tools/scan_csp_exe.py` finds them in each exe file, read-only (no RTTI:
+  the key handler by its code with displacements open, the vtable by the one pointer to it); a re-run of `main.cpp`'s
+  table against both exe files passes each build on its own exe and refuses it on the other. The Epic table is
+  unchanged and also matches a full process dump of the Epic rig's game
+  (`D:\FF7RebirthModding\TestEvidence\StoryRematch\2026-11-26-turn6`) and the research's disassembly. Steam's vtable
+  start is supported by 74 of its first 125 slots holding the same functions as Epic's at the same index; the helper
+  also checks at arming that the class default object's vtable pointer is that vtable.
+- **Steam January 2025 build:** recognised by Simulator Stages' loader check and refused with a trace line (its code
+  hasn't been read). The Steam exe on disk (1.005, SHA-256 75280718...) is not that build.
 - **Anything else:** refused ("unknown game build").
 
 ### Build
@@ -637,8 +640,8 @@ the logic tests alone.
 
 ### Proven offline (2026-11-27)
 
-- **Built:** `D:\FF7RebirthModding\Mods\ChapterSelectPlus\native-build-010\Release\main.dll`, SHA-256
-  `C4BC233224CA29F2F135949B561F74B5D754142D9BA5E29D733EF207F3AD7DB0`, against UE4SS 3.0.1 (MSVC 19.44). It exports
+- **Built:** `D:\FF7RebirthModding\Mods\ChapterSelectPlus\native-build-011\Release\main.dll` (Epic and Steam 1.005),
+  SHA-256 `E9D30562A02886CC7B52263E249DEE80FF9774658B504C226FCFD41F0605BC31` (010, Epic only: C4BC2332...), against UE4SS 3.0.1 (MSVC 19.44). It exports
   `start_mod` / `uninstall_mod` and imports from `UE4SS.dll` only what Simulator Stages' helper already uses, plus
   `UFunction::GetFuncPtr` (read for the trace only).
 - **The bytes:** read from the dump (above), the same as the research's addresses; slot 118 of the vtable holds the key
@@ -648,15 +651,16 @@ the logic tests alone.
   an old or refusing helper, set on change or forced, poll, losing the helper) and `steps_page.has_page`; all new tests
   pass. (The one failing test is the existing step count, 263 expected, 150 offered since the owner's 2026-11-27
   merge; not this branch's.)
-- **Not proven, needs the game:** that the checks pass on the live exe; that the one-call state byte skips the prompt
+- **Not proven, needs the game:** that the checks pass on the live exe (Epic and Steam); Steam's slot 118 as its
+  vtable index (offline evidence above; the arming check confirms it); that the one-call state byte skips the prompt
   with no side effect and focus stays on the list; that the list itself plays no sound on a swallowed press; that Esc
   and right-click reach the key handler as `Virtual_Back` (right-click: unknown); that UE4SS's Lua sees the overwritten
   `Abs_Int` return value; timings; Proton.
 
-### In-game proof plan (Epic rig, a save with Chapter Select, OBS recording with game audio)
+### In-game proof plan (Epic rig, then a Steam install for steps 1, 2 and 7, a save with Chapter Select, OBS recording with game audio)
 
 Install `dlls\main.dll` in `Mods\ChapterSelectPlus\`, `debug=1` in settings.txt. Before the first input, check
-`csp-native-trace.txt` ("code checks passed for epic-1.005", "arming", "ready on epic-1.005: Confirm on, Back on") and
+`csp-native-trace.txt` ("code checks passed for epic-1.005" or "steam-1.005", "arming", "ready on ...: Confirm on, Back on") and
 `csp-log.txt` ("native helper ready").
 
 1. **Pad.** On Chapter Select, Chapter 2: A. Screenshot right after: only Chapter 2's steps, highlight on row 1, no

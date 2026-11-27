@@ -10,7 +10,7 @@
 //
 // Safety, after Simulator Stages' level helper (Proton crash, 2026-11-19):
 //   - the code checks run once, on UE4SS's thread, in on_unreal_init, under __try: every byte the helper relies on,
-//     for one exe build at a time (Epic 1.005), exactly; any other build is refused with a trace line;
+//     for each supported exe build (Epic 1.005, Steam 1.005), exactly; any other build is refused with a trace line;
 //   - the two ProcessEvent callbacks are registered once, at on_unreal_init (lists reserved first);
 //   - nothing happens on the game thread until ArmDelay after start-up: before that the callbacks compare one pointer
 //     against null and return; the game's objects are looked up and the vtable slot is set from UE4SS's thread
@@ -145,40 +145,37 @@ namespace
         }
     }
 
-    // ---- the supported build ----
-    // Epic Games Store 1.005 (ff7rebirth_.exe, PE time stamp 0x6A176A26, image size 0x99D9000). Every address and
-    // byte string below was read from that exe's code in a full process dump of the game on the Epic rig
-    // (2026-11-26), and matches the read-only disassembly in the 2026-11-27 research
-    // (csp-steps-page-confirm-back-20261127.md). Steam's January 2025 build is recognised (Simulator Stages' check) but
-    // refused: its code for these functions hasn't been read yet.
+    // ---- the supported builds ----
+    // Every address and byte string below is at the exe's preferred base 0x140000000. They were found by
+    // native/tools/scan_csp_exe.py in each exe file (read-only; RTTI is stripped, so the key handler is found by its
+    // code, with the call and rip displacements left open, and its vtable by the one pointer to it), and the Epic ones
+    // match a full process dump of the running game (2026-11-26) and the 2026-11-27 research's disassembly.
+    // In both builds:
+    //   * press exec thunk: its prologue (ThunkHead), then its end: P_FINISH (Code += Code != null), this and CellIndex
+    //     into rcx/edx, and the call of the press: the press is called with (menu, CellIndex) and nothing after;
+    //   * the whole press: `cmp byte [rcx+0x3c8], 2; je ret; call <open the keep-progress prompt>; ret`: with the
+    //     state byte at 2 (closing) it does nothing at all;
+    //   * the whole key handler (0x119 bytes): GetKey == Virtual_Back (global) and not a repeat ([r9+0xa]); state byte
+    //     [+0x3c8] == 1; run the +0x3e8 delegate (the System menu's cancel: UI003_Cancel); play Menu_In reversed;
+    //     state 2; FReply::Handled. Anything else: FReply::Unhandled.
+    // Only the call and rip displacements differ between the two builds' strings.
     struct Build
     {
         const char* name;
-        uint32_t stamp, imageSize;
+        uint32_t stamp, imageSize;     // PE header: link time stamp, image size
         // UFunction EndChapterSelectMenu:OnChapterListPressedItem: its exec thunk, the thunk's call of the press, the
         // press itself.
         uintptr_t pressThunk, pressThunkTail, pressCall, press;
         // UEndChapterSelectMenu's vtable, the key handler's slot and the key handler (NativeOnKeyDown).
         uintptr_t vtable; int keySlot; uintptr_t keyDown;
         uintptr_t getKey, replyHandled, virtualBack;
+        const char *thunkTailBytes, *pressBytes, *keyDownBytes;
     };
-    constexpr Build Epic1005{
-        "epic-1.005", 0x6A176A26, 0x99D9000,
-        0x143c19294, 0x143c193b8, 0x143c193cb, 0x14354b66c,
-        0x1465aecc8, 118, 0x143548b0c,
-        0x140dd819c, 0x140dd8bb4, 0x14907f4e0,
-    };
-    // The exec thunk's prologue, then its end: P_FINISH (Code += Code != null), this and CellIndex into rcx/edx, and the
-    // call of the press. Proves the press is called with (menu, CellIndex) and nothing after.
     constexpr const char* ThunkHead = "48 89 5C 24 08 48 89 74 24 10 57 B8 30 00 00 00";
-    constexpr const char* ThunkTail = "48 39 7B 20 48 8B CE 8B 54 24 20 40 0F 95 C7 48 01 7B 20 E8 9C 22 93 FF";
-    // The whole press: `cmp byte [rcx+0x3c8], 2; je ret; call <open the keep-progress prompt>; ret`. With the state
-    // byte at 2 (closing) it does nothing at all.
-    constexpr const char* Press = "B8 28 00 00 00 E8 0A 05 C2 FE 48 2B E0 80 B9 C8 03 00 00 02 74 05 E8 DD 9F FF FF 48 83 C4 28 C3";
-    // The whole key handler (0x119 bytes): GetKey == Virtual_Back (global) and not a repeat ([r9+0xa]); state byte
-    // [+0x3c8] == 1; run the +0x3e8 delegate (the System menu's cancel: UI003_Cancel); play Menu_In reversed; state 2;
-    // FReply::Handled. Anything else: FReply::Unhandled.
-    constexpr const char* KeyDown =
+    // Epic Games Store 1.005 (ff7rebirth_.exe SHA-256 73D13281072FA54D...)
+    constexpr const char* EpicThunkTail = "48 39 7B 20 48 8B CE 8B 54 24 20 40 0F 95 C7 48 01 7B 20 E8 9C 22 93 FF";
+    constexpr const char* EpicPress = "B8 28 00 00 00 E8 0A 05 C2 FE 48 2B E0 80 B9 C8 03 00 00 02 74 05 E8 DD 9F FF FF 48 83 C4 28 C3";
+    constexpr const char* EpicKeyDown =
         "48 8B C4 48 89 58 08 48 89 68 10 48 89 70 18 48 89 78 20 41 56 B8 60 00 00 00 E8 55 30 C2 FE 48 2B E0 48 8B F2 "
         "48 8B F9 48 8D 54 24 48 49 8B C9 4D 8B F1 33 DB E8 56 F6 88 FD 4C 8B 05 93 69 B3 05 4C 39 00 75 09 40 B5 01 41 "
         "38 59 0A 74 03 40 8A EB 48 8D 4C 24 48 E8 04 23 39 FD 40 84 ED 74 7B 80 BF C8 03 00 00 01 0F 85 85 00 00 00 48 "
@@ -186,6 +183,18 @@ namespace
         "05 B3 0E 9C 02 C5 FA 11 44 24 30 C5 FA 11 44 24 28 41 B9 01 00 00 00 C7 44 24 20 01 00 00 00 C5 E8 57 D2 48 8B "
         "D0 E8 A1 BF A9 FD B3 02 EB 09 48 8B 07 FF 90 98 02 00 00 48 8B CE 88 9F C8 03 00 00 E8 CE FF 88 FD EB 1F 48 8D "
         "54 24 48 49 8B CE E8 A7 F5 88 FD 48 8D 4C 24 48 E8 6D 22 39 FD 48 8B CE E8 9D 91 42 FD 4C 8D 5C 24 60 48 8B C6 "
+        "49 8B 5B 10 49 8B 6B 18 49 8B 73 20 49 8B 7B 28 49 8B E3 41 5E C3";
+    // Steam 1.005 (ff7rebirth_.exe SHA-256 752807180C4ED919...; not the January 2025 Steam build)
+    constexpr const char* SteamThunkTail = "48 39 7B 20 48 8B CE 8B 54 24 20 40 0F 95 C7 48 01 7B 20 E8 58 22 93 FF";
+    constexpr const char* SteamPress = "B8 28 00 00 00 E8 9A 05 C2 FE 48 2B E0 80 B9 C8 03 00 00 02 74 05 E8 DD 9F FF FF 48 83 C4 28 C3";
+    constexpr const char* SteamKeyDown =
+        "48 8B C4 48 89 58 08 48 89 68 10 48 89 70 18 48 89 78 20 41 56 B8 60 00 00 00 E8 E5 30 C2 FE 48 2B E0 48 8B F2 "
+        "48 8B F9 48 8D 54 24 48 49 8B C9 4D 8B F1 33 DB E8 E6 F6 88 FD 4C 8B 05 23 6A B3 05 4C 39 00 75 09 40 B5 01 41 "
+        "38 59 0A 74 03 40 8A EB 48 8D 4C 24 48 E8 94 23 39 FD 40 84 ED 74 7B 80 BF C8 03 00 00 01 0F 85 85 00 00 00 48 "
+        "8D 8F E8 03 00 00 E8 8A 2B 34 FD 48 8B 15 03 AB AA 05 48 8B CF E8 BF EF 2B FD 48 8B CF 48 85 C0 74 32 C5 FA 10 "
+        "05 E3 0B 9C 02 C5 FA 11 44 24 30 C5 FA 11 44 24 28 41 B9 01 00 00 00 C7 44 24 20 01 00 00 00 C5 E8 57 D2 48 8B "
+        "D0 E8 31 C0 A9 FD B3 02 EB 09 48 8B 07 FF 90 98 02 00 00 48 8B CE 88 9F C8 03 00 00 E8 5E 00 89 FD EB 1F 48 8D "
+        "54 24 48 49 8B CE E8 37 F6 88 FD 48 8D 4C 24 48 E8 FD 22 39 FD 48 8B CE E8 2D 92 42 FD 4C 8D 5C 24 60 48 8B C6 "
         "49 8B 5B 10 49 8B 6B 18 49 8B 73 20 49 8B 7B 28 49 8B E3 41 5E C3";
     // FKeyEvent::GetKey: the key is a copy of [event+0x18] (FName) and its details pointer, so the FName the handler
     // compares is the qword at event+0x18.
@@ -196,6 +205,18 @@ namespace
         "89 41 50 48 89 41 58 48 89 41 60 48 89 41 68 48 89 41 70 48 89 41 78 48 89 81 80 00 00 00 48 89 81 88 00 00 00 "
         "48 89 81 90 00 00 00 48 89 81 98 00 00 00 48 89 81 A0 00 00 00 48 89 81 A8 00 00 00 48 8B C1 81 A1 B4 00 00 00 "
         "00 FF FF FF C7 81 B0 00 00 00 02 07 02 00 C3";
+    constexpr Build Builds[] = {
+        {"epic-1.005", 0x6A176A26, 0x99D9000,
+         0x143c19294, 0x143c193b8, 0x143c193cb, 0x14354b66c,
+         0x1465aecc8, 118, 0x143548b0c,
+         0x140dd819c, 0x140dd8bb4, 0x14907f4e0,
+         EpicThunkTail, EpicPress, EpicKeyDown},
+        {"steam-1.005", 0x6A16CED2, 0x99D9000,
+         0x143c19248, 0x143c1936c, 0x143c1937f, 0x14354b5dc,
+         0x1465ae818, 118, 0x143548a7c,
+         0x140dd819c, 0x140dd8bb4, 0x14907f4e0,
+         SteamThunkTail, SteamPress, SteamKeyDown},
+    };
     constexpr uintptr_t StateOffset = 0x3c8;     // the menu's state byte (press and key handler bytes above)
     constexpr uintptr_t KeyNameOffset = 0x18;    // FKeyEvent's key FName (GetKey above)
     constexpr uintptr_t RepeatOffset = 0x0a;     // FInputEvent::bIsRepeat (key handler above)
@@ -210,9 +231,9 @@ namespace
         if(stamp != b.stamp || size != b.imageSize) { why = "PE time stamp " + Hex(stamp) + ", image size " + Hex(size); return false; }
         struct { uintptr_t va; const char* bytes; const char* what; } checks[] = {
             {b.pressThunk, ThunkHead, "press exec thunk (head)"},
-            {b.pressThunkTail, ThunkTail, "press exec thunk (call of the press)"},
-            {b.press, Press, "press"},
-            {b.keyDown, KeyDown, "key handler"},
+            {b.pressThunkTail, b.thunkTailBytes, "press exec thunk (call of the press)"},
+            {b.press, b.pressBytes, "press"},
+            {b.keyDown, b.keyDownBytes, "key handler"},
             {b.getKey, GetKey, "FKeyEvent::GetKey"},
             {b.replyHandled, ReplyHandled, "FReply::Handled"},
         };
@@ -228,15 +249,17 @@ namespace
     // Runs on UE4SS's thread in on_unreal_init. Reads code only (and the exe's header).
     void CheckGame()
     {
-        if(CheckBuild(Epic1005, refusal)) { build = &Epic1005; return; }
-        const std::string epicWhy = refusal;
-        // Simulator Stages' LoaderTlsBuilds: steam-2025-01 (0x872a58, 0x870e42c), epic-1.005 (0x795590, 0x8640bbc).
+        std::string why;
+        for(const auto& b : Builds) {
+            std::string reason;
+            if(CheckBuild(b, reason)) { build = &b; return; }
+            why += std::string(why.empty() ? "" : "; ") + b.name + ": " + reason;
+        }
+        // Simulator Stages' LoaderTlsBuilds names the January 2025 Steam build (0x872a58 reads slot 0x870e42c).
         if(Code::ReadsLoaderSlot(0x872a58, 0x870e42c))
-            refusal = "Steam January 2025 build recognised, but its Chapter Select code has not been read yet (not supported)";
-        else if(Code::ReadsLoaderSlot(0x795590, 0x8640bbc))
-            refusal = "an Epic 1.005 build whose Chapter Select code differs: " + epicWhy;
+            refusal = "Steam January 2025 build recognised, but its Chapter Select code has not been read (not supported)";
         else
-            refusal = "unknown game build (" + epicWhy + ")";
+            refusal = "unknown game build (" + why + ")";
     }
     bool CheckGameGuarded() noexcept
     {

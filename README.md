@@ -8,8 +8,8 @@ Controls on Chapter Select: Confirm (pad A, Enter, a click) on a chapter opens i
 returns to the 14 chapters; Back on the chapters leaves Chapter Select as in vanilla. Y (pad) or Tab (keyboard) also
 opens and closes the steps page. Confirm on a step, including the first row "From the start of the chapter", asks the
 game's usual questions and starts there. A chapter with no steps to offer starts on Confirm as in vanilla. Confirm and
-Back on the steps page come from a small native helper ([native/README.md](native/README.md), Epic Games Store 1.005
-only); without it only Y / Tab open and close the page.
+Back on the steps page come from a small native helper ([native/README.md](native/README.md), Epic Games Store and Steam
+1.005); without it only Y / Tab open and close the page.
 
 The steps page lists each official story step once, under the game's own name; developer steps without an official
 name aren't offered.

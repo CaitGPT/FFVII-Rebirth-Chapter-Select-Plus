@@ -24,7 +24,7 @@ steps to offer (Chapter 1) starts on Confirm as in vanilla. The expand keys can 
 `ChapterSelectPlus/settings.txt` (key names, comma separated).
 
 Confirm on a chapter and Back on the steps page need the native helper (`ChapterSelectPlus/dlls/main.dll`, Epic Games
-Store 1.005). Without it, or on another game version, they behave as in vanilla and Y / Tab open and close the page.
+Store or Steam 1.005). Without it, or on another game version, they behave as in vanilla and Y / Tab open and close the page.
 
 ## Install
 
