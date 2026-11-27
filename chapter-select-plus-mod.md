@@ -501,7 +501,9 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
   in the game against the front desk's own choice).
 - Boss Rematch's colosseum rows 138debug1-3 (agreed by Boss Rematch): core a4130aa runs the game's own
   `acg2350_partySet_datePartner_ch12_beforeColosseum` (the save's partner's party) instead of Barret's.
-- Open: Chapter 8 has the same design (rows 040-044, 100-104, 110-114, its own five flags,
-  `act2350_datePartner_fix_ch08`): does the owner's rule extend to it? 128start/128end ("do not select" in the labels)
+- Chapter 8 too (owner, 2026-11-27: "Yes"). Core 862c955: rows 040-044, 100-104, 110-114 drop their partner flag
+  set and use the game's flag-gated all-partner actions for the party, date music and affinity display; a save with
+  no Chapter 8 partner is refused. Offered: 041, 101, 111; the other twelve left out. 239 steps.
+- Open: 128start/128end ("do not select" in the labels)
   may arrive with no LOVELESS heroine: to check when vetting.
 - Research: `csp-ch12-datepartner-20261127.md` in the coordinator's side-session notes folder.
