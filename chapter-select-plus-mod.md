@@ -556,9 +556,11 @@ No vanilla comparison will be made. Chapter 3 is complete: 8 of 8.
    review's `arrival_busy`), pass "if the scene starts correctly and play continues, just like the menu rule" (vet3:
    two readings 5 s apart, not paused, control or a fight running; fresh load back).
 3. "1 round instead of 3, where the model explains the distances": vet3 runs one round when every member over 30 m
-   is explained by a verified elsewhere row or by the set-up model (`party_placement.tsv`, within max(25 m, 15 %)),
-   and three for steps with new or unverified fixes (proposed elsewhere rows, post_flags, row fixes or lj_progress
-   still marked to verify).
+   is explained by a verified elsewhere row or by the set-up model (`party_placement.tsv`, within max(25 m, 15 %)).
+   Three rounds only for a fix of a kind never yet seen working in the game (today: the Zack/Cloud record switch,
+   14_050) or when a first round shows anything odd (an unexplained distance, a slow arrival, a locked menu).
+   (Corrected 2026-11-28: the earlier "three for new or unverified fixes" was the coordinator's addition, not the
+   owner's rule.)
 4. Chapter Select rows: research continues in a separate session; neither mod ships while the location rows can
    stay drawn over the menu.
 5. "The ones that are predicted to fail, I would say just drop all those" (owner, 2026-11-27): the review's
