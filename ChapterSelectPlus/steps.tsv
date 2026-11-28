@@ -99,7 +99,7 @@ Chapt_0009_810	9	9810	candidate	Gongaga village: after Tifa wakes
 Chapt_0009_820	9	9820	candidate	Gongaga village: right after quests open	
 Chapt_0010_010	10	10010	vetted	On the way to Cosmo Canyon	
 Chapt_0010_030	10	10030	vetted	Before the observatory	
-Chapt_0010_040	10	10040	candidate	To the seminar	
+Chapt_0010_040	10	10040	vetted	To the seminar	
 Chapt_0010_050	10	10050	candidate	Night, before the star-sending rite	
 Chapt_0010_060	10	10060	candidate	After the rite, to the useless door	
 Chapt_0010_200	10	10200	candidate	To the cave	
@@ -139,10 +139,10 @@ Chapt_0013_232	13	13232	vetted	Level 2: Aerith 1, upper level, first magic circl
 Chapt_0013_250	13	13250	vetted	Level 2: Cloud 2 start	
 Chapt_0013_252	13	13252	vetted	Level 2: Cloud 2, soldiers swept away	
 Chapt_0013_270	13	13270	candidate	Level 2: Aerith 2 start	
-Chapt_0013_290	13	13290	candidate	Level 2: exit	
-Chapt_0013_300	13	13300	candidate	Level 3: resting place entrance	
+Chapt_0013_290	13	13290	vetted	Level 2: exit	
+Chapt_0013_300	13	13300	vetted	Level 3: resting place entrance	
 Chapt_0013_301	13	13301	candidate	Level 3: resting place, sky switch	
-Chapt_0013_305	13	13305	candidate	Level 3: to the trial rooms	
+Chapt_0013_305	13	13305	vetted	Level 3: to the trial rooms	
 Chapt_0013_400	13	13400	candidate	Level 4: murals, entrance	
 Chapt_0013_500	13	13500	candidate	Level 5: the Black Materia room	
 Chapt_0013_600	13	13600	candidate	The escape	
