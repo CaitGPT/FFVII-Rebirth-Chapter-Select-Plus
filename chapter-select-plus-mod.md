@@ -785,3 +785,23 @@ Core 7dac46c (Cloud added to the 10_220/230 elsewhere rows); paused before Chapt
 - Not reached: 11_800, 11_805, then Chapters 12, 8, 7, 1 and the review steps.
 - Offline since: core ed77c59 gives 13_301 its set-up point (Start_Chapt_0013_302; its own start is a placeholder).
 - Saves restored (only test slot 10 differs); rig down.
+
+### Game turn 2026-11-28 (11:07-12:37 UTC, evidence `Evidence-20261128e`): Boss Rematch checkpoints and the batch
+
+Core ed77c59 (trial catalogue). Library check-ins for Boss Rematch at its fight steps (vet3 `CHECKIN`).
+
+- **New passes: 7** (9_420; 10_220, 230, 440; 11_550, 800, 805). Now **100 of 150** vetted.
+  - 9_420: the owner confirmed the girls are over a kilometre away; its proposed elsewhere row matched. Last turn's hold
+    (and 11_060/520's) came from a plain catalogue rebuilt mid-turn; see the next-turn notes.
+  - 10_220/230: Cloud's elsewhere entry (core 7dac46c) and Cait Sith's moogle counted as Cait Sith (vet3).
+- **Re-run for library saves (already vetted), passed:** 10_270, 13_265, 282, 285, 440.
+- **Held:**
+  - 13_180 (vetted 2026-11-27): `placed_far_from_start` 865 m. A regression to look into before the
+    Red Dragon checkpoint.
+  - 13_301: still 5,500 m. Its start point equals the core's "not loaded" answer (-4000,-2000,0 m).
+  - 9_510: arrives in a scene, and play doesn't continue. 9_610: `placed_far_from_start` 525 m.
+- Library: 9_420 47059403f500, 10_270 4eb025c9b1b5, 11_550 0c5f02847aed, 11_800 cda4f87d1eae, 13_265 cfbda2c0e672,
+  13_282 98add0eefdf2, 13_285 c4d45464cebc, 13_440 b1ce35794039.
+- Offline: core branch leader-from-party. The set-up model takes each step's own party leader (c9d4b18), and owner-confirmed
+  set-up points go in data/setup_points.tsv: 9_640, where Tifa starts apart (37d89f9).
+- Saves restored (only test slot 10 differs); rig down.
