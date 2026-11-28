@@ -88,3 +88,7 @@ Chapt_0010_030	2026-11-27	Evidence-20261127k (vet3 location jump, the steps page
 Chapt_0013_230	2026-11-28	Evidence-20261128a (vet3 location jump, the steps page's path) with core da35999 (scene rule: arrived_in_scene / arrived_in_fight, play continues); 3 rounds, all passed; a story scene plays after the apply (arrived_in_scene), play continues
 Chapt_0013_250	2026-11-28	Evidence-20261128a (vet3 location jump, the steps page's path) with core da35999 (scene rule: arrived_in_scene / arrived_in_fight, play continues); 3 rounds, all passed; arrives in the Blight Frog fight (arrived_in_fight), play continues
 Chapt_0010_270	2026-11-28	Evidence-20261128a (vet3 location jump, the steps page's path) with core da35999 (scene rule: arrived_in_scene / arrived_in_fight, play continues); 3 rounds, all passed (Boss Rematch checkpoint row)
+Chapt_0013_290	2026-11-28	Evidence-20261128b (vet3 location jump, the steps page's path) with core da35999; passed (see vet3-ch13-lj.tsv)
+Chapt_0013_300	2026-11-28	Evidence-20261128b (vet3 location jump, the steps page's path) with core da35999; passed (see vet3-ch13-lj.tsv)
+Chapt_0013_305	2026-11-28	Evidence-20261128b (vet3 location jump, the steps page's path) with core da35999; passed (see vet3-ch13-lj.tsv)
+Chapt_0010_040	2026-11-28	Evidence-20261128b (vet3 location jump, the steps page's path) with core da35999; 3 rounds, all passed (see vet3-ch10-lj.tsv)

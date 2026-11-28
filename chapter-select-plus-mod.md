@@ -742,3 +742,16 @@ Install `dlls\main.dll` in `Mods\ChapterSelectPlus\`, `debug=1` in settings.txt.
 - The owner's Streamlined Progression toggle (00:16 UTC, before this turn) went to `GameUserSettings.ini`; no save
   file changed, and the turn's snapshot was taken after it.
 - Saves restored (only test slot 10 differs); rig down.
+
+### Game turn 2026-11-28 (02:53-04:25 UTC, evidence `Evidence-20261128b`): Chapter 13, vet3 recovery
+
+- **Pass:** Chapter 13 290, 300, 305; Chapter 10 040.
+- **Held** (the run recovered and went on each time; vet3's new recovery works in the game):
+  - 13_270: a scene after the apply that hadn't ended within 180 s (and a slow arrival, 155 s).
+  - 13_301: `placed_far_from_start` 5500 m (the location jump lands elsewhere; no start point was read, per the
+    review).
+  - 13_400: no objective.
+  - 13_500: `progress_changed` 13550 after the apply.
+  - 13_600: items changed (3039, the Fake Black Materia: the review predicted it; vet3 must expect it).
+  - 13_705: main menu unreachable and the game paused (no movement).
+- Saves restored (only test slot 10 differs); rig down.
