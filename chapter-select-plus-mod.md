@@ -765,3 +765,23 @@ Install `dlls\main.dll` in `Mods\ChapterSelectPlus\`, `debug=1` in settings.txt.
   elsewhere rows lack Cloud, as the review's Fable pass warned); Chapter 9 020, 110, 220, 225, 310 (items changed:
   key items 3036 and 3112 given on arrival, to check offline whether the step's own story gives them).
 - Saves restored (only test slot 10 differs); rig down.
+
+(Correction: the Chapter 9 key items were taken on arrival, 1 -> 0, not given. The test save is later in the story, and
+the step's own state doesn't have them yet. vet3 now notes `key_*` item changes instead of holding the step.)
+
+### Game turn 2026-11-28 (07:04-09:21 UTC, evidence `Evidence-20261128d`): the batch, second turn
+
+Core 7dac46c (Cloud added to the 10_220/230 elsewhere rows); paused before Chapter 12 for Boss Rematch.
+
+- **Pass: 10** (Chapter 9 020, 110, 220, 225, 310, 800, 820; Chapter 11 010, 020, 560). 11_560 passed by the scene
+  rule (arrives in a fight, and play continues). Now **93 of 150** vetted.
+- **Held:**
+  - 10_220, 10_230: Cloud is now explained, but a pawn `Debumoogle` (party table slot 8) stands 566-587 m away at
+    Cosmo Canyon. Check offline what it is; perhaps skip it like the vehicle pawns.
+  - 9_420 (a Boss Rematch checkpoint): Yuffie, Aerith and Tifa ~1,365 m away.
+  - 11_060: Barret, Aerith, Cait Sith and Red XIII ~711 m away. 11_520: Red XIII, Yuffie and Tifa ~211 m away.
+  - 9_640: `placed_far_from_start` 54 m (like 7_250's 56 m).
+  - 9_810: arrives in a scene, and play didn't continue within the wait.
+- Not reached: 11_800, 11_805, then Chapters 12, 8, 7, 1 and the review steps.
+- Offline since: core ed77c59 gives 13_301 its set-up point (Start_Chapt_0013_302; its own start is a placeholder).
+- Saves restored (only test slot 10 differs); rig down.

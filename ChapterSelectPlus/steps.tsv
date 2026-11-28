@@ -84,19 +84,19 @@ Chapt_0008_560	8	8560	candidate	Under Saucer: race lost (first)
 Chapt_0008_580	8	8580	candidate	Under Saucer: after winning the race	
 Chapt_0008_600	8	8600	candidate	Under Saucer: just before Dyne's hut	
 Chapt_0008_610	8	8610	candidate	Under Saucer: vs the riot-control mech	
-Chapt_0009_020	9	9020	candidate	Saucer area: after the driver change	
-Chapt_0009_110	9	9110	candidate	Gongaga region: right after leaving the buggy	
-Chapt_0009_220	9	9220	candidate	Gongaga village: after reaching the memorial, affection part	
-Chapt_0009_225	9	9225	candidate	Gongaga village: after the Weapon's voice	
-Chapt_0009_310	9	9310	candidate	Gongaga village: after Cloud's part starts	
+Chapt_0009_020	9	9020	vetted	Saucer area: after the driver change	
+Chapt_0009_110	9	9110	vetted	Gongaga region: right after leaving the buggy	
+Chapt_0009_220	9	9220	vetted	Gongaga village: after reaching the memorial, affection part	
+Chapt_0009_225	9	9225	vetted	Gongaga village: after the Weapon's voice	
+Chapt_0009_310	9	9310	vetted	Gongaga village: after Cloud's part starts	
 Chapt_0009_420	9	9420	candidate	Old reactor: Cloud's part, just before the mako pool	
 Chapt_0009_510	9	9510	candidate	Gongaga village: Tifa's part, right after it starts	
 Chapt_0009_610	9	9610	candidate	Old reactor: Tifa's part, before reaching the reactor	
 Chapt_0009_620	9	9620	candidate	Old reactor: Tifa's part, after coming out above ground	
 Chapt_0009_640	9	9640	candidate	Old reactor: Tifa's part, after the boss fight	
-Chapt_0009_800	9	9800	candidate	Old reactor: right after the Weapon part ends	
+Chapt_0009_800	9	9800	vetted	Old reactor: right after the Weapon part ends	
 Chapt_0009_810	9	9810	candidate	Gongaga village: after Tifa wakes	
-Chapt_0009_820	9	9820	candidate	Gongaga village: right after quests open	
+Chapt_0009_820	9	9820	vetted	Gongaga village: right after quests open	
 Chapt_0010_010	10	10010	vetted	On the way to Cosmo Canyon	
 Chapt_0010_030	10	10030	vetted	Before the observatory	
 Chapt_0010_040	10	10040	vetted	To the seminar	
@@ -113,13 +113,13 @@ Chapt_0010_440	10	10440	candidate	Back at Seto's wall
 Chapt_0010_450	10	10450	vetted	Just before reporting to Bugenhagen	
 Chapt_0010_460	10	10460	vetted	To the Cosmo Canyon entrance	
 Chapt_0010_470	10	10470	vetted	To the airport, free part	
-Chapt_0011_010	11	11010	candidate	Nibelheim (present): in front of the village	
-Chapt_0011_020	11	11020	candidate	Nibelheim (present): to Mt. Nibel	
+Chapt_0011_010	11	11010	vetted	Nibelheim (present): in front of the village	
+Chapt_0011_020	11	11020	vetted	Nibelheim (present): to Mt. Nibel	
 Chapt_0011_060	11	11060	candidate	Nibelheim (present): before the Heretic Rayleigh	
 Chapt_0011_500	11	11500	candidate	Shinra Manor	
 Chapt_0011_520	11	11520	candidate	Shinra Manor B10	
 Chapt_0011_550	11	11550	candidate	Shinra Manor: after Cloud rejoins	
-Chapt_0011_560	11	11560	candidate	Shinra Manor: before the Vincent fight	
+Chapt_0011_560	11	11560	vetted	Shinra Manor: before the Vincent fight	
 Chapt_0011_800	11	11800	candidate	Out of Shinra Manor, before Roche	
 Chapt_0011_805	11	11805	candidate	Where Cid's smoke signal comes into view	
 Chapt_0012_005	12	12005	candidate	Just before Costa	
