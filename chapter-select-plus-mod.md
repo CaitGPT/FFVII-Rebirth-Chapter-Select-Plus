@@ -757,3 +757,11 @@ Install `dlls\main.dll` in `Mods\ChapterSelectPlus\`, `debug=1` in settings.txt.
   - 13_600: items changed (3039, the Fake Black Materia: the review predicted it; vet3 must expect it).
   - 13_705: main menu unreachable and the game paused (no movement).
 - Saves restored (only test slot 10 differs); rig down.
+
+### Game turn 2026-11-28 (05:20-06:48 UTC, evidence `Evidence-20261128c`): the predicted-pass batch, first turn
+
+- **Pass: 9** (Chapter 10 050, 060, 200, 290, 300, 420, 450, 460, 470; mostly one round).
+- **Held:** 10_220 and 10_230 (`party_left_behind Cloud=568-587 m`: the player isn't Cloud there, and their proposed
+  elsewhere rows lack Cloud, as the review's Fable pass warned); Chapter 9 020, 110, 220, 225, 310 (items changed:
+  key items 3036 and 3112 given on arrival, to check offline whether the step's own story gives them).
+- Saves restored (only test slot 10 differs); rig down.
