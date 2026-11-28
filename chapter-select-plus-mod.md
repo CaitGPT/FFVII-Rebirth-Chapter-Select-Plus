@@ -819,3 +819,20 @@ Core 75e6d79 (leader fix, trial catalogue).
 - **Not run:** 1_730 (Chapter 1's start reads progress 1, not known to vet3); 13_180 (the Chapter Select walk failed
   after that stop).
 - Saves restored (only test slot 10 differs); rig down.
+
+### Game turn 2026-11-28 (16:47-18:12 UTC, evidence `Evidence-20261128g`): the batch, fifth turn
+
+Core bb059a3 (observed set-up points checked by distance only).
+
+- **Pass:** 9_640 (the owner's "Tifa starts apart", with the observed set-up point; key items 3014/3015/3021/3035/3045
+  given on arrival, noted). Re-run: 13_180 passed after a clean start, library ab95f1c98354 (Red Dragon). Now **110 of
+  150** vetted.
+- **Held:**
+  - 10_280 arrives in a fight (Gi Nattak); rounds 1-2 passed by the scene rule, then not_settled.
+  - 9_620: `placed_far_from_start` 291 m. 11_060: the objective isn't the step's.
+  - 11_500 and 11_520: the harness's test save failed (`save_prompt_unverified`). 1_730 and 14_040: a helper exit.
+- **Not run:** 5_080 (not ready after Chapter Select into Chapter 5), and from about 17:58 most chapter starts. The
+  Chapter Select walk kept missing its row (cursor at "Change equipment..." after the down presses); to look into
+  before the next turn.
+- Offline: core b4061f3 (Barret apart at 8_520/560) and f25d492 (8_540: Cloud alone, owner), all proposed.
+- Saves restored (only test slot 10 differs); rig down.
