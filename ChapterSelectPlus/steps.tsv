@@ -89,7 +89,7 @@ Chapt_0009_110	9	9110	vetted	Gongaga region: right after leaving the buggy
 Chapt_0009_220	9	9220	vetted	Gongaga village: after reaching the memorial, affection part	
 Chapt_0009_225	9	9225	vetted	Gongaga village: after the Weapon's voice	
 Chapt_0009_310	9	9310	vetted	Gongaga village: after Cloud's part starts	
-Chapt_0009_420	9	9420	candidate	Old reactor: Cloud's part, just before the mako pool	
+Chapt_0009_420	9	9420	vetted	Old reactor: Cloud's part, just before the mako pool	
 Chapt_0009_510	9	9510	candidate	Gongaga village: Tifa's part, right after it starts	
 Chapt_0009_610	9	9610	candidate	Old reactor: Tifa's part, before reaching the reactor	
 Chapt_0009_620	9	9620	candidate	Old reactor: Tifa's part, after coming out above ground	
@@ -103,13 +103,13 @@ Chapt_0010_040	10	10040	vetted	To the seminar
 Chapt_0010_050	10	10050	vetted	Night, before the star-sending rite	
 Chapt_0010_060	10	10060	vetted	After the rite, to the useless door	
 Chapt_0010_200	10	10200	vetted	To the cave	
-Chapt_0010_220	10	10220	candidate	Before the big door	
-Chapt_0010_230	10	10230	candidate	Right after the door opens	
+Chapt_0010_220	10	10220	vetted	Before the big door	
+Chapt_0010_230	10	10230	vetted	Right after the door opens	
 Chapt_0010_270	10	10270	vetted	Just before the last mechanism	
 Chapt_0010_290	10	10290	vetted	Just before Seto's remains	
 Chapt_0010_300	10	10300	vetted	After Gi Nattak's invitation	
 Chapt_0010_420	10	10420	vetted	Arrival at the Gi village	
-Chapt_0010_440	10	10440	candidate	Back at Seto's wall	
+Chapt_0010_440	10	10440	vetted	Back at Seto's wall	
 Chapt_0010_450	10	10450	vetted	Just before reporting to Bugenhagen	
 Chapt_0010_460	10	10460	vetted	To the Cosmo Canyon entrance	
 Chapt_0010_470	10	10470	vetted	To the airport, free part	
@@ -118,10 +118,10 @@ Chapt_0011_020	11	11020	vetted	Nibelheim (present): to Mt. Nibel
 Chapt_0011_060	11	11060	candidate	Nibelheim (present): before the Heretic Rayleigh	
 Chapt_0011_500	11	11500	candidate	Shinra Manor	
 Chapt_0011_520	11	11520	candidate	Shinra Manor B10	
-Chapt_0011_550	11	11550	candidate	Shinra Manor: after Cloud rejoins	
+Chapt_0011_550	11	11550	vetted	Shinra Manor: after Cloud rejoins	
 Chapt_0011_560	11	11560	vetted	Shinra Manor: before the Vincent fight	
-Chapt_0011_800	11	11800	candidate	Out of Shinra Manor, before Roche	
-Chapt_0011_805	11	11805	candidate	Where Cid's smoke signal comes into view	
+Chapt_0011_800	11	11800	vetted	Out of Shinra Manor, before Roche	
+Chapt_0011_805	11	11805	vetted	Where Cid's smoke signal comes into view	
 Chapt_0012_005	12	12005	candidate	Just before Costa	
 Chapt_0012_010	12	12010	candidate	Arrival in Costa, sea area open	
 Chapt_0012_100	12	12100	candidate	Arrival at the Gold Saucer	
