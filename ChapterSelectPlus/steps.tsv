@@ -64,12 +64,12 @@ Chapt_0007_230	7	7230	vetted	Corel: before the drawbridge
 Chapt_0007_250	7	7250	candidate	Corel: before swing A-1	
 Chapt_0007_270	7	7270	vetted	Corel: before swing A-2	
 Chapt_0007_310	7	7310	vetted	Corel: before swing B-1	
-Chapt_0007_370	7	7370	candidate	Corel: after Gigatrice	
-Chapt_0007_390	7	7390	candidate	Corel: before the points switch	
+Chapt_0007_370	7	7370	vetted	Corel: after Gigatrice	
+Chapt_0007_390	7	7390	vetted	Corel: before the points switch	
 Chapt_0007_430	7	7430	candidate	Corel: before the minecart minigame	
-Chapt_0007_510	7	7510	candidate	Corel: before the suspension bridge	
-Chapt_0007_550	7	7550	candidate	Corel: before the clinic	
-Chapt_0007_570	7	7570	candidate	Corel: before the ropeway station	
+Chapt_0007_510	7	7510	vetted	Corel: before the suspension bridge	
+Chapt_0007_550	7	7550	vetted	Corel: before the clinic	
+Chapt_0007_570	7	7570	vetted	Corel: before the ropeway station	
 Chapt_0008_010	8	8010	candidate	After the entrance reception	
 Chapt_0008_020	8	8020	candidate	Arrival at the Ghost Hotel	
 Chapt_0008_030	8	8030	candidate	Just before Zack's part	
@@ -82,8 +82,8 @@ Chapt_0008_520	8	8520	candidate	Under Saucer: start of the feed hunt
 Chapt_0008_540	8	8540	candidate	Gold Saucer: chocobo race waiting room (first)	
 Chapt_0008_560	8	8560	candidate	Under Saucer: race lost (first)	
 Chapt_0008_580	8	8580	candidate	Under Saucer: after winning the race	
-Chapt_0008_600	8	8600	candidate	Under Saucer: just before Dyne's hut	
-Chapt_0008_610	8	8610	candidate	Under Saucer: vs the riot-control mech	
+Chapt_0008_600	8	8600	vetted	Under Saucer: just before Dyne's hut	
+Chapt_0008_610	8	8610	vetted	Under Saucer: vs the riot-control mech	
 Chapt_0009_020	9	9020	vetted	Saucer area: after the driver change	
 Chapt_0009_110	9	9110	vetted	Gongaga region: right after leaving the buggy	
 Chapt_0009_220	9	9220	vetted	Gongaga village: after reaching the memorial, affection part	
@@ -122,8 +122,8 @@ Chapt_0011_550	11	11550	vetted	Shinra Manor: after Cloud rejoins
 Chapt_0011_560	11	11560	vetted	Shinra Manor: before the Vincent fight	
 Chapt_0011_800	11	11800	vetted	Out of Shinra Manor, before Roche	
 Chapt_0011_805	11	11805	vetted	Where Cid's smoke signal comes into view	
-Chapt_0012_005	12	12005	candidate	Just before Costa	
-Chapt_0012_010	12	12010	candidate	Arrival in Costa, sea area open	
+Chapt_0012_005	12	12005	vetted	Just before Costa	
+Chapt_0012_010	12	12010	vetted	Arrival in Costa, sea area open	
 Chapt_0012_100	12	12100	candidate	Arrival at the Gold Saucer	
 Chapt_0012_131	12	12130	vetted	Before joining the colosseum	
 Chapt_0012_140	12	12140	candidate	After the colosseum	

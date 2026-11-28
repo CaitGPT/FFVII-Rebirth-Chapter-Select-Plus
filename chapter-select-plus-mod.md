@@ -805,3 +805,17 @@ Core ed77c59 (trial catalogue). Library check-ins for Boss Rematch at its fight 
 - Offline: core branch leader-from-party. The set-up model takes each step's own party leader (c9d4b18), and owner-confirmed
   set-up points go in data/setup_points.tsv: 9_640, where Tifa starts apart (37d89f9).
 - Saves restored (only test slot 10 differs); rig down.
+
+### Game turn 2026-11-28 (14:13-15:41 UTC, evidence `Evidence-20261128f`): the batch, fourth turn
+
+Core 75e6d79 (leader fix, trial catalogue).
+
+- **Passes: 10** (11_540, a merged row, with a library save for Boss Rematch, 2e10d28c8cc3; 12_005, 010; 7_370, 390,
+  510, 550, 570; 8_600, 610).
+- **Held:**
+  - 8_520 (Barret 646 m) and 8_560 (Barret 673 m): `party_left_behind`. 8_540: everyone 408-570 m away.
+  - 9_640: 53 m again. The game answers an unknown point name with a location; fixed in core bb059a3 (observed points
+    are checked by distance only).
+- **Not run:** 1_730 (Chapter 1's start reads progress 1, not known to vet3); 13_180 (the Chapter Select walk failed
+  after that stop).
+- Saves restored (only test slot 10 differs); rig down.
