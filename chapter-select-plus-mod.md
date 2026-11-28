@@ -732,3 +732,13 @@ Install `dlls\main.dll` in `Mods\ChapterSelectPlus\`, `debug=1` in settings.txt.
 - Not run (paused for the queue): Chapter 10 from 040, Chapters 11, 9, 14_050, 1.
 - Also: CSP has the Proton start-up gate (a28908b, from the proton-egt-fix session's patch), not yet run in the game.
 - Saves restored (only test slot 10 differs); rig down.
+
+### Game turn 2026-11-28 (00:18-01:46 UTC, evidence `Evidence-20261128a`): the scene rule in the game
+
+- **Pass with core da35999's scene rule:** 13_230 (a story scene after the apply), 13_250 (arrives in the Blight
+  Frog fight), 10_270 (Boss Rematch's checkpoint), 3 rounds each.
+- The Chapter 13 run stopped at 13_250's first Chapter Select back (the walk failed after the fight's round); the
+  rest of Chapter 13, Chapters 10, 11, 9, 14_050 and 1 are next turn.
+- The owner's Streamlined Progression toggle (00:16 UTC, before this turn) went to `GameUserSettings.ini`; no save
+  file changed, and the turn's snapshot was taken after it.
+- Saves restored (only test slot 10 differs); rig down.
