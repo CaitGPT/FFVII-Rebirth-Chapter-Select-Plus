@@ -836,3 +836,24 @@ Core bb059a3 (observed set-up points checked by distance only).
   before the next turn.
 - Offline: core b4061f3 (Barret apart at 8_520/560) and f25d492 (8_540: Cloud alone, owner), all proposed.
 - Saves restored (only test slot 10 differs); rig down.
+
+### Game turn 2026-11-29 (16:16-17:43 UTC, evidence `Evidence-20261129a`): the batch, sixth turn
+
+Core f25d492. Owner, 2026-11-29: Chapter 1's first step (1_010) is a prologue step where the menu can't open and
+going there stalls progress, so it's left out (CSP 10f97a4), and Chapter 1 runs now skip the chapter-start Chapter Select.
+
+- **Passes: 5** (8_520, 8_560: Barret apart by the story; 11_500, 11_520; 12_150). Now **115 of 149** vetted.
+- **5_080:** rounds 1-2 left Aerith at 252 m, Red XIII at 255 m and Yuffie (BlackMantle) at 74 m, as the story has
+  them. Round 3's Chapter Select into Chapter 5 loaded Zack's segment (progress 1, 4000-MIDGR), which also stalled
+  the next chapter's run.
+  - Cause: the walk pressed Down blindly from an assumed first row. After a location jump the menu keeps the pressed
+    pak row (81) highlighted, so Down from there reaches hidden rows.
+  - Fixes: the core's hide_location_rows moves a highlight on a hidden row back to the current chapter's row (core
+    7d9af7c; players hit the same). The walk (lj.py) moves from the real highlight and checks it's on the chapter's
+    row before Enter.
+- **8_540:** held again, with members swapped between spots (Tifa 570, Barret 417 against Aerith 408, Tifa 409,
+  Barret 570 last time). With no set-up points they stand where they were, so the placement isn't deterministic.
+  Core 2878ec4 adds `Name=away` (away from the player at any distance) and names them so (owner: Cloud alone).
+- **Held:** 12_100 (`placed_far_from_start` 31 m, 1 m past the limit); 12_140 (Vincent 464 m, Cid 394 m).
+  1_730 stalled at the prologue (now fresh mode). 13_286 didn't start (the game was closed to end the stall).
+- Saves restored (only test slot 10 differs); rig down.

@@ -77,9 +77,9 @@ Chapt_0008_101	8	8100	vetted	Before Round Square
 Chapt_0008_111	8	8110	vetted	Round Square after the incident	
 Chapt_0008_120	8	8120	candidate	Just before going to Under Saucer	
 Chapt_0008_500	8	8500	candidate	Under Saucer: start	
-Chapt_0008_520	8	8520	candidate	Under Saucer: start of the feed hunt	
+Chapt_0008_520	8	8520	vetted	Under Saucer: start of the feed hunt	
 Chapt_0008_540	8	8540	candidate	Gold Saucer: chocobo race waiting room (first)	
-Chapt_0008_560	8	8560	candidate	Under Saucer: race lost (first)	
+Chapt_0008_560	8	8560	vetted	Under Saucer: race lost (first)	
 Chapt_0008_580	8	8580	candidate	Under Saucer: after winning the race	
 Chapt_0008_600	8	8600	vetted	Under Saucer: just before Dyne's hut	
 Chapt_0008_610	8	8610	vetted	Under Saucer: vs the riot-control mech	
@@ -115,8 +115,8 @@ Chapt_0010_470	10	10470	vetted	To the airport, free part
 Chapt_0011_010	11	11010	vetted	Nibelheim (present): in front of the village	
 Chapt_0011_020	11	11020	vetted	Nibelheim (present): to Mt. Nibel	
 Chapt_0011_060	11	11060	candidate	Nibelheim (present): before the Heretic Rayleigh	
-Chapt_0011_500	11	11500	candidate	Shinra Manor	
-Chapt_0011_520	11	11520	candidate	Shinra Manor B10	
+Chapt_0011_500	11	11500	vetted	Shinra Manor	
+Chapt_0011_520	11	11520	vetted	Shinra Manor B10	
 Chapt_0011_550	11	11550	vetted	Shinra Manor: after Cloud rejoins	
 Chapt_0011_560	11	11560	vetted	Shinra Manor: before the Vincent fight	
 Chapt_0011_800	11	11800	vetted	Out of Shinra Manor, before Roche	
@@ -126,7 +126,7 @@ Chapt_0012_010	12	12010	vetted	Arrival in Costa, sea area open
 Chapt_0012_100	12	12100	candidate	Arrival at the Gold Saucer	
 Chapt_0012_131	12	12130	vetted	Before joining the colosseum	
 Chapt_0012_140	12	12140	candidate	After the colosseum	
-Chapt_0012_150	12	12150	candidate	Heliport after the Turks escape	
+Chapt_0012_150	12	12150	vetted	Heliport after the Turks escape	
 Chapt_0013_w01	13	13005	vetted	Just before landing on the northern continent	
 Chapt_0013_010	13	13010	vetted	Arrival in the northern land	
 Chapt_0013_110	13	13110	vetted	Level 1: maze entrance	
