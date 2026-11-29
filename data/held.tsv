@@ -26,3 +26,4 @@ Chapt_0008_114	2026-11-27	left out: one entry per step (owner 2026-11-27, "Yes":
 Chapt_0010_410	2026-11-27	left out: predicted fail, owner 2026-11-27 ("The ones that are predicted to fail, I would say just drop all those"; csp-deep-review csp_check.py on core 230ec8a)
 Chapt_0014_005	2026-11-27	left out: predicted fail, owner 2026-11-27 ("The ones that are predicted to fail, I would say just drop all those"; csp-deep-review csp_check.py on core 230ec8a)
 Chapt_0012_121	2026-11-27	left out: predicted fail, owner 2026-11-27 ("The ones that are predicted to fail, I would say just drop all those"; csp-deep-review csp_check.py on core 230ec8a)
+Chapt_0001_010	2026-11-29	left out (owner, 2026-11-29): Chapter 1's first step is a prologue step where the menu can't be opened, and going there stalls progress; not tested, not offered
