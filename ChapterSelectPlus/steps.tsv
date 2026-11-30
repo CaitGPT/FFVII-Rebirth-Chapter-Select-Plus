@@ -98,7 +98,6 @@ Chapt_0010_060	10	10060	vetted	After the rite, to the useless door
 Chapt_0010_200	10	10200	vetted	To the cave	
 Chapt_0010_220	10	10220	vetted	Before the big door	
 Chapt_0010_230	10	10230	vetted	Right after the door opens	
-Chapt_0010_270	10	10270	vetted	Just before the last mechanism	
 Chapt_0010_290	10	10290	vetted	Just before Seto's remains	
 Chapt_0010_300	10	10300	vetted	After Gi Nattak's invitation	
 Chapt_0010_420	10	10420	vetted	Arrival at the Gi village	
@@ -127,9 +126,7 @@ Chapt_0013_110	13	13110	vetted	Level 1: maze entrance
 Chapt_0013_120	13	13120	vetted	Level 1: before the gravity switch	
 Chapt_0013_200	13	13200	vetted	Level 2: entrance	
 Chapt_0013_210	13	13210	vetted	Level 2: Cloud 1 start	
-Chapt_0013_230	13	13230	vetted	Level 2: Aerith 1 start	
 Chapt_0013_232	13	13232	vetted	Level 2: Aerith 1, upper level, first magic circle	
-Chapt_0013_250	13	13250	vetted	Level 2: Cloud 2 start	
 Chapt_0013_252	13	13252	vetted	Level 2: Cloud 2, soldiers swept away	
 Chapt_0013_270	13	13270	vetted	Level 2: Aerith 2 start	
 Chapt_0013_290	13	13290	vetted	Level 2: exit	
