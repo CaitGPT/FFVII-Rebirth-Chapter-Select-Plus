@@ -905,3 +905,16 @@ Owner, 2026-11-29: hold the game until CSP is finished; check every 30 minutes t
   were never vetted and are left out too. **141 steps offered, every one vetted.**
 - Every chapter still starts from its beginning through the steps page's first row, "From the start of the chapter"
   (the vanilla chapter press). Its prompt was proven 2026-11-27; a full load through it with the finished mod is not yet.
+
+## Owner's test of rc1 and rc2 (2026-11-30)
+
+- rc1: every step press failed `pak_without_location_rows` after an 18-row steps page (core row-count bug) and the
+  game's own jump ran on unprotected; fixed in core 0.3.2, and the native helper (protocol 2) now holds step presses
+  until the core's check passes. Evidence: `D:\FF7RebirthModding\Mods\ChapterSelectPlus\Evidence-20261130b\FINDINGS.md`.
+- Cut by the owner: 10_270, 13_230, 13_250 (they start in a fight before the step's party applies). 138 steps.
+- Owner's calls for 1.0.0: no manuscript counts on the steps page (the vanilla chapter list only); a chapter's steps
+  open once the player holds all its Hard manuscripts (`data/hard_manuscripts.tsv`); the locked message is "Chapter N's
+  steps open once you hold all of its manuscripts."
+- Step pictures: the whole Story picture across Chapter Select's faded circle on a blurred copy of itself
+  (`tools/make_billboards.py`, `ChapterSelectPlus_P`). **For 1.0.1 (owner):** hand-pick the focus and framing of
+  every step's picture; the automatic framing still lands on little or nothing in some.

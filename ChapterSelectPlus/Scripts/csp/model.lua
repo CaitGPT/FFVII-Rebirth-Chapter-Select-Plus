@@ -25,7 +25,7 @@ M.TEXT = {
     back = "Back",
     ok = "OK",
     no_steps = "Chapter %d has no story steps to choose from yet.",
-    locked = "Chapter %d's steps open once you hold all of its manuscripts (from its bosses on Hard).",
+    locked = "Chapter %d's steps open once you hold all of its manuscripts.",
 }
 
 -- Messages for a jump that didn't happen or needs a word (reasons from the Story Steps core's jump).
