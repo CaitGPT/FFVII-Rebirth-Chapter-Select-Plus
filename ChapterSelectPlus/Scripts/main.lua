@@ -63,6 +63,7 @@ local pending_step = nil -- a step row pressed on the steps page, handed to the 
 local pending_at, pending_expect_swallow, step_event_cell, self_pressing = 0, false, nil, false
 local SWALLOW_WAIT = 0.6 -- seconds to wait for the helper's step event before treating the press as vanilla
 local force_menu_check = false -- a highlight while not browsing: a menu has opened, look at once
+local run_serial = 0 -- the latest step run; an earlier one still checking is superseded (its result not shown)
 local game = require("csp.window")
 local menu = require("csp.menu").new({game = game, core = core, steps = steps, log = log})
 log(string.format("version %s, core %s, %d steps offered%s, expand keys %s", VERSION, api.VERSION, steps.count,
@@ -280,10 +281,16 @@ LoopAsync(50, function()
                 pending_step, pending_expect_swallow, step_event_cell = nil, false, nil
                 log("step\tpressed " .. row .. (swallowed and ": checking it, then pressing its row"
                     or ": watching the location jump"))
+                -- A newer press supersedes an earlier run still in its after-arrival checks (they last up to a
+                -- minute after the screen comes back): its result is logged, never shown. The owner's test,
+                -- 2026-11-30: 8_600's main-menu note and a 37 m placement report landed during the next jump.
+                run_serial = run_serial + 1
+                local serial = run_serial
                 local function done(r)
-                    log(string.format("step\t%s %s %s placed_by=%s start_m=%s main_menu=%s", row,
+                    log(string.format("step\t%s %s %s placed_by=%s start_m=%s main_menu=%s%s", row,
                         r.ok and "ok" or "failed", tostring(r.reason or ""), tostring(r.placed_by), tostring(r.start_m),
-                        tostring(r.main_menu)))
+                        tostring(r.main_menu), serial ~= run_serial and " (superseded: not shown)" or ""))
+                    if serial ~= run_serial then return end
                     local text = model_module.new(0, {}, true):result(r)
                     if text then menu:notify(text) end
                 end
