@@ -46,6 +46,10 @@ Use
 - Like vanilla Chapter Select, the change is permanent: your save carries on from that step with your levels,
   gear and items. Save to a spare slot first if you want to come back.
 
+Known issue
+- If a step doesn't load correctly (the party, the story or where you stand looks wrong), choose the same step
+  again from Chapter Select.
+
 Uninstall
 Close the game and delete the two folders above and the six StoryStepsCore_P and ChapterSelectPlus_P files.
 
