@@ -857,3 +857,24 @@ going there stalls progress, so it's left out (CSP 10f97a4), and Chapter 1 runs 
 - **Held:** 12_100 (`placed_far_from_start` 31 m, 1 m past the limit); 12_140 (Vincent 464 m, Cid 394 m).
   1_730 stalled at the prologue (now fresh mode). 13_286 didn't start (the game was closed to end the stall).
 - Saves restored (only test slot 10 differs); rig down.
+
+### Long session 2026-11-29/30 (from 20:47 UTC, evidence `Evidence-20261129b`): every remaining step
+
+Owner, 2026-11-29: hold the game until CSP is finished; check every 30 minutes that nothing has stalled.
+
+- **Fixed in the game:**
+  - **Chapter Select picked the wrong chapter** (5_080's round 3). The test harness's party read installs its own driver
+    script, so the walk's hide/select commands ran the wrong script, and the location rows were never hidden. Fixed:
+    the walk installs its probe before every command, and the menu selects the chapter's row itself (core 8f308af,
+    which also reads the highlight from the menu's own event).
+  - **Set-up points:** action names checked by distance (9_610/620); owner-confirmed landings (`observed_<row>`), also
+    with members elsewhere (core 21aca70); `Name=away` (2878ec4).
+  - **vet3:** the present-day party in the Chapter 1 flashback is ignored; the movement check clears a pause first
+    (13_705); a held step whose menu can't open restarts the game instead of walking Chapter Select (8_540 stalled).
+- **Owner decisions:** 8_540 left out (paused, no menu). Owner-confirmed: Barret away at 8_120; the party away at
+  12_100; Sephiroth away at 1_100/110; Zack and Sephiroth away at 14_050; landings at 7_250 and 12_100.
+- **Passes: 25** (9_610, 620; 12_140, 100; 1_020, 030, 040, 050, 090, 100, 110, 710, 730; 10_280; 11_060; 8_020,
+  120, 500; 14_010, 040, 050; 13_270, 600, 705; 7_430; 5_080). 14_050 proves the Zack/Cloud record switch. Now
+  **139 of 148** vetted.
+- **5_080 save and reload (Boss Rematch):** the step's test save (library d170a21162e7) reloads with Yuffie at her
+  cutscene point and Aerith/Red XIII away, as the jump left them.
