@@ -878,3 +878,21 @@ Owner, 2026-11-29: hold the game until CSP is finished; check every 30 minutes t
   **139 of 148** vetted.
 - **5_080 save and reload (Boss Rematch):** the step's test save (library d170a21162e7) reloads with Yuffie at her
   cutscene point and Aerith/Red XIII away, as the jump left them.
+- **After the re-run:** 8_580 now passes the party check (Barret apart, core 749e920) but arrives in a scene that doesn't
+  hand back control, like 9_510 and 9_810 (9_510's first frames: the Gongaga area not yet streamed in, `not_settled`).
+- **CSP feature test, mod installed (2026-11-30 05:05-05:20 UTC; `Evidence-20261129b\csp-mod-logs`):**
+  - CSP 0.3.0 with 139 steps offered; native helper build 011 "ready on epic-1.005: Confirm on, Back on"; the Proton
+    start-up gate (`game_thread_gate.lua`) opened at ClientRestart on Windows, with no regression.
+  - Chapter Select: 14 rows. Enter on Chapter 1 and Chapter 8 opened their steps pages; Esc returned with the same
+    chapter highlighted. Chapter 1's page has no 010; Chapter 8's has no 540.
+  - A step from the steps page by keyboard: Chapter 2's "Bucolic Kalm" asked the vanilla question, then the core's
+    jump placed the player 1 m from the start, menu free. Reopened, Chapter Select showed the 14 rows with a chapter
+    row highlighted (Chapter 1), no hidden row.
+  - Mouse hover: vanilla Chapter Select (core only, no CSP) doesn't move the highlight on hover either, so CSP matches
+    vanilla; nothing to change.
+  - The harness doesn't send pad (or plain key) input to the vanilla question shown over the steps page (it reads the
+    field); keyboard with field=true worked. Harness limit, not CSP; pad navigation itself was proven 2026-11-27.
+- **Remaining (9 of 148), for the owner:** 8_010, 8_030, 13_301, 13_400 (no main objective); 13_500 (its arrival scene
+  moves the story to 13550); 7_250 (Yuffie's landing varies 56-104 m); 8_580, 9_510, 9_810 (a scene that doesn't hand
+  back control).
+- Saves restored (only test slot 10 differs: the 5_080 save); rig and mod removed; the game went to Boss Rematch.
