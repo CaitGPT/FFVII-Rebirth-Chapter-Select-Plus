@@ -57,6 +57,11 @@ local page_module = require("csp.steps_page")
 local page = page_module.new()
 local model_module = require("csp.model")
 local pending_step = nil -- a step row pressed on the steps page, handed to the core on the next tick
+-- With the helper swallowing step presses (protocol 2): the press never reaches the game; the helper's step event
+-- says so, and CSP has the core check the step and press its row itself (a refused step shows only its reason; the
+-- owner's test, 2026-11-30, saw the game's own prompts and jump run on behind a refusal).
+local pending_at, pending_expect_swallow, step_event_cell, self_pressing = 0, false, nil, false
+local SWALLOW_WAIT = 0.6 -- seconds to wait for the helper's step event before treating the press as vanilla
 local game = require("csp.window")
 local menu = require("csp.menu").new({game = game, core = core, steps = steps, log = log})
 log(string.format("version %s, core %s, %d steps offered%s, expand keys %s", VERSION, api.VERSION, steps.count,
@@ -99,12 +104,13 @@ pcall(RegisterHook, MENU .. "OnChapterListSetupItem", function(_, _, cell)
     if cell and page.active then remap(cell) end
 end)
 pcall(RegisterHook, MENU .. "OnChapterListPressedItem", function(_, cell)
-    if not cell then return end
+    if not cell or self_pressing then return end -- the core's own press of a checked step's row
     local n = cell:get()
     if page.active then
         -- A new press ends any wait on an earlier press whose questions the player backed out of.
         core:cancel_location_jump()
         pending_step = page:step_at(n)
+        pending_at, pending_expect_swallow, step_event_cell = os.clock(), pending_step ~= nil and native:swallows_steps(), nil
         remap(cell)
         if DEBUG then log("pressed\tcell " .. tostring(n) .. " -> " .. tostring(pending_step or "chapter start")) end
         return
@@ -159,12 +165,14 @@ end
 local function native_tick(open)
     if not open then native:sync(false, false); return end
     if not native:hello(page_mask) then return end
-    native:sync(native:can_confirm(), page.active)
+    native:sync(native:can_confirm(), page.active, false, page.active and native:can_confirm())
     local ev = native:poll()
     if not ev then return end
     local act = native_module.action(ev, page.active)
     if DEBUG then log("native\t" .. ev.kind .. (ev.cell and (" cell " .. ev.cell) or "") .. " -> " .. tostring(act)) end
-    if act == "open" then
+    if ev.kind == "step" then
+        step_event_cell = ev.cell
+    elseif act == "open" then
         menu:cancel_waiting_jump()
         if not open_page(ev.cell + 1, true) then
             -- No page after all: the chapter as vanilla Confirm would have it (the helper lets this press through).
@@ -175,7 +183,7 @@ local function native_tick(open)
     elseif act == "back" then
         back_to_chapters()
     end
-    native:sync(native:can_confirm(), page.active, true) -- after every event: the helper waits for it
+    native:sync(native:can_confirm(), page.active, true, page.active and native:can_confirm()) -- after every event
 end
 
 local function read_state()
@@ -201,17 +209,30 @@ LoopAsync(50, function()
         local ok, err = pcall(function()
             local now = game.now()
             if menu:is_open() then menu:tick(now); return end
-            if pending_step then
-                local row = pending_step
-                pending_step = nil
-                log("step\tpressed " .. row .. ": watching the location jump")
-                core:jump_via_location(row, {pressed = true}, function(r)
+            if pending_step and not (pending_expect_swallow and step_event_cell == nil
+                    and os.clock() - pending_at < SWALLOW_WAIT) then
+                local swallowed = step_event_cell ~= nil
+                local row = swallowed and page:step_at(step_event_cell) or pending_step
+                pending_step, pending_expect_swallow, step_event_cell = nil, false, nil
+                log("step\tpressed " .. row .. (swallowed and ": checking it, then pressing its row"
+                    or ": watching the location jump"))
+                local function done(r)
                     log(string.format("step\t%s %s %s placed_by=%s start_m=%s main_menu=%s", row,
                         r.ok and "ok" or "failed", tostring(r.reason or ""), tostring(r.placed_by), tostring(r.start_m),
                         tostring(r.main_menu)))
                     local text = model_module.new(0, {}, true):result(r)
                     if text then menu:notify(text) end
-                end)
+                end
+                if swallowed then
+                    -- Our own press of the row must reach the game: the helper passes it once told Steps is off.
+                    native:sync(native:can_confirm(), page.active, true, false)
+                    self_pressing = true
+                    local okj, errj = pcall(function() core:jump_via_location(row, {}, done) end)
+                    self_pressing = false
+                    if not okj then log("step\t" .. row .. " error: " .. tostring(errj)) end
+                else
+                    core:jump_via_location(row, {pressed = true}, done)
+                end
                 return
             end
             if requested then

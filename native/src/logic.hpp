@@ -8,9 +8,13 @@
 //   reply = 0x48000000 | cmd << 20 | value (0x48 = 'H')
 //   1 hello  arg: Lua's protocol version   value: Proto << 8 | capabilities (0 if the versions differ)
 //   2 mask   arg: chapters with a steps page (bit 0 = Chapter 1)       value: the mask kept (0xFFFFF: say hello first)
-//   3 set    arg: Confirm (1: CSP wants Confirm on a chapter) | Page (2: the steps page is showing)  value: flags kept
+//   3 set    arg: Confirm (1: CSP wants Confirm on a chapter) | Page (2: the steps page is showing)
+//                | Steps (4: swallow Confirm on the page's step cells, 1 and on)   value: flags kept
 //   4 poll   arg: 0                         value: 0, or 0x100 | cell (a Confirm on that chapter cell was swallowed),
-//                                           or 0x200 (a Back on the steps page was swallowed)
+//                                           or 0x200 (a Back on the steps page was swallowed),
+//                                           or 0x400 | cell (a Confirm on that step cell was swallowed: Lua checks the
+//                                           step and presses its row itself, so a step the check refuses never reaches
+//                                           the game's prompts; 2026-11-30, the owner's test)
 // After a swallow, further presses are dropped (never handed to vanilla) until Lua's next set, which Lua sends
 // after every event. set and poll renew a lease: the helper swallows nothing unless Lua spoke in the last LeaseMs, so a Lua state that
 // stopped (an error, a reload) leaves the game as vanilla within 1.5 s.
@@ -20,12 +24,13 @@
 namespace csp
 {
     constexpr int32_t Tag = 0x43000000, TagMask = int32_t(0xFF000000), Reply = 0x48000000;
-    constexpr int32_t Proto = 1;
+    constexpr int32_t Proto = 2;   // 2: the Steps flag and the step event
     enum Command { Hello = 1, Mask = 2, Set = 3, Poll = 4 };
-    enum Flags : uint32_t { WantConfirm = 1, PageShowing = 2 };
+    enum Flags : uint32_t { WantConfirm = 1, PageShowing = 2, SwallowSteps = 4 };
     enum Capabilities : uint32_t { CanConfirm = 1, CanBack = 2 };
     constexpr int32_t NoHello = 0xFFFFF;
-    constexpr int32_t ConfirmEvent = 0x100, BackEvent = 0x200;
+    constexpr int32_t ConfirmEvent = 0x100, BackEvent = 0x200, StepEvent = 0x400;
+    constexpr int32_t MaxStepCells = 0xFF;   // the cell rides in the event's low byte
     constexpr uint64_t LeaseMs = 1500, EventMaxAgeMs = 2000;
     constexpr int Chapters = 14;
     // The menu's state byte (UEndUserWidget +0x3c8): 1 open, 2 closing (bytes checked in main.cpp).
@@ -84,7 +89,7 @@ namespace csp
                 reply = Answer(Mask, helloed ? int32_t(mask) : NoHello);
                 return true;
             case Set:
-                if(helloed) { flags = uint32_t(arg) & 3; luaAt = now; settling = false; }
+                if(helloed) { flags = uint32_t(arg) & 7; luaAt = now; settling = false; }
                 reply = Answer(Set, helloed ? int32_t(flags) : NoHello);
                 return true;
             case Poll:
@@ -98,13 +103,18 @@ namespace csp
 
         // OnChapterListPressedItem(cell) is about to run on a menu whose state byte reads menuState. Pass: let it
         // run. Drop or Signal: swallow it (main.cpp makes that one call see a closing menu, then calls Commit); Signal
-        // also tells Lua to open that chapter's steps page. Drop: a second press before Lua acted on the first.
+        // also tells Lua: open that chapter's steps page, or (on the page) check that step and press it. Drop: a
+        // second press before Lua acted on the first. Cell 0 on the page, the chapter's own start, stays vanilla.
         enum class Confirm { Pass, Drop, Signal };
         Confirm OnConfirm(int32_t cell, int menuState, uint64_t now) const
         {
             if(!helloed || !(caps & CanConfirm) || !Fresh(now) || menuState != MenuOpen) return Confirm::Pass;
             if(settling) return Confirm::Drop;   // never vanilla in between: Lua is about to change the page
-            if(!(flags & WantConfirm) || (flags & PageShowing)) return Confirm::Pass;
+            if(flags & PageShowing) {
+                if(!(flags & SwallowSteps) || cell < 1 || cell > MaxStepCells) return Confirm::Pass;
+                return Confirm::Signal;
+            }
+            if(!(flags & WantConfirm)) return Confirm::Pass;
             if(cell < 0 || cell >= Chapters || !(mask & (1u << cell))) return Confirm::Pass;
             return Confirm::Signal;
         }
@@ -112,7 +122,7 @@ namespace csp
         void Commit(Confirm c, int32_t cell, uint64_t now)
         {
             if(c != Confirm::Signal) return;
-            Push(ConfirmEvent | cell, now);
+            Push(((flags & PageShowing) ? StepEvent : ConfirmEvent) | (cell & 0xFF), now);
             settling = true;
             ++swallowedConfirms;
         }

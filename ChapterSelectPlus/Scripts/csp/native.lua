@@ -5,12 +5,13 @@
 -- The helper answers a tagged a by overwriting the return value; with no helper Abs_Int returns a itself.
 local M = {}
 M.__index = M
-M.PROTO = 1
+M.PROTO = 2 -- 2: the Steps flag and the step event (the helper must match: logic.hpp Proto)
 M.TAG, M.REPLY = 0x43000000, 0x48000000
 M.HELLO, M.MASK, M.SET, M.POLL = 1, 2, 3, 4
-M.CONFIRM, M.PAGE = 1, 2               -- set flags: CSP wants Confirm on a chapter; the steps page is showing
+M.CONFIRM, M.PAGE, M.STEPS = 1, 2, 4   -- set flags: CSP wants Confirm on a chapter; the steps page is showing;
+                                       -- swallow Confirm on the page's step cells (CSP checks, then presses)
 M.CAN_CONFIRM, M.CAN_BACK = 1, 2       -- what the helper's checks proved
-M.CONFIRM_EVENT, M.BACK_EVENT = 0x100, 0x200
+M.CONFIRM_EVENT, M.BACK_EVENT, M.STEP_EVENT = 0x100, 0x200, 0x400
 
 function M.encode(cmd, arg) return M.TAG | (cmd << 20) | ((arg or 0) & 0xFFFFF) end
 
@@ -49,6 +50,8 @@ end
 
 function M:can_confirm() return self.available and (self.caps & M.CAN_CONFIRM) ~= 0 end
 function M:can_back() return self.available and (self.caps & M.CAN_BACK) ~= 0 end
+-- Whether the helper was last told to swallow step presses.
+function M:swallows_steps() return self.available and self.flags ~= nil and (self.flags & M.STEPS) ~= 0 end
 
 -- The helper stopped answering: back to Y / Tab only (its lease runs out within 1.5 s).
 function M:lost(what)
@@ -56,11 +59,12 @@ function M:lost(what)
     self.log("native\t" .. what .. " not answered: Y / Tab only from now")
 end
 
--- Tell the helper what to do: confirm (CSP wants Confirm on a chapter to open its page), page (the steps page shows).
--- Sent when it changes, or always with force (after every event, which the helper waits for).
-function M:sync(confirm, page, force)
+-- Tell the helper what to do: confirm (CSP wants Confirm on a chapter to open its page), page (the steps page shows),
+-- steps (swallow Confirm on a step cell: CSP checks the step and presses its row itself). Sent when it changes, or
+-- always with force (after every event, which the helper waits for).
+function M:sync(confirm, page, force, steps)
     if not self.available then return false end
-    local f = (confirm and M.CONFIRM or 0) | (page and M.PAGE or 0)
+    local f = (confirm and M.CONFIRM or 0) | (page and M.PAGE or 0) | (steps and M.STEPS or 0)
     if f == self.flags and not force then return true end
     if self:request(M.SET, f) ~= f then self:lost("set"); return false end
     self.flags = f
@@ -68,11 +72,13 @@ function M:sync(confirm, page, force)
 end
 
 -- Each tick while Chapter Select is open (it also keeps the helper's lease). Returns nil, or
--- {kind = "confirm", cell = n} (Confirm on chapter cell n was swallowed), or {kind = "back"}.
+-- {kind = "confirm", cell = n} (Confirm on chapter cell n was swallowed), {kind = "step", cell = n} (Confirm on step
+-- cell n of the page was swallowed), or {kind = "back"}.
 function M:poll()
     if not self.available then return nil end
     local v = self:request(M.POLL, 0)
     if not v then self:lost("poll"); return nil end
+    if v & M.STEP_EVENT ~= 0 then return {kind = "step", cell = v & 0xFF} end
     if v & M.CONFIRM_EVENT ~= 0 then return {kind = "confirm", cell = v & 0xFF} end
     if v & M.BACK_EVENT ~= 0 then return {kind = "back"} end
     return nil
