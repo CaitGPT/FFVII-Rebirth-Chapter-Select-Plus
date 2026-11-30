@@ -260,7 +260,7 @@ local native_module = require("csp.native")
 -- A fake helper speaking the protocol as logic.hpp does (the numbers are the same literals as logic_test.cpp's).
 local function fake_helper(opts)
     opts = opts or {}
-    local h = {caps = opts.caps or 3, proto = opts.proto or 1, helloed = false, flags = 0, mask = 0, events = {}, calls = {}}
+    local h = {caps = opts.caps or 3, proto = opts.proto or 2, helloed = false, flags = 0, mask = 0, events = {}, calls = {}}
     function h.call(a)
         h.calls[#h.calls + 1] = a
         if opts.absent then return a end           -- no helper: Abs_Int's own answer
@@ -268,13 +268,13 @@ local function fake_helper(opts)
         local cmd, arg = (a >> 20) & 0xF, a & 0xFFFFF
         local function answer(v) return 0x48000000 | (cmd << 20) | (v & 0xFFFFF) end
         if cmd == 1 then
-            h.helloed = arg == 1 and h.caps ~= 0
+            h.helloed = arg == 2 and h.caps ~= 0
             return answer((h.proto << 8) | (h.helloed and h.caps or 0))
         elseif cmd == 2 then
             if h.helloed then h.mask = arg & 0x3FFF end
             return answer(h.helloed and h.mask or 0xFFFFF)
         elseif cmd == 3 then
-            if h.helloed then h.flags = arg & 3 end
+            if h.helloed then h.flags = arg & 7 end
             return answer(h.helloed and h.flags or 0xFFFFF)
         elseif cmd == 4 then
             return answer(table.remove(h.events, 1) or 0)
@@ -285,11 +285,11 @@ local function fake_helper(opts)
 end
 
 test("native: the literal encodings match the helper's", function()
-    eq(native_module.encode(1, 1), 0x43100001); eq(native_module.encode(4, 0), 0x43400000)
+    eq(native_module.encode(1, 2), 0x43100002); eq(native_module.encode(4, 0), 0x43400000)
     eq(native_module.encode(2, 0x3FFE), 0x43203FFE); eq(native_module.encode(3, 3), 0x43300003)
 end)
 test("native: no helper, an old helper, a refusing helper or a raising call: Y / Tab only", function()
-    for _, opts in ipairs({{absent = true}, {proto = 2}, {caps = 0}, {raise = true}}) do
+    for _, opts in ipairs({{absent = true}, {proto = 1}, {caps = 0}, {raise = true}}) do
         local h = fake_helper(opts)
         local n = native_module.new(h.call)
         eq(n:hello(0x3FFE), false); eq(n.available, false)
@@ -311,6 +311,11 @@ test("native: hello sends the mask; set only on change or when forced; poll deco
     h.events = {0x105, 0x200}
     local ev = n:poll(); eq(ev.kind, "confirm"); eq(ev.cell, 5)
     eq(n:poll().kind, "back")
+    eq(n:swallows_steps(), false)
+    n:sync(true, true, false, true); eq(h.flags, 7); eq(n:swallows_steps(), true)
+    h.events = {0x411}
+    ev = n:poll(); eq(ev.kind, "step"); eq(ev.cell, 17)
+    eq(native_module.action(ev, true), nil, "a step event is the steps page's, not an open or a back")
     local only_back = native_module.new(fake_helper({caps = 2}).call)
     only_back:hello(0x3FFE); eq(only_back:can_confirm(), false); eq(only_back:can_back(), true)
 end)

@@ -22,7 +22,7 @@ static State Ready(uint64_t now, uint32_t flags, uint32_t caps = csp::CanConfirm
 {
     State s;
     s.caps = caps;
-    Call(s, 0x43100001, now);           // hello, protocol 1
+    Call(s, 0x43100002, now);           // hello, protocol 2
     Call(s, 0x43203FFE, now);           // mask: every chapter but Chapter 1
     Call(s, 0x43300000 | int32_t(flags), now);
     return s;
@@ -31,27 +31,27 @@ static State Ready(uint64_t now, uint32_t flags, uint32_t caps = csp::CanConfirm
 int main()
 {
     // The literal encodings.
-    CHECK(csp::Encode(csp::Hello, 1) == 0x43100001);
+    CHECK(csp::Encode(csp::Hello, 2) == 0x43100002);
     CHECK(csp::Encode(csp::Poll, 0) == 0x43400000);
-    CHECK(csp::Answer(csp::Hello, 0x103) == 0x48100103);
+    CHECK(csp::Answer(csp::Hello, 0x203) == 0x48100203);
 
     {   // hello: version and capabilities; a wrong version gets capabilities 0 and nothing works
         State s; s.caps = 3;
-        CHECK(Call(s, 0x43100001, 10) == 0x48100103);
+        CHECK(Call(s, 0x43100002, 10) == 0x48100203);
         CHECK(s.helloed);
         State t; t.caps = 3;
-        CHECK(Call(t, 0x43100002, 10) == 0x48100100);
+        CHECK(Call(t, 0x43100001, 10) == 0x48100200);   // protocol 1: refused
         CHECK(!t.helloed);
         CHECK(Call(t, 0x43203FFE, 10) == 0x482FFFFF);   // mask before a good hello: refused
         State none;                                     // checks failed: caps 0
-        CHECK(Call(none, 0x43100001, 10) == 0x48100100);
+        CHECK(Call(none, 0x43100002, 10) == 0x48100200);
     }
     {   // not ours: untouched
         State s; s.caps = 3;
         int32_t reply = 5;
         CHECK(!s.Rpc(5, 0, reply) && reply == 5);
         CHECK(!s.Rpc(0x43F00000, 0, reply));          // unknown command
-        CHECK(!s.Rpc(-0x43100001, 0, reply));
+        CHECK(!s.Rpc(-0x43100002, 0, reply));
     }
     {   // Confirm on a chapter with steps: swallowed once, Lua polls it, then set clears the settling
         State s = Ready(1000, csp::WantConfirm);
@@ -67,6 +67,22 @@ int main()
         CHECK(Call(s, 0x43400000, 1200) == 0x48400000);                  // nothing more
         CHECK(Call(s, 0x43300003, 1210) == 0x48300003);                  // set: Confirm | Page
         CHECK(s.OnConfirm(3, csp::MenuOpen, 1250) == Confirm::Pass);     // on the steps page: vanilla (the step's prompts)
+    }
+    {   // Steps (protocol 2): on the page, Confirm on a step cell is swallowed and reported as a step event; cell 0
+        // (the chapter's own start) stays vanilla; a press Lua makes itself after set without Steps passes
+        State s = Ready(1000, csp::WantConfirm | csp::PageShowing | csp::SwallowSteps);
+        CHECK(s.flags == 7);
+        CHECK(s.OnConfirm(0, csp::MenuOpen, 1100) == Confirm::Pass);
+        CHECK(s.OnConfirm(17, csp::MenuOpen, 1100) == Confirm::Signal);
+        s.Commit(Confirm::Signal, 17, 1100);
+        CHECK(s.OnConfirm(5, csp::MenuOpen, 1120) == Confirm::Drop);     // nothing reaches the game until Lua acts
+        CHECK(Call(s, 0x43400000, 1150) == 0x48400411);                  // poll: step cell 17
+        CHECK(Call(s, 0x43300003, 1160) == 0x48300003);                  // set: Confirm | Page, no Steps
+        CHECK(s.OnConfirm(237, csp::MenuOpen, 1170) == Confirm::Pass);   // Lua's own press of the step's row
+        CHECK(Call(s, 0x43300007, 1180) == 0x48300007);
+        CHECK(s.OnConfirm(300, csp::MenuOpen, 1190) == Confirm::Pass);   // past a byte: not a page cell
+        State v = Ready(1000, csp::WantConfirm | csp::PageShowing);      // Steps off: the page's presses stay vanilla
+        CHECK(v.OnConfirm(3, csp::MenuOpen, 1100) == Confirm::Pass);
     }
     {   // Confirm off, or Lua silent for the lease: vanilla
         State s = Ready(1000, 0);
@@ -105,7 +121,7 @@ int main()
         s.Push(0x106, 1000);
         CHECK(Call(s, 0x43400000, 1000 + csp::EventMaxAgeMs + 1) == 0x48400000);
         s.Push(0x107, 5000); s.settling = true;
-        CHECK(Call(s, 0x43100001, 5001) == 0x48100103);
+        CHECK(Call(s, 0x43100002, 5001) == 0x48100203);
         CHECK(s.count == 0 && !s.settling && s.flags == 0 && !s.Fresh(5002));
         for(int i = 0; i < 10; ++i) s.Push(0x100 + i, 6000);                 // full: the oldest go
         CHECK(Call(s, 0x43300000, 6001) == 0x48300000);
