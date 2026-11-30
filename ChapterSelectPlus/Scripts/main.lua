@@ -62,6 +62,7 @@ local pending_step = nil -- a step row pressed on the steps page, handed to the 
 -- owner's test, 2026-11-30, saw the game's own prompts and jump run on behind a refusal).
 local pending_at, pending_expect_swallow, step_event_cell, self_pressing = 0, false, nil, false
 local SWALLOW_WAIT = 0.6 -- seconds to wait for the helper's step event before treating the press as vanilla
+local force_menu_check = false -- a highlight while not browsing: a menu has opened, look at once
 local game = require("csp.window")
 local menu = require("csp.menu").new({game = game, core = core, steps = steps, log = log})
 log(string.format("version %s, core %s, %d steps offered%s, expand keys %s", VERSION, api.VERSION, steps.count,
@@ -98,6 +99,7 @@ local hooked = pcall(RegisterHook, MENU .. "OnChapterListSelectedIndexChanged", 
     if page.active then remap(cell); return end
     local n = cell:get()
     if DEBUG then log("highlight\t" .. tostring(n)) end
+    if not browse.active then force_menu_check = true end
     browse:on_highlight(n)
 end)
 pcall(RegisterHook, MENU .. "OnChapterListSetupItem", function(_, _, cell)
@@ -147,8 +149,10 @@ local function open_page(n, quiet)
         return false
     end
     browse.hidden = true
+    local t = os.clock()
     local shown, err = core:show_cells(count, 1) -- the highlight on the first step
-    log("expand\tchapter " .. n .. ": " .. count .. " cells" .. (shown and "" or (" failed: " .. tostring(err))))
+    log("expand\tchapter " .. n .. ": " .. count .. " cells" .. (shown and "" or (" failed: " .. tostring(err)))
+        .. string.format(" (%.0f ms)", (os.clock() - t) * 1000))
     if not shown then page:exit() end
     return shown ~= nil
 end
@@ -157,8 +161,9 @@ end
 local function back_to_chapters()
     local n = page.chapter_no
     page:exit()
+    local t = os.clock()
     core:show_cells(browse.VANILLA_ROWS, n - 1)
-    log("steps page\tback to the chapters")
+    log(string.format("steps page\tback to the chapters (%.0f ms)", (os.clock() - t) * 1000))
 end
 
 -- The helper's part of a tick while the browse loop runs: keep it told, and act on what it swallowed.
@@ -196,6 +201,8 @@ end
 -- map, and too many of them have crashed the game (Simulator Upgrade, 2026-11-21). A call that never finished (an
 -- uncatchable UE4SS error) stops counting after IN_FLIGHT_STALE seconds.
 local IN_FLIGHT_STALE = 2
+local SLOW_TICK_MS, last_slow_log, prof = 15, 0, {}
+local MENU_CHECK_S = 2
 local last_idle, last_menu_check, chapter_select_open, in_flight = 0, 0, false, nil
 LoopAsync(50, function()
     if not gate.is_ready() then return false end
@@ -206,6 +213,8 @@ LoopAsync(50, function()
     if in_flight and now - in_flight < IN_FLIGHT_STALE then return false end
     last_idle, in_flight = now, now
     gate.run(function()
+        local t0 = os.clock()
+        prof = {}
         local ok, err = pcall(function()
             local now = game.now()
             if menu:is_open() then menu:tick(now); return end
@@ -245,7 +254,10 @@ LoopAsync(50, function()
                 return
             end
             if browse.active then
-                if now - last_menu_check >= 0.5 then
+                local tp = os.clock()
+                -- Only to notice Chapter Select closing: each look costs 20-40 ms on the game thread (2026-11-30).
+                if force_menu_check or now - last_menu_check >= MENU_CHECK_S then
+                    force_menu_check = false
                     last_menu_check = now
                     local was = chapter_select_open
                     chapter_select_open = core.game.cs_menu_open() == true
@@ -253,13 +265,16 @@ LoopAsync(50, function()
                         log("chapter select\topen=" .. tostring(chapter_select_open))
                     end
                 end
+                prof.open = (os.clock() - tp) * 1000; tp = os.clock()
                 local down = next(game.system_keys_down(EXPAND_KEYS)) ~= nil
+                prof.keys = (os.clock() - tp) * 1000; tp = os.clock()
                 if DEBUG and down ~= (browse.was_down == true) then log("expand key\tdown=" .. tostring(down)) end
                 local tapped = kb_expand_at ~= nil and os.clock() - kb_expand_at <= KB_FRESH
                 kb_expand_at = nil
                 local n = browse:tick(chapter_select_open, down, now, tapped)
                 if not chapter_select_open and page.active then page:exit(); log("steps page\tclosed with the menu") end
                 if page.active then browse.hidden = true end
+                prof.browse = (os.clock() - tp) * 1000; tp = os.clock()
                 if browse:want_hide(now) then
                     local rows = core.game.cs_menu_rows()
                     if rows and rows > browse.VANILLA_ROWS then
@@ -267,16 +282,28 @@ LoopAsync(50, function()
                         log("chapter select\tlocation rows hidden: " .. tostring(total) .. " -> " .. tostring(shown))
                     end
                 end
+                prof.hide = (os.clock() - tp) * 1000; tp = os.clock()
                 if n and page.active then
                     back_to_chapters()
                 elseif n then
                     open_page(n)
                 end
+                prof.page = (os.clock() - tp) * 1000; tp = os.clock()
                 native_tick(chapter_select_open)
+                prof.native = (os.clock() - tp) * 1000
             end
         end)
         in_flight = nil
         if not ok then log("tick error: " .. tostring(err)) end
+        -- A slow tick on the game thread is felt as a sticky menu (owner, 2026-11-30): logged, at most every 2 s.
+        local ms = (os.clock() - t0) * 1000
+        if ms > SLOW_TICK_MS and os.clock() - last_slow_log > 2 then
+            last_slow_log = os.clock()
+            local parts = {}
+            for k, v in pairs(prof) do if v >= 1 then parts[#parts + 1] = string.format("%s %.0f", k, v) end end
+            log(string.format("slow tick	%.1f ms (menu %s, page %s, browse %s) %s", ms, tostring(menu:is_open()),
+                tostring(page.active), tostring(browse.active), table.concat(parts, ", ")))
+        end
     end)
     return false
 end)
