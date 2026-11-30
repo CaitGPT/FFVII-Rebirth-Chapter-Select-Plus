@@ -896,3 +896,12 @@ Owner, 2026-11-29: hold the game until CSP is finished; check every 30 minutes t
   moves the story to 13550); 7_250 (Yuffie's landing varies 56-104 m); 8_580, 9_510, 9_810 (a scene that doesn't hand
   back control).
 - Saves restored (only test slot 10 differs: the 5_080 save); rig and mod removed; the game went to Boss Rematch.
+
+### Owner, 2026-11-30: call it quits on the held steps; release with what passes
+
+- The nine held steps are left out (8_010, 8_030, 13_301, 13_400, 13_500, 7_250, 8_580, 9_510, 9_810). Leaving them
+  out let other rows with the same official step surface: 7_290 ("Reach the Control Panel") and 13_440 ("The Materia
+  Awaits", the Demon's Gate) were already vetted and are now offered; 8_590, 13_302, 13_410, 13_420, 13_430 and 13_550
+  were never vetted and are left out too. **141 steps offered, every one vetted.**
+- Every chapter still starts from its beginning through the steps page's first row, "From the start of the chapter"
+  (the vanilla chapter press). Its prompt was proven 2026-11-27; a full load through it with the finished mod is not yet.

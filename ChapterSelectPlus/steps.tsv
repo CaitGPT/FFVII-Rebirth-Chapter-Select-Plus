@@ -60,8 +60,8 @@ Chapt_0007_110	7	7110	vetted	Corel: after Zack's part
 Chapt_0007_130	7	7130	vetted	Corel: before the reactor	
 Chapt_0007_210	7	7210	vetted	Corel: before the lift	
 Chapt_0007_230	7	7230	vetted	Corel: before the drawbridge	
-Chapt_0007_250	7	7250	candidate	Corel: before swing A-1	
 Chapt_0007_270	7	7270	vetted	Corel: before swing A-2	
+Chapt_0007_290	7	7290	vetted	Corel: before the wire	
 Chapt_0007_310	7	7310	vetted	Corel: before swing B-1	
 Chapt_0007_370	7	7370	vetted	Corel: after Gigatrice	
 Chapt_0007_390	7	7390	vetted	Corel: before the points switch	
@@ -69,9 +69,7 @@ Chapt_0007_430	7	7430	vetted	Corel: before the minecart minigame
 Chapt_0007_510	7	7510	vetted	Corel: before the suspension bridge	
 Chapt_0007_550	7	7550	vetted	Corel: before the clinic	
 Chapt_0007_570	7	7570	vetted	Corel: before the ropeway station	
-Chapt_0008_010	8	8010	candidate	After the entrance reception	
 Chapt_0008_020	8	8020	vetted	Arrival at the Ghost Hotel	
-Chapt_0008_030	8	8030	candidate	Just before Zack's part	
 Chapt_0008_041	8	8040	vetted	Before the date	
 Chapt_0008_101	8	8100	vetted	Before Round Square	
 Chapt_0008_111	8	8110	vetted	Round Square after the incident	
@@ -79,7 +77,6 @@ Chapt_0008_120	8	8120	vetted	Just before going to Under Saucer
 Chapt_0008_500	8	8500	vetted	Under Saucer: start	
 Chapt_0008_520	8	8520	vetted	Under Saucer: start of the feed hunt	
 Chapt_0008_560	8	8560	vetted	Under Saucer: race lost (first)	
-Chapt_0008_580	8	8580	candidate	Under Saucer: after winning the race	
 Chapt_0008_600	8	8600	vetted	Under Saucer: just before Dyne's hut	
 Chapt_0008_610	8	8610	vetted	Under Saucer: vs the riot-control mech	
 Chapt_0009_020	9	9020	vetted	Saucer area: after the driver change	
@@ -88,12 +85,10 @@ Chapt_0009_220	9	9220	vetted	Gongaga village: after reaching the memorial, affec
 Chapt_0009_225	9	9225	vetted	Gongaga village: after the Weapon's voice	
 Chapt_0009_310	9	9310	vetted	Gongaga village: after Cloud's part starts	
 Chapt_0009_420	9	9420	vetted	Old reactor: Cloud's part, just before the mako pool	
-Chapt_0009_510	9	9510	candidate	Gongaga village: Tifa's part, right after it starts	
 Chapt_0009_610	9	9610	vetted	Old reactor: Tifa's part, before reaching the reactor	
 Chapt_0009_620	9	9620	vetted	Old reactor: Tifa's part, after coming out above ground	
 Chapt_0009_640	9	9640	vetted	Old reactor: Tifa's part, after the boss fight	
 Chapt_0009_800	9	9800	vetted	Old reactor: right after the Weapon part ends	
-Chapt_0009_810	9	9810	candidate	Gongaga village: after Tifa wakes	
 Chapt_0009_820	9	9820	vetted	Gongaga village: right after quests open	
 Chapt_0010_010	10	10010	vetted	On the way to Cosmo Canyon	
 Chapt_0010_030	10	10030	vetted	Before the observatory	
@@ -139,10 +134,8 @@ Chapt_0013_252	13	13252	vetted	Level 2: Cloud 2, soldiers swept away
 Chapt_0013_270	13	13270	vetted	Level 2: Aerith 2 start	
 Chapt_0013_290	13	13290	vetted	Level 2: exit	
 Chapt_0013_300	13	13300	vetted	Level 3: resting place entrance	
-Chapt_0013_301	13	13301	candidate	Level 3: resting place, sky switch	
 Chapt_0013_305	13	13305	vetted	Level 3: to the trial rooms	
-Chapt_0013_400	13	13400	candidate	Level 4: murals, entrance	
-Chapt_0013_500	13	13500	candidate	Level 5: the Black Materia room	
+Chapt_0013_440	13	13440	vetted	Level 4: Demon's Gate	
 Chapt_0013_600	13	13600	vetted	The escape	
 Chapt_0013_705	13	13705	vetted	After the Temple collapses, before Sephiroth	
 Chapt_0014_010	14	14100	vetted	The overlapping Sleeping Forest	
