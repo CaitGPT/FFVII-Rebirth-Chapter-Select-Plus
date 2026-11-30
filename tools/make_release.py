@@ -1,0 +1,107 @@
+"""Build the Chapter Select Plus release zip, laid out so a player extracts it into the game folder.
+
+    python tools/make_release.py --version 1.0.0-rc1 [--core D:/AgentWork/story-steps-core]
+        [--pak <core>/build/pak/Package] [--dll <native build>/Release/main.dll] [--out build/release]
+
+The zip holds, from Git-tracked files only (both repos must be clean, so the zip matches a commit):
+  End/Binaries/Win64/ue4ss/Mods/ChapterSelectPlus/   CSP's mod folder, plus dlls/main.dll (the native helper)
+  End/Binaries/Win64/ue4ss/Mods/StoryStepsCore/      the shared Story Steps core
+  End/Content/Paks/~mods/StoryStepsCore_P.*          the core's pak
+  README.txt                                          install, uninstall, requirements
+The pak and the DLL are the exact files tested in the game (pass the same ones); the zip's manifest lists every
+file's SHA-256 and both commits. Game files never enter the repository; the pak is our own build of our rows."""
+import argparse
+import hashlib
+import subprocess
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MODS = "End/Binaries/Win64/ue4ss/Mods"
+PAKS = "End/Content/Paks/~mods"
+
+README = """Chapter Select Plus {version}
+FINAL FANTASY VII REBIRTH (PC) - restart the story from a step inside a chapter, not only from its start.
+
+Requirements
+- UE4SS v3 installed in the game (End\\Binaries\\Win64\\ue4ss). On the Epic Games Store build 1.005, also the
+  UE4SS fix for that build.
+- The native helper (Confirm and Back on the steps page) supports the Epic Games Store and Steam 1.005 builds.
+  Without it, Y (pad) or Tab (keyboard) still open and close the steps page.
+
+Install
+1. Close the game.
+2. Extract this zip into the game's folder (the one that holds "End"), keeping the folders.
+   It adds End\\Binaries\\Win64\\ue4ss\\Mods\\ChapterSelectPlus, End\\Binaries\\Win64\\ue4ss\\Mods\\StoryStepsCore
+   and End\\Content\\Paks\\~mods\\StoryStepsCore_P.pak / .ucas / .utoc.
+
+Use
+- Main menu > Chapter Select. Confirm (pad A, Enter, a click) on a chapter opens its steps; Back (pad B, Esc)
+  returns to the 14 chapters. Y / Tab also open and close the steps page.
+- Confirm on a step asks the game's usual questions and starts there. The first row, "From the start of the
+  chapter", starts the chapter as vanilla does.
+- Like vanilla Chapter Select, the change is permanent: your save carries on from that step with your levels,
+  gear and items. Save to a spare slot first if you want to come back.
+
+Uninstall
+Close the game and delete the two folders above and the three StoryStepsCore_P files.
+
+{steps} story steps are offered, each tested in the game. Built and tested by an AI coding agent (Claude,
+Anthropic); the design is the channel owner's.
+"""
+
+
+def sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def git(repo: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True).stdout
+
+
+def tracked(repo: Path, folder: str) -> list[Path]:
+    if git(repo, "status", "--porcelain", "--", folder).strip():
+        raise SystemExit(f"{repo}: {folder} has uncommitted changes; commit first so the zip matches a commit")
+    return [repo / f for f in git(repo, "ls-files", "--", folder).split("\n") if f]
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--version", required=True)
+    p.add_argument("--core", type=Path, default=Path(r"D:\AgentWork\story-steps-core"))
+    p.add_argument("--pak", type=Path)
+    p.add_argument("--dll", type=Path,
+                   default=Path(r"D:\FF7RebirthModding\Mods\ChapterSelectPlus\native-build-011\Release\main.dll"))
+    p.add_argument("--out", type=Path, default=ROOT / "build" / "release")
+    a = p.parse_args()
+    pak = a.pak or a.core / "build" / "pak" / "Package"
+
+    files: list[tuple[Path, str]] = []
+    for f in tracked(ROOT, "ChapterSelectPlus"):
+        files.append((f, f"{MODS}/{f.relative_to(ROOT).as_posix()}"))
+    files.append((a.dll, f"{MODS}/ChapterSelectPlus/dlls/main.dll"))
+    for f in tracked(a.core, "StoryStepsCore"):
+        files.append((f, f"{MODS}/{f.relative_to(a.core).as_posix()}"))
+    for ext in (".pak", ".ucas", ".utoc"):
+        files.append((pak / f"StoryStepsCore_P{ext}", f"{PAKS}/StoryStepsCore_P{ext}"))
+
+    steps = sum(1 for line in (ROOT / "ChapterSelectPlus" / "steps.tsv").read_text(encoding="utf-8").splitlines()
+                if line.startswith("Chapt_"))
+    manifest = [f"Chapter Select Plus {a.version}",
+                f"chapter-select-plus {git(ROOT, 'rev-parse', 'HEAD').strip()}",
+                f"story-steps-core {git(a.core, 'rev-parse', 'HEAD').strip()}", ""]
+    manifest += [f"{sha(src)}  {arc}" for src, arc in files]
+
+    a.out.mkdir(parents=True, exist_ok=True)
+    out = a.out / f"ChapterSelectPlus-v{a.version}.zip"
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for src, arc in files:
+            z.write(src, arc)
+        z.writestr("README.txt", README.format(version=a.version, steps=steps).replace("\n", "\r\n"))
+        z.writestr("MANIFEST.txt", "\r\n".join(manifest) + "\r\n")
+    print(f"{out}\n{sha(out)}  {len(files) + 2} files, {steps} steps")
+    print("\n".join(manifest[:3]))
+
+
+if __name__ == "__main__":
+    main()
