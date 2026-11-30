@@ -7,6 +7,7 @@ The zip holds, from Git-tracked files only (both repos must be clean, so the zip
   End/Binaries/Win64/ue4ss/Mods/ChapterSelectPlus/   CSP's mod folder, plus dlls/main.dll (the native helper)
   End/Binaries/Win64/ue4ss/Mods/StoryStepsCore/      the shared Story Steps core
   End/Content/Paks/~mods/StoryStepsCore_P.*          the core's pak
+  End/Content/Paks/~mods/ChapterSelectPlus_P.*       the steps page's pictures (tools/Build-Billboards.ps1)
   README.txt                                          install, uninstall, requirements
 The pak and the DLL are the exact files tested in the game (pass the same ones); the zip's manifest lists every
 file's SHA-256 and both commits. Game files never enter the repository; the pak is our own build of our rows."""
@@ -33,18 +34,20 @@ Install
 1. Close the game.
 2. Extract this zip into the game's folder (the one that holds "End"), keeping the folders.
    It adds End\\Binaries\\Win64\\ue4ss\\Mods\\ChapterSelectPlus, End\\Binaries\\Win64\\ue4ss\\Mods\\StoryStepsCore
-   and End\\Content\\Paks\\~mods\\StoryStepsCore_P.pak / .ucas / .utoc.
+   and, in End\\Content\\Paks\\~mods, StoryStepsCore_P and ChapterSelectPlus_P (.pak / .ucas / .utoc each).
 
 Use
 - Main menu > Chapter Select. Confirm (pad A, Enter, a click) on a chapter opens its steps; Back (pad B, Esc)
   returns to the 14 chapters. Y / Tab also open and close the steps page.
-- Confirm on a step asks the game's usual questions and starts there. The first row, "From the start of the
-  chapter", starts the chapter as vanilla does.
+- A chapter's steps open once you hold all of its manuscripts (the ones its bosses give on Hard). Until then the
+  chapter works as in the vanilla game.
+- Confirm on a step asks the game's usual questions and starts there. The first row, the chapter's own name,
+  starts the chapter as vanilla does.
 - Like vanilla Chapter Select, the change is permanent: your save carries on from that step with your levels,
   gear and items. Save to a spare slot first if you want to come back.
 
 Uninstall
-Close the game and delete the two folders above and the three StoryStepsCore_P files.
+Close the game and delete the two folders above and the six StoryStepsCore_P and ChapterSelectPlus_P files.
 
 {steps} story steps are offered, each tested in the game. Built and tested by an AI coding agent (Claude,
 Anthropic); the design is the channel owner's.
@@ -70,8 +73,10 @@ def main() -> None:
     p.add_argument("--version", required=True)
     p.add_argument("--core", type=Path, default=Path(r"D:\AgentWork\story-steps-core"))
     p.add_argument("--pak", type=Path)
+    p.add_argument("--pictures", type=Path, default=Path(r"D:\FF7RebirthModding\Analysis\csp-billboards\out2\pak"),
+                   help="ChapterSelectPlus_P (tools/Build-Billboards.ps1): the steps page's pictures")
     p.add_argument("--dll", type=Path,
-                   default=Path(r"D:\FF7RebirthModding\Mods\ChapterSelectPlus\native-build-011\Release\main.dll"))
+                   default=Path(r"D:\FF7RebirthModding\Mods\ChapterSelectPlus\native-build-012\Release\main.dll"))
     p.add_argument("--out", type=Path, default=ROOT / "build" / "release")
     a = p.parse_args()
     pak = a.pak or a.core / "build" / "pak" / "Package"
@@ -84,9 +89,10 @@ def main() -> None:
         files.append((f, f"{MODS}/{f.relative_to(a.core).as_posix()}"))
     for ext in (".pak", ".ucas", ".utoc"):
         files.append((pak / f"StoryStepsCore_P{ext}", f"{PAKS}/StoryStepsCore_P{ext}"))
+        files.append((a.pictures / f"ChapterSelectPlus_P{ext}", f"{PAKS}/ChapterSelectPlus_P{ext}"))
 
     steps = sum(1 for line in (ROOT / "ChapterSelectPlus" / "steps.tsv").read_text(encoding="utf-8").splitlines()
-                if line.startswith("Chapt_"))
+                if line.startswith("Chapt_") and "\tvetted\t" in line)
     manifest = [f"Chapter Select Plus {a.version}",
                 f"chapter-select-plus {git(ROOT, 'rev-parse', 'HEAD').strip()}",
                 f"story-steps-core {git(a.core, 'rev-parse', 'HEAD').strip()}", ""]
