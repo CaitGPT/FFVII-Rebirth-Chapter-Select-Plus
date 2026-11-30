@@ -102,9 +102,57 @@ local hooked = pcall(RegisterHook, MENU .. "OnChapterListSelectedIndexChanged", 
     if not browse.active then force_menu_check = true end
     browse:on_highlight(n)
 end)
-pcall(RegisterHook, MENU .. "OnChapterListSetupItem", function(_, _, cell)
-    if cell and page.active then remap(cell) end
+-- The Hard manuscripts (csp/manuscripts.lua; owner, 2026-11-30): a chapter's steps page opens only once the player
+-- holds all of its manuscripts, and the counts show on the vanilla chapters only: on the page every row's count panel
+-- is hidden after the game draws it.
+local manuscripts = require("csp.manuscripts").parse(read(MOD_DIR .. "manuscripts.tsv") or "")
+local MS_HIDDEN = 2 -- ESlateVisibility Hidden (the count panel)
+local db_cdo, ms_logged = nil, 0
+local function owned(id)
+    if not (db_cdo and db_cdo:IsValid()) then db_cdo = StaticFindObject("/Script/EndDataBase.Default__EndDataBaseDataBaseAPI") end
+    if not (db_cdo and db_cdo:IsValid()) then return false end
+    local ok, n = pcall(function() return db_cdo:GetItemNumBP(id) end)
+    return ok and type(n) == "number" and n > 0
+end
+local function live(o) return o ~= nil and pcall(function() return o:IsValid() end) and o:IsValid() end
+local function dlog(msg)
+    if DEBUG and ms_logged < 60 then ms_logged = ms_logged + 1; log("manuscripts\t" .. msg) end
+end
+-- True when the player holds every Hard manuscript of chapter n (the steps page may open).
+local function chapter_unlocked(n) return manuscripts:missing(n, owned) == 0 end
+local function draw_manuscripts(widget, row)
+    -- Only the steps page: the chapters are the game's own. The game shows or hides the count's panel
+    -- (SkillPointAddBox) itself on the chapters, so the reused row widgets need nothing put back.
+    if not page.active then return end
+    if not live(widget) then dlog("widget not live"); return end
+    local icon = widget.Icon_SkillPointAdd
+    if not live(icon) then dlog("no count icon"); return end
+    local box = icon:GetParent()
+    if not live(box) then dlog("no count panel"); return end
+    box:SetVisibility(MS_HIDDEN)
+    dlog("count hidden on row " .. tostring(row))
+end
+-- Rows the game is drawing: their counts are set on the next tick, once the game has filled them. A post-hook read of
+-- the hook's parameters crashed the game (2026-11-30 21:21, UE4SS reading freed parameter memory), so the pre-hook
+-- only notes the widget and the row; the tick draws within ~50 ms, while the list (and its widgets) still stand.
+local pending_draws = {}
+pcall(RegisterHook, MENU .. "OnChapterListSetupItem", function(_, widget, cell)
+    if not cell then return end
+    if page.active then remap(cell) end
+    if #pending_draws < 64 then
+        local okw, w = pcall(function() return widget:get() end)
+        local okc, c = pcall(function() return cell:get() end)
+        if okw and okc then pending_draws[#pending_draws + 1] = {w = w, row = c, at = os.clock()} end
+    end
 end)
+local function draw_pending()
+    if #pending_draws == 0 then return end
+    local list = pending_draws
+    pending_draws = {}
+    for _, d in ipairs(list) do
+        if os.clock() - d.at < 0.5 then draw_manuscripts(d.w, d.row) end
+    end
+end
 pcall(RegisterHook, MENU .. "OnChapterListPressedItem", function(_, cell)
     if not cell or self_pressing then return end -- the core's own press of a checked step's row
     local n = cell:get()
@@ -142,6 +190,13 @@ end
 -- The steps page of chapter n (the expand button on a chapter, or Confirm with the helper). quiet: say nothing if the
 -- chapter has no page. True when the page is showing.
 local function open_page(n, quiet)
+    -- Owner, 2026-11-30: a chapter's steps only once all its Hard manuscripts are held. Confirm then stays vanilla
+    -- (native_tick presses the chapter itself when no page opens); Y / Tab says why.
+    if not chapter_unlocked(n) then
+        log("expand\tchapter " .. n .. ": locked (" .. manuscripts:missing(n, owned) .. " manuscripts not held)")
+        if not quiet then menu:notify(string.format(model_module.TEXT.locked, n)) end
+        return false
+    end
     local count = page:enter(n, n - 1, steps:of(n), core.catalogue)
     if not count then
         log("expand\tchapter " .. n .. ": no steps offered")
@@ -248,7 +303,11 @@ LoopAsync(50, function()
                 requested = false
                 local s = read_state()
                 for n, start in pairs(starts) do
-                    if s.progress == start then menu:open(n); return end
+                    if s.progress == start then
+                        if chapter_unlocked(n) then menu:open(n)
+                        else menu:notify(string.format(model_module.TEXT.locked, n)) end
+                        return
+                    end
                 end
                 log("F8\tnot at a chapter start (progress " .. tostring(s.progress) .. ")")
                 return
@@ -290,6 +349,7 @@ LoopAsync(50, function()
                 end
                 prof.page = (os.clock() - tp) * 1000; tp = os.clock()
                 native_tick(chapter_select_open)
+                if chapter_select_open then draw_pending() else pending_draws = {} end
                 prof.native = (os.clock() - tp) * 1000
             end
         end)

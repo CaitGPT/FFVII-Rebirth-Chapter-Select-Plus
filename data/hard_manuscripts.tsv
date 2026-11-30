@@ -1,0 +1,34 @@
+# The 29 manuscripts the story bosses give on Hard (Reward rwdHrd_Boss_000..028, read from the game's tables 2026-11-30)
+# and the catalogue row of each fight (Boss Rematch data/bosses.json; 0011_060 and 0011_535_Debug from the
+# EnemyTerritoryLevel rows entr_2660-NIBLM_HereticRayleighSub and entr_2650-NIBLS_120, the Yin-Yang fight).
+# tools/build_manuscripts.py places each on the offered step during which its fight happens (owner, 2026-11-30).
+reward	boss	fight_row	item	item_id
+rwdHrd_Boss_000	Materia Guardian	Chapt_0001_070	key_skillPointAdd_Cloud06	3946
+rwdHrd_Boss_001	Midgardsormr	Chapt_0002_180	key_skillPointAdd_Tifa06	3978
+rwdHrd_Boss_002	Rude and Elena (Mythril Mine)	Chapt_0003_040	key_skillPointAdd_Aerith07	3995
+rwdHrd_Boss_003	Mythril Golem	Chapt_0003_080	key_skillPointAdd_RedXIII07	4011
+rwdHrd_Boss_004	Terror of the Deep	Chapt_0004_080	key_skillPointAdd_Aerith08	3996
+rwdHrd_Boss_005	Roche (Junon)	Chapt_0004_660	key_skillPointAdd_Cloud08	3948
+rwdHrd_Boss_006	Jenova Emergent	Chapt_0005_080	key_skillPointAdd_Cloud09	3949
+rwdHrd_Boss_007	Grasptropod	Chapt_0006_0600	key_skillPointAdd_Tifa09	3981
+rwdHrd_Boss_008	Custom Valkyrie	Chapt_0007_090	key_skillPointAdd_Cloud10	3950
+rwdHrd_Boss_009	Gigatrice	Chapt_0007_350	key_skillPointAdd_Yuffie06	4026
+rwdHrd_Boss_010	Dyne	Chapt_0008_600	key_skillPointAdd_Barret10	3966
+rwdHrd_Boss_011	Anuran Suppressor	Chapt_0008_610	key_skillPointAdd_Yuffie07	4027
+rwdHrd_Boss_012	Specimen H1024	Chapt_0009_420	key_skillPointAdd_CaitSith08	4044
+rwdHrd_Boss_013	Crimson Mare Mk. II	Chapt_0009_630	key_skillPointAdd_Yuffie09	4029
+rwdHrd_Boss_014	Gi Nattak	Chapt_0010_280	key_skillPointAdd_RedXIII13	4017
+rwdHrd_Boss_015	Heretic Rayleigh	Chapt_0011_060	key_skillPointAdd_CaitSith09	4045
+rwdHrd_Boss_016	Yin and Yang	Chapt_0011_535_Debug	key_skillPointAdd_CaitSith10	4046
+rwdHrd_Boss_017	Forgotten Specimen	Chapt_0011_545_Debug	key_skillPointAdd_CaitSith11	4047
+rwdHrd_Boss_018	Galian Beast	Chapt_0011_560	key_skillPointAdd_CaitSith12	4048
+rwdHrd_Boss_019	Roche (Nibelheim)	Chapt_0011_800	key_skillPointAdd_Cloud12	3952
+rwdHrd_Boss_020	Abzu (colosseum)	Chapt_0012_138debug1	key_skillPointAdd_CaitSith13	4049
+rwdHrd_Boss_021	Rude and Elena (colosseum)	Chapt_0012_138debug2	key_skillPointAdd_CaitSith14	4050
+rwdHrd_Boss_022	Rufus and Darkstar	Chapt_0012_138debug3	key_skillPointAdd_Yuffie13	4033
+rwdHrd_Boss_023	Red Dragon	Chapt_0013_180	key_skillPointAdd_RedXIII14	4018
+rwdHrd_Boss_024	Reno and Rude (Temple)	Chapt_0013_265	key_skillPointAdd_Yuffie14	4034
+rwdHrd_Boss_025	Tseng and Elena (Temple)	Chapt_0013_285	key_skillPointAdd_Tifa14	3986
+rwdHrd_Boss_026	Demon Gate	Chapt_0013_440	key_skillPointAdd_Aerith14	4002
+rwdHrd_Boss_027	Jenova Lifeclinger	Chapt_0014_060	key_skillPointAdd_Barret14	3970
+rwdHrd_Boss_028	Sephiroth Reborn	Chapt_0014_065_Debug	key_skillPointAdd_Cloud13	3953

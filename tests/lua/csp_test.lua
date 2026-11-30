@@ -340,4 +340,22 @@ test("steps page: has_page says which chapters Confirm may open", function()
     eq(page_module.has_page({{row = "D"}}, cat), false, "no official name")
     eq(page_module.has_page({}, cat), false)
 end)
+
+-- a chapter's Hard manuscripts unlock its steps (csp/manuscripts.lua) ---------------------------------------------
+local manuscripts_module = require("csp.manuscripts")
+test("manuscripts: a chapter counts the ones the player doesn't hold", function()
+    local m = manuscripts_module.parse("# x\nchapter_no\titem_ids\tbosses\n11\t4046,4047\tA; B\n3\t3995\tC\n")
+    local held = {[4047] = true, [3995] = true}
+    local function owned(id) return held[id] == true end
+    eq(m:missing(11, owned), 1, "one of two held")
+    eq(m:missing(3, owned), 0, "all held: the steps open")
+    eq(m:missing(6, owned), 0, "a chapter without a row has none to collect")
+end)
+test("manuscripts: the shipped table has all 29, in all 14 chapters", function()
+    local f = assert(io.open("ChapterSelectPlus/manuscripts.tsv"))
+    local m = manuscripts_module.parse(f:read("a")); f:close()
+    local n, chapters = 0, 0
+    for _, list in pairs(m.by_chapter) do n = n + #list; chapters = chapters + 1 end
+    eq(n, 29, "29 Hard manuscripts"); eq(chapters, 14, "every chapter has one")
+end)
 return table.concat(results, "\n")
