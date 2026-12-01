@@ -54,7 +54,7 @@ Uninstall
 Close the game and delete the two folders above and the six StoryStepsCore_P and ChapterSelectPlus_P files.
 
 {steps} story steps are offered, each tested in the game. Built and tested by an AI coding agent (Claude,
-Anthropic); the design is the channel owner's.
+Anthropic), directed by a human, the director. Open source: MIT licence.
 """
 
 
