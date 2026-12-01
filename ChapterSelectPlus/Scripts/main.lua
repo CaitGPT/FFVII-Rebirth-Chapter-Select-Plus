@@ -36,6 +36,7 @@ end
 --                       F and Enter confirm in Chapter Select, seen 2026-11-26)
 --   debug=1             log the highlighted chapter, the expand key and Chapter Select opening and closing
 --   native=0            don't use the native helper (Confirm and Back stay vanilla; Y / Tab as always)
+--   field_list=1        F8 at a chapter's start opens a step list in the field (development; the older teleport jump)
 local settings = {}
 for line in ((read(MOD_DIR .. "settings.txt") or "") .. "\n"):gmatch("(.-)\r?\n") do
     local k, v = line:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
@@ -173,7 +174,8 @@ if not hooked then log("Chapter Select hooks unavailable: the step list opens wi
 
 -- F8: the list in the field, standing at a chapter's start.
 local requested = false
-pcall(RegisterKeyBind, Key.F8, function() requested = true end)
+-- Off unless field_list=1 (development): it uses the older teleport jump, which 1.0.0 does not offer players.
+if settings.field_list == "1" then pcall(RegisterKeyBind, Key.F8, function() requested = true end) end
 
 -- The keyboard: while a menu has the focus, polling (UEndSystemAPI.IsInputKeyDown) reads the pad but no keyboard key
 -- (2026-11-26: Tab held 400 ms unseen), so keyboard keys come from UE4SS key binds. A press counts for KB_FRESH
