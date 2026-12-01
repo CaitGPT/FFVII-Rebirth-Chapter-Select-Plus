@@ -44,6 +44,12 @@ for line in ((read(MOD_DIR .. "settings.txt") or "") .. "\n"):gmatch("(.-)\r?\n"
 end
 local EXPAND_KEYS = {}
 for k in (settings.expand_keys or "Gamepad_FaceButton_Top,Tab"):gmatch("[^,%s]+") do EXPAND_KEYS[#EXPAND_KEYS + 1] = k end
+-- Polled with the expand keys while Chapter Select is followed: pad Back and Confirm, after which the menu may close
+-- (csp/schedule.lua).
+local CLOSE_PAD_KEYS = {"Gamepad_FaceButton_Right", "Gamepad_FaceButton_Bottom"}
+local POLL_KEYS = {}
+for _, k in ipairs(EXPAND_KEYS) do POLL_KEYS[#POLL_KEYS + 1] = k end
+for _, k in ipairs(CLOSE_PAD_KEYS) do POLL_KEYS[#POLL_KEYS + 1] = k end
 
 local ok_api, api = pcall(require, "storysteps.api")
 if not ok_api then log("Story Steps core not found (StoryStepsCore): " .. tostring(api)); return end
@@ -65,6 +71,9 @@ local pending_at, pending_expect_swallow, step_event_cell, self_pressing = 0, fa
 local SWALLOW_WAIT = 0.6 -- seconds to wait for the helper's step event before treating the press as vanilla
 local force_menu_check = false -- a highlight while not browsing: a menu has opened, look at once
 local run_serial = 0 -- the latest step run; an earlier one still checking is superseded (its result not shown)
+local schedule = require("csp.schedule")
+local close_input_at = nil -- the latest Back, Confirm or press: Chapter Select may be closing (csp/schedule.lua)
+local jump_running = false -- the latest step run hasn't finished (its questions may still be up)
 local game = require("csp.window")
 local menu = require("csp.menu").new({game = game, core = core, steps = steps, log = log})
 log(string.format("version %s, core %s, %d steps offered%s, expand keys %s", VERSION, api.VERSION, steps.count,
@@ -156,6 +165,7 @@ local function draw_pending()
     end
 end
 pcall(RegisterHook, MENU .. "OnChapterListPressedItem", function(_, cell)
+    close_input_at = os.clock()
     if not cell or self_pressing then return end -- the core's own press of a checked step's row
     local n = cell:get()
     if page.active then
@@ -187,7 +197,7 @@ for _, name in ipairs(EXPAND_KEYS) do
     if k then pcall(RegisterKeyBind, k, function() kb_expand_at = os.clock() end) end
 end
 for _, k in ipairs({Key.ESCAPE, Key.BACKSPACE}) do
-    pcall(RegisterKeyBind, k, function() menu:back_key() end)
+    pcall(RegisterKeyBind, k, function() close_input_at = os.clock(); menu:back_key() end)
 end
 
 -- The steps page of chapter n (the expand button on a chapter, or Confirm with the helper). quiet: say nothing if the
@@ -254,22 +264,23 @@ local function read_state()
     return {progress = g.progress(), ready = not g.paused() and g.field_control() and g.pawn() ~= nil}
 end
 
--- 50 ms while the step menu or Chapter Select is open (a quick tap lasts ~100 ms), 200 ms otherwise.
--- One game-thread call at a time: each ExecuteInGameThread makes a new Lua thread in UE4SS's unlocked lua_instances
--- map, and too many of them have crashed the game (Simulator Upgrade, 2026-11-21). A call that never finished (an
--- uncatchable UE4SS error) stops counting after IN_FLIGHT_STALE seconds.
+-- 50 ms while the step menu or Chapter Select is open (a quick tap lasts ~100 ms); otherwise nothing is queued
+-- (csp/schedule.lua: the hooks and key binds start the loop's work). One game-thread call at a time: each
+-- ExecuteInGameThread makes a new Lua thread in UE4SS's unlocked lua_instances map, and too many of them have crashed
+-- the game (Simulator Upgrade, 2026-11-21). A call that never finished (an uncatchable UE4SS error) stops counting
+-- after IN_FLIGHT_STALE seconds.
 local IN_FLIGHT_STALE = 2
 local SLOW_TICK_MS, last_slow_log, prof = 15, 0, {}
-local MENU_CHECK_S = 2
-local last_idle, last_menu_check, chapter_select_open, in_flight = 0, 0, false, nil
+local last_menu_check, chapter_select_open, in_flight = nil, false, nil
 LoopAsync(50, function()
     if not gate.is_ready() then return false end
     local now = game.now()
-    if not menu:is_open() and not requested and not browse.active and not pending_step and now - last_idle < 0.2 then
+    if not schedule.needs_game_thread({menu_open = menu:is_open(), requested = requested, browsing = browse.active,
+            pending_step = pending_step ~= nil}) then
         return false
     end
     if in_flight and now - in_flight < IN_FLIGHT_STALE then return false end
-    last_idle, in_flight = now, now
+    in_flight = now
     gate.run(function()
         local t0 = os.clock()
         prof = {}
@@ -288,7 +299,9 @@ LoopAsync(50, function()
                 -- 2026-11-30: 8_600's main-menu note and a 37 m placement report landed during the next jump.
                 run_serial = run_serial + 1
                 local serial = run_serial
+                jump_running = true
                 local function done(r)
+                    if serial == run_serial then jump_running = false end
                     log(string.format("step\t%s %s %s placed_by=%s start_m=%s main_menu=%s%s", row,
                         r.ok and "ok" or "failed", tostring(r.reason or ""), tostring(r.placed_by), tostring(r.start_m),
                         tostring(r.main_menu), serial ~= run_serial and " (superseded: not shown)" or ""))
@@ -323,8 +336,9 @@ LoopAsync(50, function()
             end
             if browse.active then
                 local tp = os.clock()
-                -- Only to notice Chapter Select closing: each look costs 20-40 ms on the game thread (2026-11-30).
-                if force_menu_check or now - last_menu_check >= MENU_CHECK_S then
+                -- Only to notice Chapter Select closing: each look costs 26-49 ms on the game thread (2026-12-01), so
+                -- only after an input that can close it, and otherwise seldom (csp/schedule.lua).
+                if schedule.menu_check_due(now, last_menu_check, close_input_at, force_menu_check, jump_running) then
                     force_menu_check = false
                     last_menu_check = now
                     local was = chapter_select_open
@@ -334,7 +348,10 @@ LoopAsync(50, function()
                     end
                 end
                 prof.open = (os.clock() - tp) * 1000; tp = os.clock()
-                local down = next(game.system_keys_down(EXPAND_KEYS)) ~= nil
+                local keys = game.system_keys_down(POLL_KEYS)
+                local down = false
+                for _, k in ipairs(EXPAND_KEYS) do down = down or keys[k] == true end
+                for _, k in ipairs(CLOSE_PAD_KEYS) do if keys[k] then close_input_at = os.clock() end end
                 prof.keys = (os.clock() - tp) * 1000; tp = os.clock()
                 if DEBUG and down ~= (browse.was_down == true) then log("expand key\tdown=" .. tostring(down)) end
                 local tapped = kb_expand_at ~= nil and os.clock() - kb_expand_at <= KB_FRESH
