@@ -4,6 +4,9 @@
 
 - **Step pictures framed by hand.** Each step's picture now centres on its subject in Chapter Select's faded circle;
   four wide group shots keep the whole picture. In 1.0.0 the framing was automatic and some pictures showed little.
+- **One step left out: Chapter 11's "before the Vincent fight".** It started straight in a Shinra Manor cutscene that
+  often rendered almost white, and the mod can't correct that. The step before it, "after Cloud rejoins", starts a
+  short walk from the same scene. 137 steps.
 
 ## 1.0.0 (2026-11-30)
 
