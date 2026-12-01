@@ -99,6 +99,33 @@ def image_rows(img: np.ndarray):
     return int(lit[0]), int(lit[-1]) + 1
 
 
+def read_framing(path: Path) -> dict:
+    """step -> ("crop", cx, cy, zoom) or ("band",), from data/picture_framing.tsv (comments and the header skipped)."""
+    out = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        cols = line.split("\t")
+        if not line.strip() or line.startswith("#") or cols[0] == "step":
+            continue
+        if cols[1] == "crop":
+            cx, cy, zoom = (float(c) for c in cols[2:5])
+            if not (0 <= cx <= 1 and 0 <= cy <= 1 and 0 < zoom <= 1):
+                raise SystemExit(f"{cols[0]}: framing out of range: {line}")
+            out[cols[0]] = ("crop", cx, cy, zoom)
+        elif cols[1] == "band":
+            out[cols[0]] = ("band",)
+        else:
+            raise SystemExit(f"{cols[0]}: unknown fit {cols[1]!r}")
+    return out
+
+
+def crop_square(width: int, height: int, cx: float, cy: float, zoom: float):
+    """The square (side, x0, y0) of a width x height picture centred at (cx, cy) with side zoom x height, kept inside."""
+    side = max(1, min(width, round(zoom * height)))
+    x0 = min(max(0, round(cx * width - side / 2)), width - side)
+    y0 = min(max(0, round(cy * height - side / 2)), height - side)
+    return side, x0, y0
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--legacy", type=Path, required=True)
@@ -108,7 +135,10 @@ def main():
     p.add_argument("--size", type=int, default=512)
     p.add_argument("--fit", choices=("band", "crop"), default="band",
                    help="band: the whole picture across the circle (default); crop: the middle square")
+    p.add_argument("--framing", type=Path,
+                   help="data/picture_framing.tsv: each step's hand-picked framing; overrides --fit for listed steps")
     a = p.parse_args()
+    framing = read_framing(a.framing) if a.framing else {}
     a.out = a.out.resolve()
     work = a.out / "work"
     png = a.out / "png"
@@ -129,17 +159,24 @@ def main():
         top, bottom = image_rows(img)
         h = bottom - top
         x0 = max(0, (img.shape[1] - h) // 2)
-        if a.fit == "crop":
-            out = resize(img[top:bottom, x0:x0 + h], a.size, work, step)
-        else:
+        frame = framing.get(step)
+        if frame and frame[0] == "crop":
+            side, x0, y0 = crop_square(img.shape[1], h, *frame[1:])
+            out = resize(img[top + y0:top + y0 + side, x0:x0 + side], a.size, work, step)
+            how = f"crop {side} at x {x0} y {y0} (framing)"
+        elif frame or a.fit == "band":
             out = fit_band(img[top:bottom], a.size, work, step)
+            how = "band" + (" (framing)" if frame else "")
+        else:
+            out = resize(img[top:bottom, x0:x0 + h], a.size, work, step)
+            how = f"square {h} from x {x0}"
         out[:, :, 3] = mask
         name = PREFIX + step
         (work / f"{name}.dds").write_bytes(rgba_dds(out))
         texconv(["-m", "1", "-ft", "png", "-f", "R8G8B8A8_UNORM", "-o", str(png), f"{name}.dds"], work)
         spec.append({"source": str(png / f"{name}.png"), "gamePath": f"{GAME_DIR}/{name}", "srgb": True,
                      "compression": "TC_BC7", "lodGroup": "TEXTUREGROUP_UI", "noAlpha": False, "mipGen": "TMGS_NO_MIPMAPS"})
-        report.append(f"{step}\t{picture}\timage rows {top}-{bottom}\tsquare {h} from x {x0}")
+        report.append(f"{step}\t{picture}\timage rows {top}-{bottom}\t{how}")
     (a.out / "texture-spec.json").write_text(json.dumps({"textures": spec}, indent=1), encoding="utf-8")
     (a.out / "report.tsv").write_text("\n".join(report) + "\n", encoding="utf-8")
     print(f"{len(spec)} pictures -> {png}")
