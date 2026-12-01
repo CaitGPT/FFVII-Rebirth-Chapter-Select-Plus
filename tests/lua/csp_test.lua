@@ -358,4 +358,40 @@ test("manuscripts: the shipped table has all 29, in all 14 chapters", function()
     for _, list in pairs(m.by_chapter) do n = n + #list; chapters = chapters + 1 end
     eq(n, 29, "29 Hard manuscripts"); eq(chapters, 14, "every chapter has one")
 end)
+
+-- the browse loop's game-thread calls (csp/schedule.lua) ------------------------------------------------------------
+local schedule = require("csp.schedule")
+test("schedule: nothing is queued on the game thread while nothing is open or pending", function()
+    eq(schedule.needs_game_thread({}), false, "idle in any map")
+    eq(schedule.needs_game_thread({menu_open = false, requested = false, browsing = false, pending_step = false}), false,
+        "idle, all false")
+    eq(schedule.needs_game_thread({browsing = true}), true, "Chapter Select followed")
+    eq(schedule.needs_game_thread({menu_open = true}), true, "the step menu or a message")
+    eq(schedule.needs_game_thread({requested = true}), true, "F8")
+    eq(schedule.needs_game_thread({pending_step = true}), true, "a pressed step")
+end)
+test("schedule: main.lua returns before queueing unless schedule says there is work", function()
+    local f = assert(io.open("ChapterSelectPlus/Scripts/main.lua"))
+    local src = f:read("a"); f:close()
+    local loop = src:match("LoopAsync%(50, function%(%)(.-)gate%.run%(")
+    assert(loop, "the browse loop")
+    assert(loop:find("schedule.needs_game_thread", 1, true), "the loop asks schedule.needs_game_thread first")
+    assert(not loop:find("last_idle", 1, true), "no idle pass")
+end)
+test("schedule: Chapter Select is looked at after Back or a press, seldom otherwise", function()
+    local S = schedule
+    eq(S.menu_check_due(10, nil, nil, false, false), true, "the first look")
+    eq(S.menu_check_due(10, 9.9, nil, true, false), true, "forced (a menu has opened)")
+    -- Browsing with no Back or press: highlight moves don't close the menu.
+    eq(S.menu_check_due(12, 10, nil, false, false), false, "2 s after a look, no input")
+    eq(S.menu_check_due(10 + S.MENU_IDLE_CHECK_S, 10, nil, false, false), true, "the idle look")
+    -- Back at 20.2: a look each MENU_CHECK_S for MENU_WATCH_S.
+    eq(S.menu_check_due(20.5, 20, 20.2, false, false), false, "within MENU_CHECK_S of the last look")
+    eq(S.menu_check_due(21.0, 20, 20.2, false, false), true, "a second after the last look")
+    eq(S.menu_check_due(22.5, 21.5, 20.2, false, false), true, "still watching")
+    eq(S.menu_check_due(26, 25, 20.2, false, false), false, "the watch is over")
+    -- A step's jump waiting on the vanilla questions.
+    eq(S.menu_check_due(32, 30, nil, false, true), true, "every JUMP_CHECK_S while jumping")
+    eq(S.menu_check_due(31, 30, nil, false, true), false, "not sooner")
+end)
 return table.concat(results, "\n")
