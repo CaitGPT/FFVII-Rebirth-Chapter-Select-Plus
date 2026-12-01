@@ -47,10 +47,12 @@ step that path.
   with its story flags, starting at the dock's fast travel arrival point).
 - No `Action` or `Reward` rows: other mods of ours replace those tables whole.
 
-The pictures: each step's Story picture (600x600, a 16:9 image in its top rows) is placed across the faded circle of
-a vanilla Chapter Select painting, on a blurred copy of itself, at 512x512 BC7, as the game's billboards are
-(`tools/make_billboards.py`, `tools/Build-Billboards.ps1`: imported and cooked in the editor project, packed as IoStore).
-Framing is automatic in 1.0.0.
+The pictures: each step's Story picture (600x600, a 16:9 image in its top rows) is framed by hand in
+`data/picture_framing.tsv` (1.0.1): most steps take a square of the picture centred on its subject (`crop`, with the
+centre and zoom chosen per step), and four wide group shots keep the whole picture across the circle on a blurred copy
+of itself (`band`). The result gets the faded circle of a vanilla Chapter Select painting, at 512x512 BC7, as the
+game's billboards are (`tools/make_billboards.py --framing`, `tools/Build-Billboards.ps1`: imported and cooked in the
+editor project, packed as IoStore).
 
 ## Keeping the 14 chapters on screen
 
@@ -252,8 +254,6 @@ the build it recognised or why it refused, arming, the first commands and swallo
 - Pad buttons for the expand key are polled every 50 ms; a very short tap of Y can be missed. Confirm and Back come
   through the game and aren't affected.
 - The pointer doesn't move the highlight, as in vanilla Chapter Select.
-- Step pictures are framed automatically; some show little of their subject. Hand-picked framing per step is planned
-  for 1.0.1.
 - UE4SS 3.0.1 can't remove a ProcessEvent callback, so its hot reload of C++ mods would leave the helper's callbacks
   pointing into an unloaded DLL. Restart the game instead.
 - A step that doesn't load correctly can be chosen again from Chapter Select.

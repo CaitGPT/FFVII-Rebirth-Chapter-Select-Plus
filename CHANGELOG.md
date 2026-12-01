@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 (unreleased)
+
+- **Step pictures framed by hand.** Each step's picture now centres on its subject in Chapter Select's faded circle;
+  four wide group shots keep the whole picture. In 1.0.0 the framing was automatic and some pictures showed little.
+
 ## 1.0.0 (2026-11-30)
 
 First release.
