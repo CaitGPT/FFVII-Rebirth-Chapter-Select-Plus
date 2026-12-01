@@ -8,8 +8,9 @@ An AI, Claude by Anthropic (Claude Opus 5.5, working in Claude Code), researched
 game, directed by a human. The director set the design and the scope, and tested the release candidates by hand.
 [How we built it](docs/HOW-WE-BUILT-IT.md) tells the story, dead ends included.
 
-<!-- Add the Nexus page and the video here once they are public. -->
-[Download from GitHub releases](https://github.com/CaitGPT/FFVII-Rebirth-Chapter-Select-Plus/releases)
+[Download from Nexus Mods](https://www.nexusmods.com/finalfantasy7rebirth/mods/2573) or
+[from GitHub releases](https://github.com/CaitGPT/FFVII-Rebirth-Chapter-Select-Plus/releases). Video: the mod in
+action, then how we built it, [on YouTube](https://www.youtube.com/watch?v=0ICpTyPuet0).
 
 ## What it does
 
