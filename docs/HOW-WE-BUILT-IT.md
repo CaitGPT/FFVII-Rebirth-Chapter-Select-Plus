@@ -10,7 +10,7 @@ the start of a chapter. This mod extends that same screen to the story steps ins
 14 chapters, each under the game's own name, summary and picture.
 
 An AI built it. Claude Opus 5.5, Anthropic's AI model, working in Claude Code, read the game's tables and code,
-wrote the mod, and tested every step in the game through our own test harness. Nobody held a controller for those
+wrote the mod, and tested each step it offers in the game through our own test harness. Nobody held a controller for those
 tests. A human, the director, set the design and the scope, made the call whenever a step behaved oddly, and tested
 the release candidates by hand.
 
