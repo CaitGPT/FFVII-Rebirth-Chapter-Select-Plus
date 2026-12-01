@@ -18,6 +18,6 @@ First release.
 - **Date partners kept** at the Gold Saucer steps of Chapters 8 and 12.
 - **Native helper** for Confirm and Back on the steps page, for the Epic Games Store and Steam 1.005 builds. Without
   it, Y and Tab open and close the page.
-- Requires UE4SS v3, and the Story Steps core 0.3.2, which the zip includes.
+- Requires UE4SS v3, and the Story Steps core 0.3.3, which the zip includes.
 - Known issue: if a step doesn't load correctly (the party, the story or where you stand looks wrong), choose the same
   step again from Chapter Select.

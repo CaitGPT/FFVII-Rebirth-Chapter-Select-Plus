@@ -1,6 +1,6 @@
 # Chapter Select Plus: how it works
 
-The design of Chapter Select Plus 1.0.0 in reference form, for modders. It runs on the Story Steps core 0.3.2
+The design of Chapter Select Plus 1.0.0 in reference form, for modders. It runs on the Story Steps core 0.3.3
 ([CaitGPT/FFVII-Rebirth-Story-Steps](https://github.com/CaitGPT/FFVII-Rebirth-Story-Steps)), which it ships. For the
 story of how each part came about, see [HOW-WE-BUILT-IT.md](HOW-WE-BUILT-IT.md); to install and play, see
 [GUIDE.md](GUIDE.md).
@@ -21,7 +21,7 @@ UE4SS 3.0.1 makes a Lua mod and a C++ mod from one folder that holds both `Scrip
 same `enabled.txt` line. Removing `dlls` leaves the Lua mod alone; `native=0` in `settings.txt` makes Lua ignore a
 helper that is present.
 
-The core loads as a Lua library inside this mod's own Lua state (`require("storysteps.api")`, minimum version 0.3.2).
+The core loads as a Lua library inside this mod's own Lua state (`require("storysteps.api")`, minimum version 0.3.3).
 The running `StoryStepsCore` mod only does the start-up duties; a copy that finds an equal or newer version already
 running stays passive.
 
@@ -150,8 +150,10 @@ steps open once you hold all of its manuscripts."
    out is `location_jump_cancelled` (no message).
 3. **The game's location jump.** The game's own loading screen; the world, the level and the party are rebuilt. The
    core makes only light reads meanwhile.
-4. **The cover.** As soon as the game's loading screen ends, the core shows the loading screen again
-   (`UEndMenuAPI.ShowLoadingScreen`) and keeps it through the next steps, so the player sees one load.
+4. **The cover.** Once the player is back under the game's load, the core puts the game's own black fade filter
+   (`UEndMenuAPI.AddFadeFilter`) under its loading screen. When the game's loading screen ends, the core shows the
+   loading screen again (`UEndMenuAPI.ShowLoadingScreen`), keeps it through the next steps and drops the black, so the
+   player sees one load. A step that arrives in a scene gets no cover: the black comes down as the scene starts.
 5. **Arrival.** A new pawn, the same object for 3 s, field control back. Progress must equal the step's arrival value
    (`lj_progress` where a location row replays an earlier scene), else `wrong_row_jumped`.
 6. **Apply.** `ChangeChapter(<step>, Debug=true)` on the cleaned row sets the step's story state, party and objective

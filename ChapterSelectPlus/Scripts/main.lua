@@ -10,7 +10,7 @@ local MOD_DIR = (debug.getinfo(1, "S").source:match("^@(.*[\\/])[Ss]cripts[\\/]"
 package.path = MOD_DIR .. "Scripts\\?.lua;" .. MOD_DIR .. "..\\StoryStepsCore\\Scripts\\?.lua;" .. package.path
 
 local VERSION = "1.0.0"
-local CORE_MIN = "0.3.2"
+local CORE_MIN = "0.3.3"
 
 local function log(msg)
     local f = io.open(MOD_DIR .. "csp-log.txt", "a")
