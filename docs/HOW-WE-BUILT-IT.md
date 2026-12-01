@@ -190,7 +190,10 @@ automated rounds had not.
   milliseconds on the game's main thread, twice a second. The core now finds the menu once and looks it up by name, at
   20 to 80 milliseconds, and the mod looks only every two seconds.
 - **Two loads.** Every jump looked like two loads, with the area shown in its old state in between. The loading screen
-  now stays up from the end of the game's own load until the party is in place.
+  now stays up from the end of the game's own load until the party is in place. The area still showed for a second:
+  each read of the game's state took over a tenth of a second, so the core saw the load's end late. A second loading
+  screen raised early was taken down by the game with its own. What works is the game's black fade filter, held
+  under its loading screen from the moment the party is back until our loading screen is up.
 - **A late message.** A note from one step's checks could land during the next jump. A newer step now silences the
   older one's messages.
 
