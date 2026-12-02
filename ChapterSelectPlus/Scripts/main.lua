@@ -235,11 +235,16 @@ local function back_to_chapters()
 end
 
 -- The helper's part of a tick while the browse loop runs: keep it told, and act on what it swallowed.
+local on_native_event
 local function native_tick(open)
     if not open then native:sync(false, false); return end
     if not native:hello(page_mask) then return end
     native:sync(native:can_confirm(), page.active, false, page.active and native:can_confirm())
-    local ev = native:poll()
+    on_native_event(native:poll(), open)
+end
+
+-- What the helper swallowed (native_tick, or a step press asking at once below).
+function on_native_event(ev, open)
     if not ev then return end
     local act = native_module.action(ev, page.active)
     if DEBUG then log("native\t" .. ev.kind .. (ev.cell and (" cell " .. ev.cell) or "") .. " -> " .. tostring(act)) end
@@ -287,6 +292,13 @@ LoopAsync(50, function()
         local ok, err = pcall(function()
             local now = game.now()
             if menu:is_open() then menu:tick(now); return end
+            -- A step press waiting for the helper's event asks the helper now, in this tick: the decision below
+            -- must rest on an answer given after the press, not on time alone. 2026-12-02 (Evidence-20261202e,
+            -- 13_120): the helper swallowed the press, its event wasn't read within SWALLOW_WAIT, the press was
+            -- taken as vanilla (watched, never pressed) and no jump came: "Couldn't start that step".
+            if pending_step and pending_expect_swallow and step_event_cell == nil then
+                on_native_event(native:poll(), chapter_select_open)
+            end
             if pending_step and not (pending_expect_swallow and step_event_cell == nil
                     and os.clock() - pending_at < SWALLOW_WAIT) then
                 local swallowed = step_event_cell ~= nil
