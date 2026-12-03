@@ -93,4 +93,14 @@ function M.action(ev, page_active)
     return nil
 end
 
+-- The Confirm that opened a chapter's page can also reach the list's pressed-item hook after the page is built, as a
+-- press on the cell with the chapter's index (2026-12-03, Evidence-20261202d s10010: Chapter 10 opened from cell 9, a
+-- second later "pressed Chapt_0010_290" (page cell 9), no step event, so it was watched as a vanilla press while the
+-- player chose 10_010). The page opens with the highlight on cell 1, so a real press on that cell this soon isn't
+-- plausible. opened = {cell = the chapter's cell, at = when CSP took the Confirm, before building the page (0.7-0.9 s)}.
+M.OPEN_ECHO = 2.5 -- seconds
+function M.is_open_echo(opened, cell, now)
+    return opened ~= nil and cell == opened.cell and now - opened.at >= 0 and now - opened.at < M.OPEN_ECHO
+end
+
 return M

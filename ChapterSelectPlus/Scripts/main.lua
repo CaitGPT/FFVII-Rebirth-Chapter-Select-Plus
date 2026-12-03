@@ -68,6 +68,7 @@ local pending_step = nil -- a step row pressed on the steps page, handed to the 
 -- says so, and CSP has the core check the step and press its row itself (a refused step shows only its reason; the
 -- owner's test, 2026-11-30, saw the game's own prompts and jump run on behind a refusal).
 local pending_at, pending_expect_swallow, step_event_cell, self_pressing = 0, false, nil, false
+local opened_by_confirm = nil -- {cell, at}: the chapter Confirm that opened the page (native.is_open_echo)
 local SWALLOW_WAIT = 0.6 -- seconds to wait for the helper's step event before treating the press as vanilla
 local force_menu_check = false -- a highlight while not browsing: a menu has opened, look at once
 local run_serial = 0 -- the latest step run; an earlier one still checking is superseded (its result not shown)
@@ -169,6 +170,11 @@ pcall(RegisterHook, MENU .. "OnChapterListPressedItem", function(_, cell)
     if not cell or self_pressing then return end -- the core's own press of a checked step's row
     local n = cell:get()
     if page.active then
+        if native_module.is_open_echo(opened_by_confirm, n, os.clock()) then
+            opened_by_confirm = nil
+            log("pressed\tcell " .. tostring(n) .. ": the Confirm that opened the page, not a step press")
+            return
+        end
         -- A new press ends any wait on an earlier press whose questions the player backed out of.
         core:cancel_location_jump()
         pending_step = page:step_at(n)
@@ -252,7 +258,10 @@ function on_native_event(ev, open)
         step_event_cell = ev.cell
     elseif act == "open" then
         menu:cancel_waiting_jump()
+        -- Set before the page is built (the echo may come while the cells change): ignored on the page for OPEN_ECHO.
+        opened_by_confirm = {cell = ev.cell, at = os.clock()}
         if not open_page(ev.cell + 1, true) then
+            opened_by_confirm = nil
             -- No page after all: the chapter as vanilla Confirm would have it (the helper lets this press through).
             native:sync(false, false, true)
             local ok, err = core.game.cs_press(ev.cell)
