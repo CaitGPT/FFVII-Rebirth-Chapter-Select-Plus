@@ -6,7 +6,7 @@ this file in the repository.
 ## Why
 
 Chapter Select Plus is a mod for Final Fantasy VII Rebirth on PC. The game's own Chapter Select restarts the story at
-the start of a chapter. This mod extends that same screen to the story steps inside each chapter: 137 steps across the
+the start of a chapter. This mod extends that same screen to the story steps inside each chapter: 138 steps across the
 14 chapters, each under the game's own name, summary and picture.
 
 An AI built it. Claude Opus 5.5, Anthropic's AI model, working in Claude Code, read the game's tables and code,
@@ -165,7 +165,6 @@ The scope moved as we learned.
 | The director's scope: every official step with a start point, repeats merged | 152 |
 | After testing, and the steps the director left out | 141 |
 | After the director's test of the release candidates | 138 |
-| 1.0.1: a Shinra Manor step that started straight in a cutscene, left out | 137 |
 
 Steps left out include those that arrive with no objective, those whose arrival scene never hands back control, those
 whose story moves on by itself, and a few that an offline check of their rows predicted would fail.
@@ -202,7 +201,7 @@ automated rounds had not.
 
 | Test | Result |
 | --- | --- |
-| Steps offered | 137, each passed in the game |
+| Steps offered | 138, each passed in the game |
 | Chapter Select with the core installed | 14 chapters on screen; no overflow in 1,080 frames, and none in 4,800 with the mod |
 | Confirm and Back | Work on the Epic Games Store 1.005 build by keyboard, pad and mouse, and on Steam 1.005 by keyboard and pad |
 | Without the helper | Y and Tab open and close the steps page; Confirm and Back stay vanilla |

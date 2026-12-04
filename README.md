@@ -1,7 +1,7 @@
 # Chapter Select Plus
 
 A FINAL FANTASY VII REBIRTH PC mod that extends the game's own Chapter Select to the story steps inside each chapter.
-Pick a chapter, then one of its steps, and the story continues from there: 137 steps across the 14 chapters, each
+Pick a chapter, then one of its steps, and the story continues from there: 138 steps across the 14 chapters, each
 listed once under the game's own name, summary and picture.
 
 An AI, Claude by Anthropic (Claude Opus 5.5, working in Claude Code), researched, built and tested this mod in the
