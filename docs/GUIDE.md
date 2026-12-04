@@ -1,7 +1,7 @@
 # Chapter Select Plus: player guide
 
 Chapter Select Plus extends the game's own Chapter Select to the story steps inside each chapter. Pick a chapter, then
-one of its steps, and the story continues from that step with your levels, gear and items. It offers 137 steps across
+one of its steps, and the story continues from that step with your levels, gear and items. It offers 138 steps across
 the 14 chapters, each under the game's own name, summary and picture.
 
 ## Requirements
