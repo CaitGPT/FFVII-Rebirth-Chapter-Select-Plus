@@ -165,7 +165,7 @@ The scope moved as we learned.
 | The director's scope: every official step with a start point, repeats merged | 152 |
 | After testing, and the steps the director left out | 141 |
 | After the director's test of the release candidates | 138 |
-| 1.0.1: the Shinra Manor step whose arrival scene rendered white, left out | 137 |
+| 1.0.1: a Shinra Manor step that started straight in a cutscene, left out | 137 |
 
 Steps left out include those that arrive with no objective, those whose arrival scene never hands back control, those
 whose story moves on by itself, and a few that an offline check of their rows predicted would fail.
