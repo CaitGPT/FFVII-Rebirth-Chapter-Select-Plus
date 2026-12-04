@@ -51,10 +51,12 @@ Each mod folder carries its own `enabled.txt`. Save to a spare slot before you u
 
 Close the game, then delete the two folders and the six `StoryStepsCore_P` and `ChapterSelectPlus_P` files above.
 
-## Known issue
+## Known issues
 
-If a step doesn't load correctly (the party, the story or where you stand looks wrong), choose the same step again
-from Chapter Select.
+- If a step doesn't load correctly (the party, the story or where you stand looks wrong), choose the same step again
+  from Chapter Select.
+- After some steps, the top-left objective notices replay the chapter's earlier objectives for a few minutes. This is
+  harmless and doesn't change your progress.
 
 ## Build from source
 
