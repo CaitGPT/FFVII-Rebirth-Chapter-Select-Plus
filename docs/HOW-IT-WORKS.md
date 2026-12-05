@@ -1,6 +1,6 @@
 # Chapter Select Plus: how it works
 
-The design of Chapter Select Plus 1.0.0 in reference form, for modders. It runs on the Story Steps core 0.3.3
+The design of Chapter Select Plus 1.0.1 in reference form, for modders. It runs on the Story Steps core 0.3.4
 ([CaitGPT/FFVII-Rebirth-Story-Steps](https://github.com/CaitGPT/FFVII-Rebirth-Story-Steps)), which it ships. For the
 story of how each part came about, see [HOW-WE-BUILT-IT.md](HOW-WE-BUILT-IT.md); to install and play, see
 [GUIDE.md](GUIDE.md).
