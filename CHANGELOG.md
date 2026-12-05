@@ -1,11 +1,21 @@
 # Changelog
 
-## 1.0.1 (unreleased)
+## 1.0.1 (2026-12-05)
 
+- **Voices after a step.** After some steps, characters' voices stayed silent until the game was reloaded, while music
+  and sound effects played. The game's sound categories are now reset once as the loading screen lifts.
+- **Temple of the Ancients labyrinth.** The two steps at the start of the labyrinth ("Level 1: maze entrance" and
+  "Level 1: before the gravity switch") left the party standing in open sky. The first maze room now shows, as in the
+  story, and stays after a save and reload.
+- **Step presses.** The Confirm that opens a chapter's steps no longer starts a step by itself, and a step press is no
+  longer now and then taken for a chapter press.
+- **Fewer stalls.** Chapter Select Plus no longer reads the game while Chapter Select sits idle, and the core's checks
+  after a step run on one scheduler.
 - **Step pictures framed by hand.** Each step's picture now centres on its subject in Chapter Select's faded circle;
   four wide group shots keep the whole picture. In 1.0.0 the framing was automatic and some pictures showed little.
 - **One step left out: Chapter 11's "before the Vincent fight".** It started straight in a Shinra Manor cutscene. The
   step before it, "after Cloud rejoins", starts a short walk from the same scene. 137 steps.
+- Requires UE4SS v3, and the Story Steps core 0.3.4, which the zip includes.
 
 ## 1.0.0 (2026-11-30)
 
