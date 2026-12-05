@@ -186,7 +186,7 @@ step is offered.
 ## Which steps are offered
 
 `ChapterSelectPlus\steps.tsv` (`tools/build_steps.py`, from the core's catalogue, `data/vetted.tsv`,
-`data/held.tsv` and `data/merged.tsv`) lists 138 rows, all `vetted`. A row is vetted when one round in the game
+`data/held.tsv` and `data/merged.tsv`) lists 137 rows, all `vetted`. A row is vetted when one round in the game
 passes: the jump from the chapter's start, items and set-up unchanged, progress, the game's objective equal to the
 step's official Story step, the main menu (or, where the story locks it, the player able to move), party distances, a
 test save, and a vanilla Chapter Select back with no crash. Three rounds where the first looked off. A missing reading,
