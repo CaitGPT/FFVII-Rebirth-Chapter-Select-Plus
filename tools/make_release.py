@@ -27,6 +27,8 @@ FINAL FANTASY VII REBIRTH (PC) - restart the story from a step inside a chapter,
 Requirements
 - UE4SS v3 installed in the game (End\\Binaries\\Win64\\ue4ss). On the Epic Games Store build 1.005, also the
   UE4SS fix for that build.
+- On Linux or Steam Deck (Proton), the Steam launch option WINEDLLOVERRIDES="dwmapi.dll=n,b" %command%,
+  so the game loads UE4SS.
 - The native helper (Confirm and Back on the steps page) supports the Epic Games Store and Steam 1.005 builds.
   Without it, Y (pad) or Tab (keyboard) still open and close the steps page.
 
@@ -36,7 +38,8 @@ Install
    It adds End\\Binaries\\Win64\\ue4ss\\Mods\\ChapterSelectPlus, End\\Binaries\\Win64\\ue4ss\\Mods\\StoryStepsCore
    and, in End\\Content\\Paks\\~mods, StoryStepsCore_P and ChapterSelectPlus_P (.pak / .ucas / .utoc each).
 3. If Chapter Select lists every step in one long list, the mod's ue4ss\\Mods folders aren't loaded: check
-   that both folders above are in End\\Binaries\\Win64\\ue4ss\\Mods. Don't start a step from that list.
+   that both folders above are in End\\Binaries\\Win64\\ue4ss\\Mods (on Linux, also the launch option above).
+   Don't start a step from that list.
 
 Use
 - Main menu > Chapter Select. Confirm (pad A, Enter, a click) on a chapter opens its steps; Back (pad B, Esc)
