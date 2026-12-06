@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.2
+
+- **Voices after a step, the remaining cases.** 1.0.1 reset the game's sound categories only when the loading screen
+  lifted in the usual way. The reset now runs once however the cover over a step's load ends, including the fallbacks
+  used when the loading screen can't stay up. A step that starts straight in a scene raises no cover and resets
+  nothing, so the scene's own sound is left alone.
+- **Linux and Steam Deck.** The guide and README now give the Steam launch option the game needs under Proton to load
+  UE4SS, and what a Chapter Select listing every step in one long list means.
+- Requires UE4SS v3, and the Story Steps core 0.3.5, which the zip includes.
+
 ## 1.0.1 (2026-12-05)
 
 - **Voices after a step.** After some steps, characters' voices stayed silent until the game was reloaded, while music
