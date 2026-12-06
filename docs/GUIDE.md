@@ -117,6 +117,7 @@ The mod writes `csp-log.txt` in its folder, and the native helper writes `csp-na
 | A step doesn't load correctly: the party, the story or where you stand looks wrong | Choose the same step again from Chapter Select |
 | "Chapter N's steps open once you hold all of its manuscripts." | Beat that chapter's story bosses on Hard (see the table above) |
 | Confirm on a chapter asks the vanilla questions, but Y or Tab opens its steps | The native helper is off: your game build isn't Epic Games Store or Steam 1.005, `native=0` is set, or `dlls\main.dll` is missing. `csp-native-trace.txt` says which |
+| Chapter Select lists every step in one long list | The mod's `ue4ss\Mods` folders aren't loaded: check where they are. Both `ChapterSelectPlus` and `StoryStepsCore` must be in `End\Binaries\Win64\ue4ss\Mods`. Don't start a step from that list |
 | Neither Confirm nor Y or Tab opens any steps | The mod isn't running. Check both mod folders are in `ue4ss\Mods`, that UE4SS starts, and `csp-log.txt` |
 | "Story Steps data is missing" or "Story Steps data is out of date" | The `StoryStepsCore_P` files are missing or from an older version. Reinstall from the zip |
 | "The game is still busy. Try again in a moment." | Wait a few seconds and choose the step again |
