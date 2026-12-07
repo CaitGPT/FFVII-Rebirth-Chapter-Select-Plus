@@ -35,8 +35,8 @@ The [player guide](docs/GUIDE.md) covers install, use, settings, troubleshooting
 - FINAL FANTASY VII REBIRTH for PC. We tested on the Epic Games Store build 1.005.
 - [RE-UE4SS for FF7 Rebirth](https://www.nexusmods.com/finalfantasy7rebirth/mods/267) (UE4SS v3). On the Epic Games
   Store build 1.005, also the [UE4SS 1.005 Fix](https://www.nexusmods.com/finalfantasy7rebirth/mods/2521).
-- The native helper (Confirm and Back on the steps page) supports the Epic Games Store and Steam 1.005 builds. On
-  other builds it stays off, and Y or Tab still open and close the steps page.
+- The native helper (Confirm and Back on the steps page) finds the game code it needs by name, so it works on any
+  build of the game. If it can't find something, it stays off, and Y or Tab still open and close the steps page.
 
 ## Install
 

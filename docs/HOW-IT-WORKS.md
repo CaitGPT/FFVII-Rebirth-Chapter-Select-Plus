@@ -125,12 +125,12 @@ code. Back is handled by the menu's C++ key handler (`NativeOnKeyDown`, `0x14354
   Commands: hello (protocol version and what the checks proved), mask (chapters with a page), set (Confirm wanted,
   page showing, swallow steps), poll (what was swallowed). Set and poll renew a 1.5 s lease; if Lua stops answering,
   the helper swallows nothing.
-- **Safety.** Every byte it relies on is checked per build at start-up, on UE4SS's thread under `__try`: the PE time
-  stamp and image size, the press thunk, the press, the key handler, `FKeyEvent::GetKey`, `FReply::Handled`, and the
-  vtable slot (at arming, the class default object's vtable pointer must be that vtable). Nothing runs on the game
+- **Safety.** Everything it relies on is found and checked at start-up, on UE4SS's thread under `__try`
+  (`native/src/sites.hpp`): the press thunk, the press, the key handler and its vtable slot, `FKeyEvent::GetKey` and
+  `FReply::Handled`. At arming, the class default object's vtable pointer must be that vtable. Nothing runs on the game
   thread until 10 s after start-up. The vtable slot is the one write to the game's image, compare-exchanged and put
-  back on unload. Any other build is refused and registers nothing.
-- **Builds.** Epic Games Store 1.005 and Steam 1.005; the per-build table and the scanner are in
+  back on unload. If anything is not as expected, the helper registers nothing.
+- **Builds.** Any: everything is found by name, through the address map library (no address table); see
   [native/README.md](../native/README.md).
 
 ## The manuscript lock
