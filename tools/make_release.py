@@ -29,8 +29,8 @@ Requirements
   UE4SS fix for that build.
 - On Linux or Steam Deck (Proton), the Steam launch option WINEDLLOVERRIDES="dwmapi.dll=n,b" %command%,
   so the game loads UE4SS.
-- The native helper (Confirm and Back on the steps page) supports the Epic Games Store and Steam 1.005 builds.
-  Without it, Y (pad) or Tab (keyboard) still open and close the steps page.
+- The native helper (Confirm and Back on the steps page) finds the game code it needs by name, on any build.
+  If it can't, it stays off, and Y (pad) or Tab (keyboard) still open and close the steps page.
 
 Install
 1. Close the game.

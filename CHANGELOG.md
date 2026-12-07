@@ -1,10 +1,10 @@
 # Changelog
 
-## 1.0.3 (unreleased)
+## 1.0.3
 
 - **Native helper on any game build.** The helper now finds the game code it needs by name, through the address map
   library, instead of a table of addresses for the two 1.005 builds. Checked offline on the six Steam builds from
-  January 2025 to 1.005 and on the Epic 1.005 build. Helper 0.2.0.
+  January 2025 to 1.005 and on the Epic 1.005 build, and tested in the game on Epic and Steam 1.005. Helper 0.2.0.
 
 ## 1.0.2
 
