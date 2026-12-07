@@ -220,8 +220,8 @@ automated rounds had not.
 - Some official steps have no start point in the game's tables, so the page doesn't offer them. We added one of our
   own, the Abandoned Dock, at the director's request; building more is left for later.
 - Steps that failed testing are left out rather than offered half-working.
-- We tested on the Epic Games Store build 1.005. The helper also supports the Steam build 1.005; on any other build it
-  stays off.
+- We tested on the Epic Games Store build 1.005. The helper finds the game code by name and was checked offline on
+  the Steam builds from January 2025 to 1.005 and the Epic 1.005 build; it stays off if it can't find something.
 - A very short tap of Y on the pad can be missed. Confirm and Back aren't affected.
 
 ## Credits
