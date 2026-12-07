@@ -73,6 +73,6 @@ whose argument carries CSP's tag; the vtable slot. It reads nothing else and cha
 ## Supported builds
 
 Any build where the search above succeeds. Checked offline on every Steam build from January 2025 to 1.005 and on Epic
-1.005. In game, the 0.1.0 helper was tested on Epic and Steam 1.005; 0.2.0 waits for its game test there.
+1.005. In game, 0.2.0 was tested on Epic and Steam 1.005 (Confirm and Back on the steps page).
 
 A refusal registers nothing: Lua then finds no helper and CSP works with Y / Tab only.
