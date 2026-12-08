@@ -83,8 +83,12 @@ test("results: failures and a locked menu get a message, a clean jump none", fun
     local m = model_module.new(2, fake_steps(3))
     eq(m:result({ok = true, main_menu = "enabled"}), nil)
     assert(m:result({ok = true, main_menu = "locked"}):find("main menu", 1, true))
-    eq(m:result({ok = false, reason = "return_pending"}), model_module.REASONS.return_pending)
-    assert(m:result({ok = false, reason = "something_new"}):find("something_new", 1, true))
+    eq(m:result({ok = false, reason = "return_pending"}), "A Boss Rematch is in progress. Return from it first.")
+    local other = m:result({ok = false, reason = "something_new"})
+    eq(other, "That step couldn't be started. Check where you are before you save.")
+    assert(not other:find("something_new", 1, true), "no raw reason code on screen")
+    eq(m:result({ok = false, reason = "requires_flag_unset"}), model_module.say("requires_flag_unset"))
+    eq(m:result({ok = false, reason = "location_jump_cancelled"}), nil, "backing out says nothing")
     eq(m:choose(0).kind, "close", "OK on a message closes")
 end)
 
@@ -174,7 +178,7 @@ test("menu: a refused check shows the reason", function()
     local g, c = fake_game(), fake_core(nil, "in_battle")
     local m = menu_module.new({game = g, core = c, steps = steps_of(3)})
     m:open(2); g.picked = 1; m:tick(1); g.picked = 0; m:tick(2); m:tick(3)
-    eq(#c.jumps, 0); eq(g.open.body, model_module.REASONS.in_battle); eq(g.paused_flag, true)
+    eq(#c.jumps, 0); eq(g.open.body, "Not during a battle."); eq(g.paused_flag, true)
     g.picked = 0; m:tick(4)
     eq(m:is_open(), false); eq(g.paused_flag, false)
 end)
@@ -182,7 +186,7 @@ test("menu: a locked main menu after the jump is explained", function()
     local g, c = fake_game(), fake_core({ok = true, main_menu = "locked"})
     local m = menu_module.new({game = g, core = c, steps = steps_of(3)})
     m:open(2); g.picked = 1; m:tick(1); g.picked = 0; m:tick(2); m:tick(3)
-    eq(g.open.body, model_module.MENU_LOCKED)
+    eq(g.open.body, "The main menu opens again once you walk on or the next scene or fight has started.")
 end)
 test("menu: B (pressed after being up) goes back", function()
     local g, c = fake_game(), fake_core()
@@ -236,7 +240,7 @@ test("menu from Chapter Select: a chapter with no steps says so; OK closes", fun
     local g, c = fake_game(), fake_core()
     local m = menu_module.new({game = g, core = c, steps = steps_of(0)})
     assert(m:open(1, {location = true, cell = 0}), "opened")
-    eq(g.open.body, string.format(model_module.TEXT.no_steps, 1)); eq(g.open.options[1], model_module.TEXT.ok)
+    eq(g.open.body, "Chapter 1 has no story steps to choose from yet."); eq(g.open.options[1], "OK")
     g.picked = 0; m:tick(1)
     eq(m:is_open(), false); eq(#c.presses, 0, "the chapter isn't pressed")
 end)
@@ -244,15 +248,142 @@ test("menu from Chapter Select: a refused location check shows the reason", func
     local g, c = fake_game(), fake_core(nil, "pak_without_location_rows")
     local m = menu_module.new({game = g, core = c, steps = steps_of(3)})
     m:open(4, {location = true, cell = 3}); g.picked = 1; m:tick(1); g.picked = 0; m:tick(2); m:tick(3)
-    eq(#c.location_jumps, 0); eq(g.open.body, model_module.REASONS.pak_without_location_rows)
+    eq(#c.location_jumps, 0); eq(g.open.body, "Story Steps data is out of date. Reinstall Chapter Select Plus.")
 end)
 
 test("menu: notify shows a message on its own; OK closes it", function()
     local g = fake_game()
     local m = menu_module.new({game = g, core = fake_core(), steps = steps_of(0)})
     assert(m:notify("Chapter 1 has no story steps to choose from yet."))
-    eq(g.open.options[1], model_module.TEXT.ok)
+    eq(g.open.options[1], "OK")
     g.picked = 0; m:tick(1); eq(m:is_open(), false)
+end)
+
+-- language (game_lang.lua; the game asked through a fake GetString) ---------------------------------------------------
+local game_lang = require("game_lang")
+local english_default = model_module.L
+local function with_lang(answers, force, fn)
+    local asked = {}
+    model_module.use(game_lang.new({words = model_module.WORDS, force = force,
+        lookup = function(key) asked[#asked + 1] = key; return answers[key] end}))
+    local ok, err = pcall(fn, asked)
+    model_module.use(english_default)
+    if not ok then error(err, 0) end
+end
+local JA = {
+    [game_lang.PROBE] = "はい",
+    ["$minigame_cardgame_cardbout_cannot_start_yes"] = "ＯＫ",
+    ["$menu_button_guide_00_130_001"] = "<button=cancel> 戻る",
+    ["$menu_mainmenu_0001_0006"] = "CHAPTER SELECT",
+    ["$tutorial_Fld_01_0070"] = "メインメニュー",
+    ["$menu_mainmenu_0003_0012"] = "スキルブック",
+    ["$chapter_number_0004"] = "CHAPTER 4",
+}
+-- 1.0.3's English, byte for byte (the raw-code fallback aside, which 1.0.4 replaces).
+local EN_103 = {
+    ok = "OK",
+    no_steps_4 = "Chapter 4 has no story steps to choose from yet.",
+    locked_4 = "Chapter 4's steps open once you hold all of its manuscripts.",
+    menu_locked = "The main menu opens again once you walk on or the next scene or fight has started.",
+    reasons = {
+        return_pending = "A Boss Rematch is in progress. Return from it first.",
+        pak_missing = "Story Steps data is missing (StoryStepsCore_P). Reinstall Chapter Select Plus.",
+        game_paused = "The game is paused. Close the menu and try again.",
+        in_battle = "Not during a battle.",
+        not_stable = "The game is still busy. Try again in a moment.",
+        no_field_control = "The game is still busy. Try again in a moment.",
+        not_ready = "The game didn't settle after the step started. Check where you are before you save.",
+        start_point_not_loaded = "That step is in another area. It can't be started from here.",
+        wrong_chapter = "Pick this chapter in Chapter Select first.",
+        already_at_step = "You are already at this step.",
+        placed_far_from_start = "The step started, but you weren't placed at its start. Check where you are before you save.",
+        setup_changed = "The step started, but something of yours changed. Please report it.",
+        jump_stalled = "The step didn't finish starting. Check where you are before you save.",
+        no_gather_route = "This step isn't ready yet: it can't bring your party along.",
+        gather_failed = "Your party didn't join you, so the step wasn't started. Use Chapter Select before you save.",
+        party_left_behind = "Your party was left behind. Don't save: use Chapter Select to start the chapter again.",
+        chapter_select_closed = "Open Chapter Select from the main menu first.",
+        pak_without_location_rows = "Story Steps data is out of date. Reinstall Chapter Select Plus.",
+        no_location_jump_row = "Story Steps data is out of date. Reinstall Chapter Select Plus.",
+        location_jump_not_seen = "Chapter Select didn't start the step. Close the menu and try again.",
+        wrong_row_jumped = "A different step started. Use Chapter Select again before you save.",
+        apply_failed = "The step's story state wasn't set. Use Chapter Select again before you save.",
+    },
+}
+local function english_as_103()
+    eq(model_module.say("ok"), EN_103.ok)
+    eq(model_module.say("no_steps", {n = 4}), EN_103.no_steps_4)
+    eq(model_module.say("locked", {n = 4}), EN_103.locked_4)
+    eq(model_module.say("menu_locked"), EN_103.menu_locked)
+    for reason, text in pairs(EN_103.reasons) do eq(model_module.reason_text(reason), text, reason) end
+    eq(model_module.say("back"), "Back")
+end
+test("language: English is 1.0.3's text, byte for byte, with no game word fetched", function()
+    english_as_103() -- before main.lua hands over the game's language (offline: English)
+    with_lang({[game_lang.PROBE] = "Yes"}, nil, function(asked)
+        english_as_103()
+        for _, key in ipairs(asked) do eq(key, game_lang.PROBE, "only the language is asked") end
+    end)
+    with_lang(JA, "en", function(asked)
+        english_as_103(); eq(#asked, 0, "language=en: the game isn't asked")
+    end)
+end)
+test("language: Japanese messages, the game's own words in them", function()
+    with_lang(JA, nil, function()
+        eq(model_module.say("ok"), "ＯＫ"); eq(model_module.say("back"), "戻る", "the button tag goes")
+        eq(model_module.say("locked", {n = 4}), "CHAPTER 4のスキルブックをすべて入手すると、ステップを選べるようになります。")
+        eq(model_module.say("no_steps", {n = 4}), "CHAPTER 4には、まだ選べるステップがありません。")
+        eq(model_module.reason_text("chapter_select_closed"), "先にメインメニューから「CHAPTER SELECT」を開いてください。")
+        eq(model_module.say("menu_locked"), "少し歩くか、次のイベントやバトルが始まると、メインメニューを開けるようになります。")
+        eq(model_module.reason_text("something_new"), "ステップを開始できませんでした。セーブする前に現在地を確認してください。")
+        eq(model_module.reason_text("location_jump_cancelled"), nil)
+        for reason in pairs(EN_103.reasons) do
+            local t = model_module.reason_text(reason)
+            assert(not t:find("[{}]"), reason .. ": a value left unfilled: " .. t)
+            assert(t:find("\227\129[\128-\191]") or t:find("\227\130[\128-\191]") or t:find("\227\131[\128-\191]"),
+                reason .. ": no kana: " .. t)
+        end
+        -- The steps page's notices go through the game's message window with the game's OK.
+        local g = fake_game()
+        local m = menu_module.new({game = g, core = fake_core(), steps = steps_of(0)})
+        assert(m:notify(model_module.say("locked", {n = 4})))
+        eq(g.open.options[1], "ＯＫ"); assert(g.open.body:find("スキルブック", 1, true), g.open.body)
+        g.picked = 0; m:tick(1)
+        m = menu_module.new({game = g, core = fake_core(nil, "requires_flag_unset"), steps = steps_of(3)})
+        m:open(4, {location = true, cell = 3}); g.picked = 1; m:tick(1); g.picked = 0; m:tick(2); m:tick(3)
+        assert(g.open.body:find("デートパートナー", 1, true), g.open.body)
+    end)
+end)
+test("language: Japanese without the game's words falls back to ours; settings choose", function()
+    with_lang({[game_lang.PROBE] = "はい"}, nil, function()
+        eq(model_module.say("ok"), "ＯＫ")
+        eq(model_module.say("locked", {n = 12}), "CHAPTER 12のスキルブックをすべて入手すると、ステップを選べるようになります。")
+        eq(model_module.reason_text("wrong_chapter"), "先に「CHAPTER SELECT」でこの章を選んでください。")
+    end)
+    with_lang({}, "ja", function()
+        eq(model_module.reason_text("in_battle"), "バトル中は使用できません。", "language=ja with a silent game")
+    end)
+    with_lang({}, nil, function() eq(model_module.say("ok"), "OK", "no answer yet: English") end)
+end)
+test("language: other languages keep English sentences and take the game's OK and Back", function()
+    with_lang({[game_lang.PROBE] = "Oui", ["$minigame_cardgame_cardbout_cannot_start_yes"] = "OK",
+               ["$menu_button_guide_00_130_001"] = "<button=cancel> Retour", ["$chapter_number_0004"] = "Chapitre 4"},
+        nil, function()
+        eq(model_module.say("locked", {n = 4}), EN_103.locked_4)
+        eq(model_module.say("back"), "Retour")
+    end)
+end)
+test("language: every word has English and Japanese; every core reason has a sentence", function()
+    for name, w in pairs(model_module.WORDS) do
+        assert(type(w.en) == "string" and w.en ~= "", name .. ": no English")
+        assert(type(w.ja) == "string" and w.ja ~= "", name .. ": no Japanese")
+        local function names(t) local s = {} for v in t:gmatch("{([%w_]+)}") do s[#s + 1] = v end return s end
+        for _, v in ipairs(names(w.en)) do eq(v, "n", name .. ": English takes only {n}") end
+        for _, v in ipairs(names(w.ja)) do
+            assert(v == "n" or v == "chapter" or v == "cs" or v == "main_menu" or v == "manuscripts", name .. ": {" .. v .. "}")
+        end
+    end
+    for reason, word in pairs(model_module.REASONS) do assert(model_module.WORDS[word], reason .. " -> " .. word) end
 end)
 
 -- native helper channel (csp/native.lua; the C++ side is native/src/logic.hpp, tested by native/tests) -------------

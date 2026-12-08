@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.4
+
+- **Japanese.** The mod's messages follow the game's text language (Options > Language Text & Audio). Words the game
+  has (OK, CHAPTER 12, CHAPTER SELECT, the main menu, manuscripts) come from the game itself. The steps page was
+  already in the game's language. English is unchanged. `language=auto` in `settings.txt` (or `en`, `ja`) chooses.
+- **No internal codes on screen.** A step that couldn't start for a reason without its own message showed the core's
+  code, such as "(requires_flag_unset)". Each now has a sentence; Chapter 8 and 12's date steps say that the save has
+  no date partner yet. The code still goes to `csp-log.txt`.
+- The F8 field list, a development path that is off in the release, stays in English.
+
 ## 1.0.3
 
 - **Native helper on any game build.** The helper now finds the game code it needs by name, through the address map
