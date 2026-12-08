@@ -9,7 +9,7 @@
 local MOD_DIR = (debug.getinfo(1, "S").source:match("^@(.*[\\/])[Ss]cripts[\\/]")) or ""
 package.path = MOD_DIR .. "Scripts\\?.lua;" .. MOD_DIR .. "..\\StoryStepsCore\\Scripts\\?.lua;" .. package.path
 
-local VERSION = "1.0.3"
+local VERSION = "1.0.4"
 local CORE_MIN = "0.3.3"
 
 local function log(msg)
@@ -37,6 +37,7 @@ end
 --   debug=1             log the highlighted chapter, the expand key and Chapter Select opening and closing
 --   native=0            don't use the native helper (Confirm and Back stay vanilla; Y / Tab as always)
 --   field_list=1        F8 at a chapter's start opens a step list in the field (development; the older teleport jump)
+--   language=auto       the messages' language: auto (the game's text language), en or ja
 local settings = {}
 for line in ((read(MOD_DIR .. "settings.txt") or "") .. "\n"):gmatch("(.-)\r?\n") do
     local k, v = line:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
@@ -63,6 +64,10 @@ local browse = require("csp.browse").new()
 local page_module = require("csp.steps_page")
 local page = page_module.new()
 local model_module = require("csp.model")
+-- The messages follow the game's text language (Options > Language Text & Audio), asked of the game on first use, on
+-- the game thread; English is shown exactly as written (game_lang.lua).
+model_module.use(require("game_lang").new({words = model_module.WORDS, force = settings.language,
+    log = function(line) log(line) end}))
 local pending_step = nil -- a step row pressed on the steps page, handed to the core on the next tick
 -- With the helper swallowing step presses (protocol 2): the press never reaches the game; the helper's step event
 -- says so, and CSP has the core check the step and press its row itself (a refused step shows only its reason; the
@@ -213,13 +218,13 @@ local function open_page(n, quiet)
     -- (native_tick presses the chapter itself when no page opens); Y / Tab says why.
     if not chapter_unlocked(n) then
         log("expand\tchapter " .. n .. ": locked (" .. manuscripts:missing(n, owned) .. " manuscripts not held)")
-        if not quiet then menu:notify(string.format(model_module.TEXT.locked, n)) end
+        if not quiet then menu:notify(model_module.say("locked", {n = n})) end
         return false
     end
     local count = page:enter(n, n - 1, steps:of(n), core.catalogue)
     if not count then
         log("expand\tchapter " .. n .. ": no steps offered")
-        if not quiet then menu:notify(string.format(model_module.TEXT.no_steps, n)) end
+        if not quiet then menu:notify(model_module.say("no_steps", {n = n})) end
         return false
     end
     browse.hidden = true
@@ -348,7 +353,7 @@ LoopAsync(50, function()
                 for n, start in pairs(starts) do
                     if s.progress == start then
                         if chapter_unlocked(n) then menu:open(n)
-                        else menu:notify(string.format(model_module.TEXT.locked, n)) end
+                        else menu:notify(model_module.say("locked", {n = n})) end
                         return
                     end
                 end

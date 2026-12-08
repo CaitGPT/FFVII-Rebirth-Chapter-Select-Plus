@@ -105,9 +105,10 @@ game starts, so restart the game after a change.
 | `expand_keys` | `Gamepad_FaceButton_Top,Tab` | The keys that open and close the steps page, comma separated: pad buttons by their Unreal name (`Gamepad_FaceButton_Top` is Y), keyboard keys by name |
 | `native` | `1` | `0` ignores the native helper: Confirm and Back stay vanilla, and Y or Tab open and close the page |
 | `debug` | `0` | `1` logs the highlighted chapter, the expand key and Chapter Select opening and closing |
+| `language` | `auto` | The messages' language: `auto` follows the game's text language (Options > Language Text & Audio; English and Japanese), `en` or `ja` chooses one |
 | `show_candidates` | `0` | Development only. Leave it at `0` |
 
-Only `show_candidates` is in the shipped file; add the others as you need them.
+Only `show_candidates` and `language` are in the shipped file; add the others as you need them.
 
 ## Troubleshooting
 

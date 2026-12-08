@@ -35,7 +35,7 @@ function M:open(chapter_no, opts)
     self.location, self.cell = opts.location == true, opts.cell
     self.model = model_module.new(chapter_no, steps, self.location)
     -- From Chapter Select, the expand button on a chapter with nothing to offer says so (the press isn't lost).
-    if #steps == 0 then self.model:message(string.format(model_module.TEXT.no_steps, chapter_no)) end
+    if #steps == 0 then self.model:message(model_module.say("no_steps", {n = chapter_no})) end
     -- Chapter Select already pauses the game.
     if not self.location and not self.game.paused() then self.paused_by_us = self.game.pause(true) end
     self.back_was, self.kb_back = nil, false

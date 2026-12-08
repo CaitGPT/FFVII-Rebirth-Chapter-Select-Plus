@@ -50,6 +50,8 @@ Use
   starts the chapter as vanilla does.
 - Like vanilla Chapter Select, the change is permanent: your save carries on from that step with your levels,
   gear and items. Save to a spare slot first if you want to come back.
+- The messages follow the game's text language (Options > Language Text & Audio): English or Japanese.
+  language=en or language=ja in ChapterSelectPlus\\settings.txt chooses one.
 
 Known issue
 - If a step doesn't load correctly (the party, the story or where you stand looks wrong), choose the same step

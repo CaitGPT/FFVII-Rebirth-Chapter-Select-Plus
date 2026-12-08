@@ -228,9 +228,18 @@ window and starts a step with the core's earlier teleport jump. It is a developm
 page and is off by default; the steps page is the way Chapter Select Plus 1.0.0 is meant to be used, and the path we
 tested for this release.
 
+## Language
+
+The steps page is the game's own list, drawn from game text keys, so it is in every language the game has. The mod's
+own messages (`csp/model.lua`, `WORDS`) follow the game's text language through `game_lang.lua` (copied from the
+FFVII-Modding mod skill): the game's Yes in its Pause menu tells the language, the game's own words (OK, CHAPTER N,
+CHAPTER SELECT, the main menu, manuscripts) are fetched by key, and the rest has an English and a Japanese sentence.
+English is shown as written and nothing is fetched for it. Other languages get the English sentences with the game's
+OK. The F8 field list stays in English.
+
 ## Settings and logs
 
-`settings.txt`: `expand_keys`, `native`, `debug`, `show_candidates`, `field_list` (see the [guide](GUIDE.md#settings)). Logs in the
+`settings.txt`: `expand_keys`, `native`, `debug`, `language`, `show_candidates`, `field_list` (see the [guide](GUIDE.md#settings)). Logs in the
 mod folder: `csp-log.txt` (this mod and the core, prefixed `core:`) and `csp-native-trace.txt` (the helper's start-up,
 the build it recognised or why it refused, arming, the first commands and swallowed presses).
 
