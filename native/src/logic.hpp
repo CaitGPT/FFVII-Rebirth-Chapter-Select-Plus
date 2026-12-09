@@ -15,6 +15,12 @@
 //                                           or 0x400 | cell (a Confirm on that step cell was swallowed: Lua checks the
 //                                           step and presses its row itself, so a step the check refuses never reaches
 //                                           the game's prompts; 2026-11-30, the owner's test)
+//   5 menu   arg: 0                         value: 0 (no Chapter Select menu seen yet: Lua looks itself), 1 (the menu
+//                                           last seen is alive and visible: Chapter Select is open), 2 (it is gone,
+//                                           being destroyed, or hidden: closed). Only with CanMenu (hello). Lua's own
+//                                           look walks the game's object table, 26-49 ms on the game thread every few
+//                                           seconds (felt as a hitch); this one reads one object's header and asks
+//                                           IsVisible, microseconds (1.0.5).
 // After a swallow, further presses are dropped (never handed to vanilla) until Lua's next set, which Lua sends
 // after every event. set and poll renew a lease: the helper swallows nothing unless Lua spoke in the last LeaseMs, so a Lua state that
 // stopped (an error, a reload) leaves the game as vanilla within 1.5 s.
@@ -25,9 +31,9 @@ namespace csp
 {
     constexpr int32_t Tag = 0x43000000, TagMask = int32_t(0xFF000000), Reply = 0x48000000;
     constexpr int32_t Proto = 2;   // 2: the Steps flag and the step event
-    enum Command { Hello = 1, Mask = 2, Set = 3, Poll = 4 };
+    enum Command { Hello = 1, Mask = 2, Set = 3, Poll = 4, Menu = 5 };
     enum Flags : uint32_t { WantConfirm = 1, PageShowing = 2, SwallowSteps = 4 };
-    enum Capabilities : uint32_t { CanConfirm = 1, CanBack = 2 };
+    enum Capabilities : uint32_t { CanConfirm = 1, CanBack = 2, CanMenu = 4 };
     constexpr int32_t NoHello = 0xFFFFF;
     constexpr int32_t ConfirmEvent = 0x100, BackEvent = 0x200, StepEvent = 0x400;
     constexpr int32_t MaxStepCells = 0xFF;   // the cell rides in the event's low byte
@@ -35,6 +41,31 @@ namespace csp
     constexpr int Chapters = 14;
     // The menu's state byte (UEndUserWidget +0x3c8): 1 open, 2 closing (bytes checked in main.cpp).
     constexpr int MenuOpen = 1, MenuClosing = 2;
+    // The menu command's answers.
+    enum MenuAnswer : int32_t { MenuUnknown = 0, MenuShown = 1, MenuGone = 2 };
+    constexpr uint32_t BeginDestroyed = 0x8000, FinishDestroyed = 0x10000;   // EObjectFlags
+
+    // The Chapter Select menu the game last called (its list callbacks or key handler): its address and the header it
+    // had then. The object may since have been destroyed and its memory freed or reused, so it is never used until
+    // the header read now (guarded) matches: the class's vtable, InternalIndex, class and name. Freed memory fails
+    // that (the allocator writes its own data over the vtable; a destroyed object's vtable is UObject's); memory
+    // reused by another Chapter Select menu at the same index and name is a live menu, which is what is asked.
+    struct MenuHeader { uint64_t vptr = 0, cls = 0, name = 0; int32_t index = -1; uint32_t flags = 0; };
+    struct MenuSeen { uint64_t object = 0; MenuHeader header; };
+    inline bool SameLiveMenu(const MenuSeen& seen, bool readOk, const MenuHeader& now)
+    {
+        return seen.object != 0 && readOk && now.vptr == seen.header.vptr && now.cls == seen.header.cls
+            && now.name == seen.header.name && now.index == seen.header.index
+            && (now.flags & (BeginDestroyed | FinishDestroyed)) == 0;
+    }
+    // The answer: nothing seen yet; gone (not the same live object, or the game has marked it unreachable); or by its
+    // visibility (UWidget::IsVisible, asked only of a live menu).
+    inline int32_t MenuAnswerFor(bool seen, bool live, bool unreachable, bool visible)
+    {
+        if(!seen) return MenuUnknown;
+        if(!live || unreachable) return MenuGone;
+        return visible ? MenuShown : MenuGone;
+    }
 
     constexpr int32_t Encode(int cmd, int32_t arg) { return Tag | (cmd << 20) | (arg & 0xFFFFF); }
     constexpr int32_t Answer(int cmd, int32_t value) { return Reply | (cmd << 20) | (value & 0xFFFFF); }
@@ -53,6 +84,7 @@ namespace csp
         Event queue[8]{};
         int head = 0, count = 0;
         uint64_t swallowedConfirms = 0, swallowedBacks = 0;
+        int32_t menuAnswer = MenuUnknown;   // set by main.cpp just before a menu command is answered
 
         bool Fresh(uint64_t now) const { return luaAt != 0 && now >= luaAt && now - luaAt < LeaseMs; }
         void Push(int32_t code, uint64_t now)
@@ -95,6 +127,9 @@ namespace csp
             case Poll:
                 if(helloed) luaAt = now;
                 reply = Answer(Poll, helloed ? Pop(now) : NoHello);
+                return true;
+            case Menu:
+                reply = Answer(Menu, helloed && (caps & CanMenu) ? menuAnswer : NoHello);
                 return true;
             default:
                 return false;   // not a command: leave Abs_Int's own answer

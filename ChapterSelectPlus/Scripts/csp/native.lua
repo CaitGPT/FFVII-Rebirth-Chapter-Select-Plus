@@ -7,10 +7,10 @@ local M = {}
 M.__index = M
 M.PROTO = 2 -- 2: the Steps flag and the step event (the helper must match: logic.hpp Proto)
 M.TAG, M.REPLY = 0x43000000, 0x48000000
-M.HELLO, M.MASK, M.SET, M.POLL = 1, 2, 3, 4
+M.HELLO, M.MASK, M.SET, M.POLL, M.MENU = 1, 2, 3, 4, 5
 M.CONFIRM, M.PAGE, M.STEPS = 1, 2, 4   -- set flags: CSP wants Confirm on a chapter; the steps page is showing;
                                        -- swallow Confirm on the page's step cells (CSP checks, then presses)
-M.CAN_CONFIRM, M.CAN_BACK = 1, 2       -- what the helper's checks proved
+M.CAN_CONFIRM, M.CAN_BACK, M.CAN_MENU = 1, 2, 4 -- what the helper's checks proved (menu: helper 0.3.0, CSP 1.0.5)
 M.CONFIRM_EVENT, M.BACK_EVENT, M.STEP_EVENT = 0x100, 0x200, 0x400
 
 function M.encode(cmd, arg) return M.TAG | (cmd << 20) | ((arg or 0) & 0xFFFFF) end
@@ -42,14 +42,27 @@ function M:hello(mask)
         return false
     end
     if self:request(M.MASK, mask) ~= mask then self.log("native\tmask refused: Y / Tab only"); return false end
-    self.caps, self.available = v & 3, true
-    self.log(string.format("native\thelper ready: Confirm %s, Back %s, chapters 0x%04x",
-        self:can_confirm() and "opens the steps page" or "vanilla", self:can_back() and "returns to the chapters" or "vanilla", mask))
+    self.caps, self.available = v & 7, true
+    self.log(string.format("native\thelper ready: Confirm %s, Back %s, open check %s, chapters 0x%04x",
+        self:can_confirm() and "opens the steps page" or "vanilla", self:can_back() and "returns to the chapters" or "vanilla",
+        self:can_menu() and "by the helper" or "by a look-up", mask))
     return true
 end
 
 function M:can_confirm() return self.available and (self.caps & M.CAN_CONFIRM) ~= 0 end
 function M:can_back() return self.available and (self.caps & M.CAN_BACK) ~= 0 end
+function M:can_menu() return self.available and (self.caps & M.CAN_MENU) ~= 0 end
+
+-- Is Chapter Select open? true or false from the helper, which reads the menu the game last called (microseconds);
+-- nil when it can't say (no helper, an older one, no menu seen yet, no answer), and the caller looks itself (the
+-- core's cs_menu_open, 26-49 ms on the game thread). An unanswered question doesn't turn the helper off.
+function M:menu_open()
+    if not self:can_menu() then return nil end
+    local v = self:request(M.MENU, 0)
+    if v == 1 then return true end
+    if v == 2 then return false end
+    return nil
+end
 -- Whether the helper was last told to swallow step presses.
 function M:swallows_steps() return self.available and self.flags ~= nil and (self.flags & M.STEPS) ~= 0 end
 

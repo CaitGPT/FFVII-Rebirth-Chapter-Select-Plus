@@ -41,7 +41,7 @@
 
 namespace
 {
-    constexpr const char* Version = "0.2.0";
+    constexpr const char* Version = "0.3.0";
     const ULONGLONG startedAt = GetTickCount64();
 
     // ---- where the mod's files are (the folder above dlls/) ----
@@ -197,6 +197,74 @@ namespace
         if(pressDepth > 0) --pressDepth;
     }
 
+    // ---- whether Chapter Select is open (the menu command, 1.0.5) ----
+    // Lua's own look (the core's cs_menu_open) is StaticFindObject on the menu's path, which in UE4SS 3.0.1 walks the
+    // game's whole object table: 26-49 ms on the game thread every few seconds while Chapter Select is open, a hitch
+    // players feel (a player, 2026-12-09). The game calls the menu's list callbacks (highlight, cell set-up, press)
+    // and its key handler as it opens and is used; each notes the menu here. The answer reads that object's header
+    // (guarded) and, while it is the same live menu, asks UWidget::IsVisible, as Lua's look did. Game thread only:
+    // the ProcessEvent callbacks, the key handler and Abs_Int all run there.
+    std::atomic<RC::Unreal::UFunction*> selectFn{nullptr}, setupFn{nullptr};
+    std::atomic<bool> menuFind{false};   // published once the offsets and IsVisible are known
+    RC::Unreal::UFunction* isVisibleFn = nullptr;
+    int32_t isVisibleReturn = 0, isVisibleSize = 0;
+    int32_t flagsAt = -1, indexAt = -1, classAt = -1, nameAt = -1;   // UObjectBase fields, from the default object
+    csp::MenuSeen menuSeen;
+    int32_t lastMenuAnswer = -1;
+    int menuTraces = 0;
+    bool ReadHeader(uintptr_t object, csp::MenuHeader& h)
+    {
+        if(object < 0x10000) return false;
+        __try {
+            h.vptr = *reinterpret_cast<const volatile uint64_t*>(object);
+            h.flags = *reinterpret_cast<const volatile uint32_t*>(object + flagsAt);
+            h.index = *reinterpret_cast<const volatile int32_t*>(object + indexAt);
+            h.cls = *reinterpret_cast<const volatile uint64_t*>(object + classAt);
+            h.name = *reinterpret_cast<const volatile uint64_t*>(object + nameAt);
+            return true;
+        } __except(1) { return false; }
+    }
+    // The game called the menu: keep it (a Chapter Select menu by its vtable, the class's own).
+    void NoteMenu(RC::Unreal::UObject* menu)
+    {
+        if(!menu || indexAt < 0) return;
+        const uintptr_t at = reinterpret_cast<uintptr_t>(menu);
+        csp::MenuHeader h;
+        if(!ReadHeader(at, h) || h.vptr != sites.vtable) return;
+        const bool same = csp::SameLiveMenu(menuSeen, true, h) && menuSeen.object == at;
+        menuSeen = {at, h};   // a new menu, or the same one again (its header read now)
+        if(!same && menuTraces < 64) { ++menuTraces; Trace("menu seen: " + Hex(at) + " index " + std::to_string(h.index)); }
+    }
+    bool AskVisible(RC::Unreal::UObject* menu, bool& visible)
+    {
+        alignas(16) uint8_t parms[64]{};
+        try { menu->ProcessEvent(isVisibleFn, parms); } catch(...) { return false; }
+        visible = parms[isVisibleReturn] != 0;
+        return true;
+    }
+    int32_t MenuNow()
+    {
+        if(!menuSeen.object) return csp::MenuUnknown;
+        csp::MenuHeader now;
+        const bool readOk = ReadHeader(menuSeen.object, now);
+        const bool live = csp::SameLiveMenu(menuSeen, readOk, now);
+        bool unreachable = false, visible = false;
+        if(live) {
+            auto* menu = reinterpret_cast<RC::Unreal::UObject*>(menuSeen.object);
+            try { unreachable = menu->IsUnreachable(); } catch(...) { unreachable = true; }
+            if(!unreachable && !AskVisible(menu, visible)) visible = false;
+        }
+        const int32_t answer = csp::MenuAnswerFor(true, live, unreachable, visible);
+        // A menu once seen and now gone stays "gone" (never "unknown"), so Lua never falls back to its slow look; the
+        // game's next call of a menu notes the new one.
+        if(answer != lastMenuAnswer && menuTraces < 64) {
+            ++menuTraces;
+            Trace(std::string("menu: ") + (answer == csp::MenuShown ? "open" : live ? (unreachable ? "unreachable" : "hidden") : "gone"));
+        }
+        lastMenuAnswer = answer;
+        return answer;
+    }
+
     // ---- the channel: Abs_Int's ProcessEvent ----
     int firstRpcs = 0;
     void AbsPost(void* parms)
@@ -205,14 +273,17 @@ namespace
         int32_t a = 0, reply = 0;
         if(!ReadInt(reinterpret_cast<uintptr_t>(parms) + absArgOffset, a) || (a & csp::TagMask) != csp::Tag) return;
         bool ours = false;
+        // The menu's answer is worked out before the lock: it calls the game (IsVisible).
+        const int32_t menuAnswer = ((a >> 20) & 0xF) == csp::Menu && menuFind.load(std::memory_order_acquire) ? MenuNow() : csp::MenuUnknown;
         {
             std::lock_guard<std::mutex> hold(stateLock);
+            state.menuAnswer = menuAnswer;
             ours = state.Rpc(a, GetTickCount64(), reply);
         }
         if(!ours) return;
         WriteInt(reinterpret_cast<uintptr_t>(parms) + absReturnOffset, reply);
         const int cmd = (a >> 20) & 0xF;
-        if(cmd != csp::Poll && cmd != csp::Set && firstRpcs < 16) { ++firstRpcs; Trace("lua: command " + std::to_string(cmd) + " arg " + Hex(uintptr_t(a & 0xFFFFF)) + " -> " + Hex(uintptr_t(uint32_t(reply)))); }
+        if(cmd != csp::Poll && cmd != csp::Set && cmd != csp::Menu && firstRpcs < 16) { ++firstRpcs; Trace("lua: command " + std::to_string(cmd) + " arg " + Hex(uintptr_t(a & 0xFFFFF)) + " -> " + Hex(uintptr_t(uint32_t(reply)))); }
     }
 
     // ---- Back: the menu's key handler ----
@@ -235,6 +306,7 @@ namespace
     void* KeyDownHook(void* menu, void* reply, const void* geometry, const void* keyEvent)
     {
         try {
+            if(menuFind.load(std::memory_order_acquire)) NoteMenu(reinterpret_cast<RC::Unreal::UObject*>(menu));
             KeyRead k{};
             if(backLive.load(std::memory_order_acquire) && menu && keyEvent
                && ReadKey(menu, keyEvent, sites.virtualBack, k) && k.back != 0 && k.name == k.back) {
@@ -285,6 +357,50 @@ namespace
         if(found != want) { why = "parameters not found"; return false; }
         return true;
     }
+    // The menu command's parts: UObjectBase's field offsets (read from the menu's default object through UE4SS, and
+    // checked against its raw bytes), the list callbacks that note the menu, and UWidget::IsVisible.
+    bool ArmMenu(RC::Unreal::UObject* cdo, std::string& why)
+    {
+        using namespace RC::Unreal;
+        uint64_t vptr = 0;
+        if(!cdo || !Code::Qword(reinterpret_cast<uintptr_t>(cdo), vptr) || vptr != sites.vtable) { why = "the menu's default object is not as expected"; return false; }
+        const uintptr_t base = reinterpret_cast<uintptr_t>(cdo);
+        const auto off = [&](const void* field) { return int32_t(reinterpret_cast<uintptr_t>(field) - base); };
+        // UObjectBase: ObjectFlags, InternalIndex, ClassPrivate, NamePrivate (8 bytes), OuterPrivate. UE4SS 3.0.1's
+        // import library exports the name accessor under another signature, so the name is placed between the two
+        // pointers around it.
+        const int32_t flags = off(&cdo->GetObjectFlags()), cls = off(&cdo->GetClassPrivate()), outer = off(&cdo->GetOuterPrivate());
+        const int32_t index = flags + 4, name = cls + 8;
+        if(outer != cls + 16) { why = "UObject's header is not as expected (class +" + std::to_string(cls) + ", outer +" + std::to_string(outer) + ")"; return false; }
+        int32_t rawIndex = -1; uint64_t rawClass = 0;
+        if(flags < 8 || flags > 0x28 || cls < 8 || cls > 0x28 || name < 8 || name > 0x28 || cls == name || index == cls || index == name
+           || !ReadInt(base + index, rawIndex) || rawIndex != cdo->GetInternalIndex()
+           || !Code::Qword(base + cls, rawClass) || rawClass != reinterpret_cast<uint64_t>(cdo->GetClassPrivate())) {
+            why = "UObject's header is not as expected (flags +" + std::to_string(flags) + ", class +" + std::to_string(cls) + ", name +" + std::to_string(name) + ")";
+            return false;
+        }
+        auto* select = UObjectGlobals::StaticFindObject<UFunction*>(nullptr, nullptr, STR("/Script/EndGame.EndChapterSelectMenu:OnChapterListSelectedIndexChanged"));
+        auto* setup = UObjectGlobals::StaticFindObject<UFunction*>(nullptr, nullptr, STR("/Script/EndGame.EndChapterSelectMenu:OnChapterListSetupItem"));
+        auto* visible = UObjectGlobals::StaticFindObject<UFunction*>(nullptr, nullptr, STR("/Script/UMG.Widget:IsVisible"));
+        if(!select || !setup) { why = "the menu's list callbacks not found"; return false; }
+        if(!visible) { why = "UWidget:IsVisible not found"; return false; }
+        int32_t ret = -1, found = 0;
+        for(auto* field : visible->ForEachProperty()) {
+            if(!field->HasAnyPropertyFlags(CPF_Parm)) continue;
+            ++found;
+            if(field->GetName() == STR("ReturnValue") && field->GetElementSize() == 1 && field->GetOffset_Internal() >= 0) ret = field->GetOffset_Internal();
+        }
+        const int32_t size = visible->GetPropertiesSize();
+        if(found != 1 || ret < 0 || size < 1 || size > 64 || ret >= size) { why = "UWidget:IsVisible's parameters are not as expected"; return false; }
+        flagsAt = flags; indexAt = index; classAt = cls; nameAt = name;
+        isVisibleFn = visible; isVisibleReturn = ret; isVisibleSize = size;
+        selectFn.store(select, std::memory_order_release);
+        setupFn.store(setup, std::memory_order_release);
+        menuFind.store(true, std::memory_order_release);
+        Trace("menu check: header flags +" + std::to_string(flags) + ", index +" + std::to_string(index) + ", class +" + std::to_string(cls)
+              + ", name +" + std::to_string(name) + "; IsVisible return +" + std::to_string(ret) + " of " + std::to_string(size));
+        return true;
+    }
     void Arm()
     {
         using namespace RC::Unreal;
@@ -315,13 +431,16 @@ namespace
             else { keySlotAt = 0; Say("Back stays vanilla: the key handler's vtable slot could not be set"); }
         }
         else Say("Back stays vanilla: EndChapterSelectMenu's default object or vtable not as expected (vptr " + Hex(uintptr_t(vptr)) + ")");
+        if(ArmMenu(cdo, why)) caps |= csp::CanMenu;
+        else Say("Chapter Select's open check stays in Lua: " + why);
         {
             std::lock_guard<std::mutex> hold(stateLock);
             state.caps = caps;
         }
         if(caps & csp::CanConfirm) pressFn.store(press, std::memory_order_release);
         absFn.store(abs, std::memory_order_release);
-        Say(std::string("ready on ") + buildName + ": Confirm " + ((caps & csp::CanConfirm) ? "on" : "off") + ", Back " + ((caps & csp::CanBack) ? "on" : "off"));
+        Say(std::string("ready on ") + buildName + ": Confirm " + ((caps & csp::CanConfirm) ? "on" : "off") + ", Back " + ((caps & csp::CanBack) ? "on" : "off")
+            + ", open check " + ((caps & csp::CanMenu) ? "on" : "off"));
     }
 
     class ChapterSelectPlusNative : public RC::CppUserModBase
@@ -330,8 +449,8 @@ namespace
         ChapterSelectPlusNative()
         {
             ModName = STR("Chapter Select Plus native helper");
-            ModVersion = STR("0.2.0");
-            ModDescription = STR("Confirm opens a chapter's steps page and Back returns to the chapters, for Chapter Select Plus");
+            ModVersion = STR("0.3.0");
+            ModDescription = STR("Confirm opens a chapter's steps page, Back returns to the chapters, and Chapter Select's open check, for Chapter Select Plus");
             ModAuthors = STR("CaitGPT");
         }
         ~ChapterSelectPlusNative() override
@@ -359,9 +478,15 @@ namespace
                   + " / " + std::to_string(RC::Unreal::Hook::StaticStorage::ProcessEventPostCallbacks.size()) + ", room "
                   + std::to_string(RC::Unreal::Hook::StaticStorage::ProcessEventPreCallbacks.capacity()));
             RC::Unreal::Hook::RegisterProcessEventPreCallback([](RC::Unreal::UObject* object, RC::Unreal::UFunction* function, void* parms) {
+                // Three compares per ProcessEvent, until one is the menu's.
                 auto* press = pressFn.load(std::memory_order_acquire);
-                if(!press || function != press) return;   // one compare per ProcessEvent until a Chapter Select press
-                try { PressPre(object, parms); } catch(...) {}
+                if(press && function == press) {
+                    try { if(menuFind.load(std::memory_order_acquire)) NoteMenu(object); PressPre(object, parms); } catch(...) {}
+                    return;
+                }
+                if(function == selectFn.load(std::memory_order_acquire) || function == setupFn.load(std::memory_order_acquire)) {
+                    if(function && menuFind.load(std::memory_order_acquire)) { try { NoteMenu(object); } catch(...) {} }
+                }
             });
             RC::Unreal::Hook::RegisterProcessEventPostCallback([](RC::Unreal::UObject* object, RC::Unreal::UFunction* function, void* parms) {
                 auto* press = pressFn.load(std::memory_order_acquire);
