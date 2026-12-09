@@ -9,7 +9,7 @@
 local MOD_DIR = (debug.getinfo(1, "S").source:match("^@(.*[\\/])[Ss]cripts[\\/]")) or ""
 package.path = MOD_DIR .. "Scripts\\?.lua;" .. MOD_DIR .. "..\\StoryStepsCore\\Scripts\\?.lua;" .. package.path
 
-local VERSION = "1.0.4"
+local VERSION = "1.0.5"
 local CORE_MIN = "0.3.3"
 
 local function log(msg)
@@ -362,16 +362,33 @@ LoopAsync(50, function()
             end
             if browse.active then
                 local tp = os.clock()
-                -- Only to notice Chapter Select closing: each look costs 26-49 ms on the game thread (2026-12-01), so
-                -- only after an input that can close it, and otherwise seldom (csp/schedule.lua).
-                if schedule.menu_check_due(now, last_menu_check, close_input_at, force_menu_check, jump_running) then
+                -- Only to notice Chapter Select closing. The helper answers each tick in microseconds (1.0.5: it reads
+                -- the menu the game last called). Without it, the core's look costs 26-49 ms on the game thread
+                -- (2026-12-01), a hitch players feel (a player, 2026-12-09), so it runs only after an input that can
+                -- close the menu, and otherwise seldom (csp/schedule.lua).
+                local was = chapter_select_open
+                local by_helper = nil
+                if native.available then by_helper = native:menu_open() end
+                if by_helper ~= nil then
+                    chapter_select_open = by_helper
+                    -- debug=1 (game tests): the core's look too, on its usual schedule, and any disagreement logged.
+                    if DEBUG and schedule.menu_check_due(now, last_menu_check, close_input_at, force_menu_check,
+                            jump_running) then
+                        force_menu_check = false
+                        last_menu_check = now
+                        local looked = core.game.cs_menu_open() == true
+                        if looked ~= by_helper then
+                            log("chapter select\tthe helper says open=" .. tostring(by_helper) .. ", the look says open="
+                                .. tostring(looked))
+                        end
+                    end
+                elseif schedule.menu_check_due(now, last_menu_check, close_input_at, force_menu_check, jump_running) then
                     force_menu_check = false
                     last_menu_check = now
-                    local was = chapter_select_open
                     chapter_select_open = core.game.cs_menu_open() == true
-                    if DEBUG and was ~= chapter_select_open then
-                        log("chapter select\topen=" .. tostring(chapter_select_open))
-                    end
+                end
+                if DEBUG and was ~= chapter_select_open then
+                    log("chapter select\topen=" .. tostring(chapter_select_open) .. (by_helper ~= nil and " (helper)" or " (look)"))
                 end
                 prof.open = (os.clock() - tp) * 1000; tp = os.clock()
                 local keys = game.system_keys_down(POLL_KEYS)

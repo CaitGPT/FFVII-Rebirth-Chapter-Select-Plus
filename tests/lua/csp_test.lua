@@ -409,6 +409,8 @@ local function fake_helper(opts)
             return answer(h.helloed and h.flags or 0xFFFFF)
         elseif cmd == 4 then
             return answer(table.remove(h.events, 1) or 0)
+        elseif cmd == 5 and (h.caps & 4) ~= 0 then   -- menu (helper 0.3.0): 0 none seen, 1 open, 2 closed
+            return answer(h.helloed and (h.menu or 0) or 0xFFFFF)
         end
         return a
     end
@@ -449,6 +451,27 @@ test("native: hello sends the mask; set only on change or when forced; poll deco
     eq(native_module.action(ev, true), nil, "a step event is the steps page's, not an open or a back")
     local only_back = native_module.new(fake_helper({caps = 2}).call)
     only_back:hello(0x3FFE); eq(only_back:can_confirm(), false); eq(only_back:can_back(), true)
+end)
+test("native: Chapter Select's open check from the helper (1.0.5), or nil for the caller's own look", function()
+    eq(native_module.encode(5, 0), 0x43500000)
+    local h = fake_helper({caps = 7})
+    local n = native_module.new(h.call)
+    eq(n:menu_open(), nil, "before hello")
+    eq(n:hello(0x3FFE), true); eq(n:can_menu(), true); eq(n:can_confirm(), true); eq(n:can_back(), true)
+    eq(n:menu_open(), nil, "no menu seen yet: look")
+    h.menu = 1; eq(n:menu_open(), true)
+    h.menu = 2; eq(n:menu_open(), false)
+    h.menu = 3; eq(n:menu_open(), nil, "an answer it doesn't know: look")
+    -- an older helper (0.2.0) has no CanMenu: never asked, so Abs_Int is not called for it
+    local old = fake_helper()
+    local o = native_module.new(old.call)
+    o:hello(0x3FFE)
+    local calls = #old.calls
+    eq(o:can_menu(), false); eq(o:menu_open(), nil); eq(#old.calls, calls, "not asked")
+    -- a helper that doesn't answer the menu question stays on for the rest
+    h.call = function(a) if (a >> 20) & 0xF == 5 then return a end return fake_helper({caps = 7}).call(a) end
+    n.call = h.call
+    eq(n:menu_open(), nil); eq(n.available, true)
 end)
 test("native: a helper that stops answering turns it off", function()
     local h = fake_helper()

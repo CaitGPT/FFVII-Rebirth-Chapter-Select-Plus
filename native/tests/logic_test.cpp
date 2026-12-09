@@ -127,6 +127,39 @@ int main()
         CHECK(Call(s, 0x43300000, 6001) == 0x48300000);
         CHECK(Call(s, 0x43400000, 6002) == 0x48400102);
     }
+    {   // menu (1.0.5): only with CanMenu and after hello; the answer main.cpp worked out goes back as it is
+        State s; s.caps = csp::CanConfirm | csp::CanBack | csp::CanMenu;
+        CHECK(Call(s, 0x43500000, 10) == 0x485FFFFF);              // before hello: NoHello
+        CHECK(Call(s, 0x43100002, 10) == 0x48100207);              // hello reports CanMenu
+        s.menuAnswer = csp::MenuShown;  CHECK(Call(s, 0x43500000, 20) == 0x48500001);
+        s.menuAnswer = csp::MenuGone;   CHECK(Call(s, 0x43500000, 30) == 0x48500002);
+        s.menuAnswer = csp::MenuUnknown; CHECK(Call(s, 0x43500000, 40) == 0x48500000);
+        State old; old.caps = csp::CanConfirm | csp::CanBack;     // a helper whose menu check didn't arm
+        Call(old, 0x43100002, 10);
+        old.menuAnswer = csp::MenuShown; CHECK(Call(old, 0x43500000, 20) == 0x485FFFFF);
+        // the menu command doesn't renew the lease
+        CHECK(!s.Fresh(5000));
+    }
+    {   // the same live menu: every header field must match and the object not be destroyed
+        csp::MenuSeen seen{0x1000, {0xAA, 0xC1, 0x77, 42, 0}};
+        csp::MenuHeader h = seen.header;
+        CHECK(csp::SameLiveMenu(seen, true, h));
+        CHECK(!csp::SameLiveMenu(seen, false, h));                 // the read faulted (memory gone)
+        CHECK(!csp::SameLiveMenu(csp::MenuSeen{}, true, h));       // nothing seen
+        auto with = [&](auto f) { csp::MenuHeader x = seen.header; f(x); return csp::SameLiveMenu(seen, true, x); };
+        CHECK(!with([](csp::MenuHeader& x) { x.vptr = 0xBB; }));    // freed: the allocator's data over the vtable
+        CHECK(!with([](csp::MenuHeader& x) { x.index = 43; }));     // another object here
+        CHECK(!with([](csp::MenuHeader& x) { x.cls = 0xC2; }));
+        CHECK(!with([](csp::MenuHeader& x) { x.name = 0x78; }));
+        CHECK(!with([](csp::MenuHeader& x) { x.flags = csp::BeginDestroyed; }));
+        CHECK(!with([](csp::MenuHeader& x) { x.flags = csp::FinishDestroyed; }));
+        CHECK(with([](csp::MenuHeader& x) { x.flags = 0x1; }));    // other flags: still the menu
+        CHECK(csp::MenuAnswerFor(false, false, false, false) == csp::MenuUnknown);
+        CHECK(csp::MenuAnswerFor(true, false, false, true) == csp::MenuGone);
+        CHECK(csp::MenuAnswerFor(true, true, true, true) == csp::MenuGone);
+        CHECK(csp::MenuAnswerFor(true, true, false, false) == csp::MenuGone);
+        CHECK(csp::MenuAnswerFor(true, true, false, true) == csp::MenuShown);
+    }
     std::printf(failures ? "%d failure(s)\n" : "all passed\n", failures);
     return failures ? 1 : 0;
 }
