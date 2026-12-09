@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.5 (unreleased)
+## 1.0.5
 
 - **No hitch every few seconds on Chapter Select.** To notice Chapter Select closing, the mod looked up the menu by
   its path, which walks every object in the game: 26-49 ms on the game thread every few seconds, and every second
