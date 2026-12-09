@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.5 (unreleased)
+
+- **No hitch every few seconds on Chapter Select.** To notice Chapter Select closing, the mod looked up the menu by
+  its path, which walks every object in the game: 26-49 ms on the game thread every few seconds, and every second
+  after Back or Confirm. The native helper now answers instead, from the menu the game itself calls, in microseconds.
+  Without the helper, the old look stays. Helper 0.3.0.
+
 ## 1.0.4
 
 - **Japanese.** The mod's messages follow the game's text language (Options > Language Text & Audio). Words the game
