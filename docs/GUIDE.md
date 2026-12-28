@@ -6,30 +6,33 @@ the 14 chapters, each under the game's own name, summary and picture.
 
 ## Requirements
 
-- FINAL FANTASY VII REBIRTH for PC. We tested on the Epic Games Store build 1.005.
-- [RE-UE4SS for FF7 Rebirth](https://www.nexusmods.com/finalfantasy7rebirth/mods/267) (UE4SS v3), installed in
-  `End\Binaries\Win64\ue4ss`.
-- On the Epic Games Store build 1.005, also the
-  [UE4SS 1.005 Fix](https://www.nexusmods.com/finalfantasy7rebirth/mods/2521) for that build.
-- On Linux or Steam Deck (Proton), the Steam launch option `WINEDLLOVERRIDES="dwmapi.dll=n,b" %command%`, so the game
-  loads UE4SS.
+- FINAL FANTASY VII REBIRTH for PC. We tested on version 1.005, Steam and Epic Games.
+- UE4SS isn't needed. If you use it for other mods, it can stay.
+- On Linux or Steam Deck (Proton), the Steam launch option `WINEDLLOVERRIDES="d3d9=n,b" %command%`, so the game loads
+  the mod. If you already have such an option, add `d3d9=n,b` to it, separated by a semicolon. We haven't tested the mod there.
 - A save with Chapter Select open, and the manuscripts of each chapter whose steps you want (see
   [The manuscript unlock](#the-manuscript-unlock)).
 
-The zip includes a small native helper that makes Confirm and Back work on the steps page. It finds the game code it
-needs by name, so it works on any build of the game. If it can't find something, it stays off, and Y (pad) or Tab
-(keyboard) still open and close the steps page.
+The mod finds the game code it needs by name. If it can't find what Confirm and Back need, those stay vanilla, and Y (pad)
+or Tab (keyboard) still open and close the steps page.
 
 ## Install
 
 1. Close the game.
 2. Extract the zip into the game's folder, the one that holds `End`, keeping the folders. It adds:
-   - `End\Binaries\Win64\ue4ss\Mods\ChapterSelectPlus` (the mod, its native helper `dlls\main.dll`, its settings)
-   - `End\Binaries\Win64\ue4ss\Mods\StoryStepsCore` (the shared Story Steps core the mod runs on)
+   - `End\Binaries\Win64\d3d9.dll`, which starts our mods with the game (the same file in each of them)
+   - `End\Mods\ChapterSelectPlus` and `End\Mods\StoryStepsCore`
    - in `End\Content\Paks\~mods`: `StoryStepsCore_P` and `ChapterSelectPlus_P`, three files each (`.pak`, `.ucas`,
      `.utoc`)
-3. Start the game. Each mod folder has its own `enabled.txt`, so no `mods.txt` line is needed. If your `mods.txt`
-   lists `ChapterSelectPlus : 0` or `StoryStepsCore : 0`, change it to `1`.
+3. Start the game.
+
+**Updating from 1.0.5 or older**, which ran in UE4SS: extract over it and start the game. A message says that the old version is switched
+off now; close the game and start it again. That second start takes over your settings, so only after it delete `ChapterSelectPlus` and
+`StoryStepsCore` in `End\Binaries\Win64\ue4ss\Mods`. Left there, they do nothing.
+
+With [reLink](https://www.nexusmods.com/finalfantasy7rebirth/mods/2635) 2.1 or later, Options > Mods can switch the mod off, from the next
+start on. An older reLink doesn't stop it. The two paks are entries of their own there: switch them off together with the mod, or
+Chapter Select lists every step in one long list.
 
 ## Use it
 
@@ -97,13 +100,13 @@ The vanilla chapter list shows its own manuscript counts; the steps page shows n
 
 ## Settings
 
-`End\Binaries\Win64\ue4ss\Mods\ChapterSelectPlus\settings.txt`, one `key=value` per line. The mod reads it when the
+`End\Mods\ChapterSelectPlus\settings.txt` (made at the first start), one `key=value` per line. The mod reads it when the
 game starts, so restart the game after a change.
 
 | Key | Default | What it does |
 | --- | --- | --- |
 | `expand_keys` | `Gamepad_FaceButton_Top,Tab` | The keys that open and close the steps page, comma separated: pad buttons by their Unreal name (`Gamepad_FaceButton_Top` is Y), keyboard keys by name |
-| `native` | `1` | `0` ignores the native helper: Confirm and Back stay vanilla, and Y or Tab open and close the page |
+| `native` | `1` | `0`: Confirm and Back stay vanilla, and Y or Tab open and close the page |
 | `debug` | `0` | `1` logs the highlighted chapter, the expand key and Chapter Select opening and closing |
 | `language` | `auto` | The messages' language: `auto` follows the game's text language (Options > Language Text & Audio; English and Japanese), `en` or `ja` chooses one |
 | `show_candidates` | `0` | Development only. Leave it at `0` |
@@ -112,29 +115,27 @@ Only `show_candidates` and `language` are in the shipped file; add the others as
 
 ## Troubleshooting
 
-The mod writes `csp-log.txt` in its folder, and the native helper writes `csp-native-trace.txt` beside it. UE4SS writes
-`UE4SS.log` in `End\Binaries\Win64\ue4ss`.
+The mod writes `ChapterSelectPlus.log` in its folder. `End\Mods\RebirthStarter.log` says which of our mods were started.
 
 | What you see | What to do |
 | --- | --- |
 | A step doesn't load correctly: the party, the story or where you stand looks wrong | Choose the same step again from Chapter Select |
 | "Chapter N's steps open once you hold all of its manuscripts." | Beat that chapter's story bosses on Hard (see the table above) |
-| Confirm on a chapter asks the vanilla questions, but Y or Tab opens its steps | The native helper is off: it didn't find the game code it needs, `native=0` is set, or `dlls\main.dll` is missing. `csp-native-trace.txt` says which |
-| Chapter Select lists every step in one long list | The mod's `ue4ss\Mods` folders aren't loaded: check where they are. Both `ChapterSelectPlus` and `StoryStepsCore` must be in `End\Binaries\Win64\ue4ss\Mods`. On Linux or Steam Deck, also check the launch option under Requirements. Don't start a step from that list |
-| Neither Confirm nor Y or Tab opens any steps | The mod isn't running. Check both mod folders are in `ue4ss\Mods`, that UE4SS starts, and `csp-log.txt` |
+| Confirm on a chapter asks the vanilla questions, but Y or Tab opens its steps | The mod didn't find the game code Confirm needs, or `native=0` is set. `ChapterSelectPlus.log` says which |
+| Chapter Select lists every step in one long list, or neither Confirm nor Y or Tab opens any steps | The mod isn't running. Check that `d3d9.dll` is in `End\Binaries\Win64` and both folders are in `End\Mods`, and look at the two logs. On Linux or Steam Deck, also check the launch option under Requirements. Don't start a step from the long list |
 | "Story Steps data is missing" or "Story Steps data is out of date" | The `StoryStepsCore_P` files are missing or from an older version. Reinstall from the zip |
 | "The game is still busy. Try again in a moment." | Wait a few seconds and choose the step again |
 | "The step started, but you weren't placed at its start." or "The step didn't finish starting." | Check where you are before you save; if it looks wrong, choose the step again |
 | "Your party was left behind." | Don't save. Use Chapter Select to start the chapter or the step again |
 
-After changing any of the mod's files, restart the game. Don't use UE4SS's hot reload: it would leave the native
-helper's hooks pointing into a file that has been unloaded.
+After changing any of the mod's files, restart the game.
 
 ## Uninstall
 
 Close the game, then delete:
 
-- `End\Binaries\Win64\ue4ss\Mods\ChapterSelectPlus` and `End\Binaries\Win64\ue4ss\Mods\StoryStepsCore`;
+- `End\Mods\ChapterSelectPlus` and `End\Mods\StoryStepsCore`;
+- `End\Binaries\Win64\d3d9.dll`, if no other of our mods is in `End\Mods`;
 - the six `StoryStepsCore_P` and `ChapterSelectPlus_P` files (`.pak`, `.ucas`, `.utoc`) in `End\Content\Paks\~mods`.
 
 ## Conflicts

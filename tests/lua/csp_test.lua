@@ -386,116 +386,56 @@ test("language: every word has English and Japanese; every core reason has a sen
     for reason, word in pairs(model_module.REASONS) do assert(model_module.WORDS[word], reason .. " -> " .. word) end
 end)
 
--- native helper channel (csp/native.lua; the C++ side is native/src/logic.hpp, tested by native/tests) -------------
-local native_module = require("csp.native")
--- A fake helper speaking the protocol as logic.hpp does (the numbers are the same literals as logic_test.cpp's).
-local function fake_helper(opts)
-    opts = opts or {}
-    local h = {caps = opts.caps or 3, proto = opts.proto or 2, helloed = false, flags = 0, mask = 0, events = {}, calls = {}}
-    function h.call(a)
-        h.calls[#h.calls + 1] = a
-        if opts.absent then return a end           -- no helper: Abs_Int's own answer
-        if opts.raise then error("UE4SS call failed") end
-        local cmd, arg = (a >> 20) & 0xF, a & 0xFFFFF
-        local function answer(v) return 0x48000000 | (cmd << 20) | (v & 0xFFFFF) end
-        if cmd == 1 then
-            h.helloed = arg == 2 and h.caps ~= 0
-            return answer((h.proto << 8) | (h.helloed and h.caps or 0))
-        elseif cmd == 2 then
-            if h.helloed then h.mask = arg & 0x3FFF end
-            return answer(h.helloed and h.mask or 0xFFFFF)
-        elseif cmd == 3 then
-            if h.helloed then h.flags = arg & 7 end
-            return answer(h.helloed and h.flags or 0xFFFFF)
-        elseif cmd == 4 then
-            return answer(table.remove(h.events, 1) or 0)
-        elseif cmd == 5 and (h.caps & 4) ~= 0 then   -- menu (helper 0.3.0): 0 none seen, 1 open, 2 closed
-            return answer(h.helloed and (h.menu or 0) or 0xFFFFF)
-        end
-        return a
+-- Confirm and Back on the menu (csp/presses.lua) ------------------------------------------------------------------
+local presses_module = require("csp.presses")
+local function new_presses()
+    local w = {t = 100, left = 0}
+    w.page, w.browse = page_module.new(), browse_module.new()
+    w.p = presses_module.new{page = w.page, browse = w.browse, now = function() return w.t end,
+        opens = function(n) return n == 2 or n == 10 end, leave_waiting = function() w.left = w.left + 1 end}
+    function w.enter(n)
+        local cat = fake_catalogue({A = {lj_index = 29, title_id = "$a"}, B = {lj_index = 30, title_id = "$b"}})
+        w.page:enter(n, n - 1, {{row = "A"}, {row = "B"}}, cat)
     end
-    return h
+    return w, w.p
 end
-
-test("native: the literal encodings match the helper's", function()
-    eq(native_module.encode(1, 2), 0x43100002); eq(native_module.encode(4, 0), 0x43400000)
-    eq(native_module.encode(2, 0x3FFE), 0x43203FFE); eq(native_module.encode(3, 3), 0x43300003)
+test("presses: Confirm on a chapter with a page is noted and kept from the game; others are vanilla", function()
+    local w, p = new_presses()
+    eq(p:press(4, 1), nil); eq(p:take(), nil)
+    eq(p:press(1, 1), true); eq(p:press(4, 1), true, "dropped until the page is there")
+    local note = p:take(); eq(note.kind, "open"); eq(note.chapter, 2); eq(p:take(), nil)
+    eq(p:press(1, 0), nil, "still opening"); eq(p:press(1, 2), nil, "closing"); eq(p:press(1, nil), nil, "state unknown")
+    eq(p:press(40, 1), nil, "one of the pak's rows")
 end)
-test("native: no helper, an old helper, a refusing helper or a raising call: Y / Tab only", function()
-    for _, opts in ipairs({{absent = true}, {proto = 1}, {caps = 0}, {raise = true}}) do
-        local h = fake_helper(opts)
-        local n = native_module.new(h.call)
-        eq(n:hello(0x3FFE), false); eq(n.available, false)
-        eq(n:sync(true, false), false); eq(n:poll(), nil)
-        local calls = #h.calls
-        eq(n:hello(0x3FFE), false); eq(#h.calls, calls, "hello is tried once")
-    end
+test("presses: on the page a step is noted, the first cell is the chapter; every press ends an earlier wait", function()
+    local w, p = new_presses()
+    w.enter(2)
+    eq(p:press(0, 1), 1); eq(p:press(2, 1), true); eq(p:take().row, "B"); eq(w.left, 2)
+    eq(p:press(1, nil), true, "also when the state can't be read"); p:take()
+    p:pass(function() eq(p:press(30, 1), nil, "the core's own press") end)
+    eq(pcall(p.pass, p, function() error("x") end), false); eq(p.passing, nil)
 end)
-test("native: hello sends the mask; set only on change or when forced; poll decodes events", function()
-    local h = fake_helper()
-    local n = native_module.new(h.call)
-    eq(n:hello(0x3FFE), true); eq(h.mask, 0x3FFE); eq(n:can_confirm(), true); eq(n:can_back(), true)
-    eq(n:sync(true, false), true); eq(h.flags, 1)
-    local calls = #h.calls
-    n:sync(true, false); eq(#h.calls, calls, "unchanged: not sent")
-    n:sync(true, false, true); eq(#h.calls, calls + 1, "forced: sent")
-    n:sync(true, true); eq(h.flags, 3)
-    eq(n:poll(), nil)
-    h.events = {0x105, 0x200}
-    local ev = n:poll(); eq(ev.kind, "confirm"); eq(ev.cell, 5)
-    eq(n:poll().kind, "back")
-    eq(n:swallows_steps(), false)
-    n:sync(true, true, false, true); eq(h.flags, 7); eq(n:swallows_steps(), true)
-    h.events = {0x411}
-    ev = n:poll(); eq(ev.kind, "step"); eq(ev.cell, 17)
-    eq(native_module.action(ev, true), nil, "a step event is the steps page's, not an open or a back")
-    local only_back = native_module.new(fake_helper({caps = 2}).call)
-    only_back:hello(0x3FFE); eq(only_back:can_confirm(), false); eq(only_back:can_back(), true)
+test("presses: the Confirm that opened a page isn't a step press", function()
+    local w, p = new_presses()
+    p:press(9, 1); p:take(); w.enter(10)
+    w.t = w.t + 1; eq(p:press(9, 1), true); eq(p:take(), nil)
+    p:press(1, 1); eq(p:take().row, "A", "another cell is a real press")
+    w, p = new_presses(); p:press(1, 1); p:take(); w.enter(2)
+    w.t = w.t + 2; eq(p:press(1, 1), true); eq(p:take().row, "A", "later it is real")
 end)
-test("native: Chapter Select's open check from the helper (1.0.5), or nil for the caller's own look", function()
-    eq(native_module.encode(5, 0), 0x43500000)
-    local h = fake_helper({caps = 7})
-    local n = native_module.new(h.call)
-    eq(n:menu_open(), nil, "before hello")
-    eq(n:hello(0x3FFE), true); eq(n:can_menu(), true); eq(n:can_confirm(), true); eq(n:can_back(), true)
-    eq(n:menu_open(), nil, "no menu seen yet: look")
-    h.menu = 1; eq(n:menu_open(), true)
-    h.menu = 2; eq(n:menu_open(), false)
-    h.menu = 3; eq(n:menu_open(), nil, "an answer it doesn't know: look")
-    -- an older helper (0.2.0) has no CanMenu: never asked, so Abs_Int is not called for it
-    local old = fake_helper()
-    local o = native_module.new(old.call)
-    o:hello(0x3FFE)
-    local calls = #old.calls
-    eq(o:can_menu(), false); eq(o:menu_open(), nil); eq(#old.calls, calls, "not asked")
-    -- a helper that doesn't answer the menu question stays on for the rest
-    h.call = function(a) if (a >> 20) & 0xF == 5 then return a end return fake_helper({caps = 7}).call(a) end
-    n.call = h.call
-    eq(n:menu_open(), nil); eq(n.available, true)
+test("presses: Back is ours on the page only, and while the key is held", function()
+    local w, p = new_presses()
+    eq(p:back(0, 1), nil); eq(p:back(1, 1), nil)
+    w.enter(2)
+    eq(p:back(0, 2), nil, "closing")
+    eq(p:back(0, 1), true); eq(p:take().kind, "back"); w.page:exit()
+    eq(p:back(1, 1), true, "held"); eq(p:back(0, 1), nil, "pressed again: vanilla")
 end)
-test("native: a helper that stops answering turns it off", function()
-    local h = fake_helper()
-    local n = native_module.new(h.call)
-    n:hello(0x3FFE)
-    n.call = function(a) return a end
-    eq(n:poll(), nil); eq(n.available, false)
-    eq(n:sync(true, true), false)
-end)
-test("native: what an event does depends on the page", function()
-    eq(native_module.action({kind = "confirm", cell = 1}, false), "open")
-    eq(native_module.action({kind = "confirm", cell = 1}, true), nil, "the page already opened")
-    eq(native_module.action({kind = "back"}, true), "back")
-    eq(native_module.action({kind = "back"}, false), nil)
-    eq(native_module.action(nil, true), nil)
-end)
-test("native: the press that opened a page isn't a step press", function()
-    local opened = {cell = 9, at = 100}
-    eq(native_module.is_open_echo(opened, 9, 100.9), true, "the opening Confirm echoed on the page's cell 9")
-    eq(native_module.is_open_echo(opened, 1, 100.9), false, "another cell: a real press")
-    eq(native_module.is_open_echo(opened, 9, 102.4), true, "still inside the window (the build takes 0.7-0.9 s)")
-    eq(native_module.is_open_echo(opened, 9, 103), false, "later: a real press on that cell")
-    eq(native_module.is_open_echo(opened, 9, 99.9), false, "before the page opened")
-    eq(native_module.is_open_echo(nil, 9, 100.9), false, "no page opened by Confirm (Y / Tab, or the mouse)")
+test("presses: the page's cells are drawn and described as their rows", function()
+    local w, p = new_presses()
+    eq(p:setup(1), nil); eq(p:highlight(3), nil); eq(w.browse.cell, 3)
+    w.enter(2)
+    eq(p:setup(1), 29); eq(p:highlight(2), 30); eq(w.browse.cell, 3, "the chapter highlighted before stays known")
 end)
 test("steps page: has_page says which chapters Confirm may open", function()
     local cat = fake_catalogue({A = {lj_index = 29, title_id = "$a"}, D = {lj_index = 32, title_id = ""}})
@@ -522,39 +462,4 @@ test("manuscripts: the shipped table has all 29, in all 14 chapters", function()
     eq(n, 29, "29 Hard manuscripts"); eq(chapters, 14, "every chapter has one")
 end)
 
--- the browse loop's game-thread calls (csp/schedule.lua) ------------------------------------------------------------
-local schedule = require("csp.schedule")
-test("schedule: nothing is queued on the game thread while nothing is open or pending", function()
-    eq(schedule.needs_game_thread({}), false, "idle in any map")
-    eq(schedule.needs_game_thread({menu_open = false, requested = false, browsing = false, pending_step = false}), false,
-        "idle, all false")
-    eq(schedule.needs_game_thread({browsing = true}), true, "Chapter Select followed")
-    eq(schedule.needs_game_thread({menu_open = true}), true, "the step menu or a message")
-    eq(schedule.needs_game_thread({requested = true}), true, "F8")
-    eq(schedule.needs_game_thread({pending_step = true}), true, "a pressed step")
-end)
-test("schedule: main.lua returns before queueing unless schedule says there is work", function()
-    local f = assert(io.open("ChapterSelectPlus/Scripts/main.lua"))
-    local src = f:read("a"); f:close()
-    local loop = src:match("LoopAsync%(50, function%(%)(.-)gate%.run%(")
-    assert(loop, "the browse loop")
-    assert(loop:find("schedule.needs_game_thread", 1, true), "the loop asks schedule.needs_game_thread first")
-    assert(not loop:find("last_idle", 1, true), "no idle pass")
-end)
-test("schedule: Chapter Select is looked at after Back or a press, seldom otherwise", function()
-    local S = schedule
-    eq(S.menu_check_due(10, nil, nil, false, false), true, "the first look")
-    eq(S.menu_check_due(10, 9.9, nil, true, false), true, "forced (a menu has opened)")
-    -- Browsing with no Back or press: highlight moves don't close the menu.
-    eq(S.menu_check_due(12, 10, nil, false, false), false, "2 s after a look, no input")
-    eq(S.menu_check_due(10 + S.MENU_IDLE_CHECK_S, 10, nil, false, false), true, "the idle look")
-    -- Back at 20.2: a look each MENU_CHECK_S for MENU_WATCH_S.
-    eq(S.menu_check_due(20.5, 20, 20.2, false, false), false, "within MENU_CHECK_S of the last look")
-    eq(S.menu_check_due(21.0, 20, 20.2, false, false), true, "a second after the last look")
-    eq(S.menu_check_due(22.5, 21.5, 20.2, false, false), true, "still watching")
-    eq(S.menu_check_due(26, 25, 20.2, false, false), false, "the watch is over")
-    -- A step's jump waiting on the vanilla questions.
-    eq(S.menu_check_due(32, 30, nil, false, true), true, "every JUMP_CHECK_S while jumping")
-    eq(S.menu_check_due(31, 30, nil, false, true), false, "not sooner")
-end)
 return table.concat(results, "\n")

@@ -1,0 +1,9 @@
+{
+  "schema": 2,
+  "id": "caitgpt.chapterSelectPlus",
+  "name": "Chapter Select Plus",
+  "description": "Chapter Select with the story steps inside each chapter. Turning it on or off takes effect at the next start.",
+  "version": "1.1.0",
+  "author": "CaitGPT",
+  "management": { "type": "native", "phase": "preMount", "adapter": "dualMode", "binary": "ChapterSelectPlus-reLink.dll" }
+}

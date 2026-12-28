@@ -33,11 +33,11 @@ int main(int argc, char** argv)
         const std::wstring path(argv[i], argv[i] + std::strlen(argv[i]));
         Image img;
         if(!map_exe(path.c_str(), img)) { std::printf("FAIL %s: cannot map\n", argv[i]); ++failures; continue; }
-        csp_addr::bind_module(reinterpret_cast<uintptr_t>(img.base));
+        rebirth_addr::bind_module(reinterpret_cast<uintptr_t>(img.base));
         csp::Sites s;
         std::string why;
         const bool ok = csp::FindSites(s, why);
-        const auto r = [](uintptr_t a) { return csp_addr::rva_of(a); };
+        const auto r = [](uintptr_t a) { return rebirth_addr::rva_of(a); };
         const uint32_t stamp = Stamp(img.base);
         const Oracle* o = nullptr;
         for(const auto& c : Oracles) if(c.stamp == stamp) o = &c;

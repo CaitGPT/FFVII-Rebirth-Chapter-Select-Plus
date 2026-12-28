@@ -7,7 +7,7 @@ local M = {}
 M.__index = M
 M.BACK_KEYS = {"Gamepad_FaceButton_Right"} -- B on the pad (read by polling)
 -- Esc and Backspace: the keyboard isn't readable by polling while a menu has the focus (2026-11-26), so main.lua
--- binds them (UE4SS RegisterKeyBind) and calls back_key().
+-- binds them and calls back_key().
 M.JUMP_DELAY = 0.5 -- seconds between closing the window (unpausing) and asking the core to jump
 
 function M.new(deps)

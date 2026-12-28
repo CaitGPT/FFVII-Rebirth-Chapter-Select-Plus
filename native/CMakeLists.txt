@@ -1,34 +1,44 @@
 cmake_minimum_required(VERSION 3.22)
-project(ChapterSelectPlusNative LANGUAGES CXX)
-# The address map library (third_party/rebirth_addr, MIT), in its own namespace.
-set(CSP_ADDR_SOURCES third_party/rebirth_addr/rebirth_addr.cpp)
-set(CSP_ADDR_DEFINES REBIRTH_ADDR_NAMESPACE=csp_addr NOMINMAX)
-# The helper's decisions and its code search on their own, with no UE4SS: -DCSP_LOGIC_TESTS_ONLY=ON builds
-# tests/logic_test.cpp and tests/sites_test.cpp (run on exe files) only.
-option(CSP_LOGIC_TESTS_ONLY "Build only the offline tests" OFF)
-if(CSP_LOGIC_TESTS_ONLY)
-    add_executable(logic_test tests/logic_test.cpp)
-    target_compile_features(logic_test PRIVATE cxx_std_20)
-    add_executable(sites_test tests/sites_test.cpp ${CSP_ADDR_SOURCES})
-    target_compile_features(sites_test PRIVATE cxx_std_17)
-    target_compile_definitions(sites_test PRIVATE ${CSP_ADDR_DEFINES})
-    target_include_directories(sites_test PRIVATE third_party/rebirth_addr)
-    return()
+# ChapterSelectPlus.mod.dll. MOD_BASE: the Rebirth mod base (with its lua folder); STORY_STEPS: the Story Steps core's repository.
+project(ChapterSelectPlus LANGUAGES CXX)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
+set(MOD_BASE "" CACHE PATH "the Rebirth mod base")
+set(STORY_STEPS "" CACHE PATH "the Story Steps core")
+file(READ ../ChapterSelectPlus/Scripts/main.lua MAIN_LUA)
+string(REGEX MATCH "local VERSION = (\"[0-9.]+\")" _ "${MAIN_LUA}")
+set(CSP_VERSION ${CMAKE_MATCH_1})
+
+add_subdirectory("${MOD_BASE}" modbase)
+# What talks to the game, on its own, so it also compiles for the offline test without the Lua host
+add_library(csp_parts OBJECT src/menu.cpp "${STORY_STEPS}/native/storysteps_native.cpp")
+target_include_directories(csp_parts PUBLIC src "${STORY_STEPS}/native" "${MOD_BASE}/third_party/lua" PRIVATE "${MOD_BASE}/third_party/rebirth_addr")
+target_compile_options(csp_parts PRIVATE /W4 /permissive-)
+target_link_libraries(csp_parts PUBLIC rebirth_mod_base)
+
+if(EXISTS "${MOD_BASE}/lua/game.cpp")
+    if(NOT TARGET rebirth_lua)
+        add_subdirectory("${MOD_BASE}/lua" modbase_lua)
+    endif()
+    add_library(ChapterSelectPlus SHARED src/mod.cpp)
+    target_compile_definitions(ChapterSelectPlus PRIVATE CSP_VERSION=${CSP_VERSION})
+    target_link_libraries(ChapterSelectPlus PRIVATE csp_parts rebirth_lua)
+    set_target_properties(ChapterSelectPlus PROPERTIES OUTPUT_NAME "ChapterSelectPlus.mod")
+    rebirth_relink_helper(ChapterSelectPlus)   # ChapterSelectPlus-reLink.dll: reLink starts the mod through it
+else()
+    message(WARNING "the mod base has no Lua host yet: only the offline tests are built")
 endif()
-# The mod itself, against the UE4SS 3.0.1 sources and an import library from a 3.0.1 build (as Simulator Stages).
-add_library(ChapterSelectPlusNative SHARED src/main.cpp ${CSP_ADDR_SOURCES})
-target_compile_features(ChapterSelectPlusNative PRIVATE cxx_std_23)
-set_property(TARGET ChapterSelectPlusNative PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
-target_compile_definitions(ChapterSelectPlusNative PRIVATE UE_GAME UE_BUILD_SHIPPING PLATFORM_WINDOWS PLATFORM_MICROSOFT OVERRIDE_PLATFORM_HEADER_NAME=Windows UBT_COMPILED_PLATFORM=Win64 UNICODE _UNICODE NOMINMAX)
-file(GLOB dependency_includes LIST_DIRECTORIES true "${UE4SS_SOURCE}/deps/first/*/include")
-list(FILTER dependency_includes EXCLUDE REGEX "/Unreal/include$")
-target_compile_definitions(ChapterSelectPlusNative PRIVATE ${CSP_ADDR_DEFINES})
-target_include_directories(ChapterSelectPlusNative PRIVATE third_party/rebirth_addr
-    "${UE4SS_SOURCE}/UE4SS/include" ${dependency_includes}
-    "${IMGUI_SOURCE}" "${IMGUI_TEXT_EDIT_SOURCE}"
-    "${UE4SS_SOURCE}/../../header-deps/zydis-v4.1.0/include"
-    "${UE4SS_SOURCE}/../../header-deps/zydis-v4.1.0/dependencies/zycore/include"
-    "${UEPSEUDO_SOURCE}/include" "${UEPSEUDO_SOURCE}/generated_include"
-    "${UEPSEUDO_SOURCE}/include/Unreal" "${UEPSEUDO_SOURCE}/include/Unreal/Core")
-target_link_libraries(ChapterSelectPlusNative PRIVATE "${UE4SS_IMPORT_LIB}")
-set_target_properties(ChapterSelectPlusNative PROPERTIES OUTPUT_NAME main)
+
+# The Lua test: the shipped scripts and these C++ parts in a real Lua, without a game
+file(GLOB LUA_SOURCES "${MOD_BASE}/third_party/lua/*.c")
+set(CPP_LUA)
+foreach(source ${LUA_SOURCES})   # copies, so this target's flags for them don't meet the host's
+    get_filename_component(name ${source} NAME_WE)
+    configure_file(${source} ${CMAKE_CURRENT_BINARY_DIR}/lua_test/${name}.cpp COPYONLY)
+    list(APPEND CPP_LUA ${CMAKE_CURRENT_BINARY_DIR}/lua_test/${name}.cpp)
+endforeach()
+add_executable(parts_test tests/parts_test.cpp ${CPP_LUA})
+set_source_files_properties(${CPP_LUA} PROPERTIES COMPILE_OPTIONS "/W0" COMPILE_DEFINITIONS "_CRT_SECURE_NO_WARNINGS")
+target_link_libraries(parts_test PRIVATE csp_parts)
+add_executable(sites_test tests/sites_test.cpp)
+target_include_directories(sites_test PRIVATE "${MOD_BASE}/third_party/rebirth_addr")
+target_link_libraries(sites_test PRIVATE rebirth_mod_base)

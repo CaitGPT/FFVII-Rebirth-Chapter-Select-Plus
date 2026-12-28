@@ -230,3 +230,12 @@ automated rounds had not.
 - UnrealReZen, which packs the core's data
 - Microsoft's DirectXTex, for the step pictures
 - The Rebirth modding community
+
+## 1.1.0's first game test (2026-12-25)
+
+- **Back stayed vanilla.** The code search runs on a copy of the game's code, so the addresses it returned were in the copy. Translating them
+  to the running game (its base plus the offset) fixed it.
+- **No player character isn't a sign of a jump.** There is none while Chapter Select is open, so the wait for the player's answers ended at
+  once. Backing out of the questions could then bring up a loading screen in the field.
+- **An open question has no time limit.** After five minutes a message covered it. Closing the menu or another press ends the wait instead.
+- Tested on Steam and Epic 1.005: without UE4SS, beside UE4SS 3.0.1 and beside 4.0.0.

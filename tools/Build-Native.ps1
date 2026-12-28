@@ -1,45 +1,26 @@
-param(
-    [Parameter(Mandatory)][string]$BuildDirectory,
-    # Machine paths: a JSON file with CMake, Ue4ssSource, UEPseudoSource, ImguiSource, ImguiTextEditSource and
-    # Ue4ssImportLib (native/build-config.example.json; Simulator Stages' and Junon Colosseum's configs work as they are).
-    [Parameter(Mandatory)][string]$ConfigPath,
-    # Build and run only the offline tests (no UE4SS needed beyond CMake and MSVC).
-    [switch]$TestsOnly,
-    # With -TestsOnly: game exes (ff7rebirth_.exe, any build) to run the helper's code search on, read from disk.
-    [string[]]$GameExe = @()
-)
-# Builds the native helper (Release\main.dll) from native/, at BelowNormal priority (the game may be running).
-# Install it as End\Binaries\Win64\ue4ss\Mods\ChapterSelectPlus\dlls\main.dll. It is tied to UE4SS 3.0.1.
+# Builds ChapterSelectPlus.mod.dll and the offline tests, and runs the tests, at low priority (the game may be running).
+#   tools\Build-Native.ps1 [-Game <ff7rebirth_.exe>, ...]   also runs the code search on those EXE files
+# native\build-config.local.json: {"vcvars": ..., "cmake": ..., "ninja": ..., "mod_base": ..., "story_steps": ...}
+param([string[]]$Game = @())
 $ErrorActionPreference = 'Stop'
-$root = Split-Path $PSScriptRoot -Parent
-try { (Get-Process -Id $PID).PriorityClass = 'BelowNormal' } catch {}   # cmake, MSBuild and cl inherit it
-$config = @{}
-(Get-Content -LiteralPath $ConfigPath -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $config[$_.Name] = $_.Value }
-function Setting([string]$key) {
-    if ($config[$key]) { return [string]$config[$key] }
-    throw "$key is missing from $ConfigPath"
+(Get-Process -Id $PID).PriorityClass = 'Idle'   # the compiler inherits it
+$native = Join-Path (Split-Path $PSScriptRoot -Parent) 'native'
+$config = Get-Content (Join-Path $native 'build-config.local.json') -Raw | ConvertFrom-Json
+$out = Join-Path (Split-Path $native -Parent) 'build\native'
+New-Item -ItemType Directory -Force $out | Out-Null
+$bat = Join-Path $out 'build.bat'
+Set-Content -LiteralPath $bat -Encoding ascii -Value @"
+@echo off
+call "$($config.vcvars)" >nul 2>nul
+"$($config.cmake)" -S "$native" -B "$out" -G Ninja -DCMAKE_MAKE_PROGRAM="$($config.ninja)" -DCMAKE_BUILD_TYPE=Release -DMOD_BASE="$($config.mod_base)" -DSTORY_STEPS="$($config.story_steps)" || exit /b 1
+"$($config.cmake)" --build "$out" -j 4 || exit /b 1
+"@
+& cmd.exe /c $bat
+if ($LASTEXITCODE -ne 0) { throw 'build failed' }
+& "$out\parts_test.exe"
+if ($LASTEXITCODE -ne 0) { throw 'the parts test failed' }
+if ($Game) {
+    & "$out\sites_test.exe" @Game
+    if ($LASTEXITCODE -ne 0) { throw 'the code search failed' }
 }
-$cmakeExe = Setting 'CMake'
-if ($TestsOnly) {
-    & $cmakeExe -S (Join-Path $root 'native') -B $BuildDirectory -G 'Visual Studio 17 2022' -A x64 -DCSP_LOGIC_TESTS_ONLY=ON
-    if ($LASTEXITCODE -ne 0) { throw 'Configure failed' }
-    & $cmakeExe --build $BuildDirectory --config Release
-    if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
-    & (Join-Path $BuildDirectory 'Release\logic_test.exe')
-    if ($LASTEXITCODE -ne 0) { throw 'Logic tests failed' }
-    if ($GameExe.Count) {
-        & (Join-Path $BuildDirectory 'Release\sites_test.exe') @GameExe
-        if ($LASTEXITCODE -ne 0) { throw 'Code search failed on at least one exe' }
-    }
-    return
-}
-& $cmakeExe -S (Join-Path $root 'native') -B $BuildDirectory -G 'Visual Studio 17 2022' -A x64 `
-    "-DUE4SS_SOURCE=$(Setting 'Ue4ssSource')" `
-    "-DUEPSEUDO_SOURCE=$(Setting 'UEPseudoSource')" `
-    "-DIMGUI_SOURCE=$(Setting 'ImguiSource')" `
-    "-DIMGUI_TEXT_EDIT_SOURCE=$(Setting 'ImguiTextEditSource')" `
-    "-DUE4SS_IMPORT_LIB=$(Setting 'Ue4ssImportLib')"
-if ($LASTEXITCODE -ne 0) { throw 'Configure failed' }
-& $cmakeExe --build $BuildDirectory --config Release
-if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
-Get-FileHash -LiteralPath (Join-Path $BuildDirectory 'Release\main.dll') -Algorithm SHA256
+if (Test-Path "$out\ChapterSelectPlus.mod.dll") { Get-FileHash "$out\ChapterSelectPlus.mod.dll" -Algorithm SHA256 | Format-List Hash, Path }

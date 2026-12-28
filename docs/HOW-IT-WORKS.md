@@ -12,18 +12,18 @@ Addresses below are virtual addresses at the exe's preferred base `0x140000000`,
 | Part | Where it installs | What it is |
 | --- | --- | --- |
 | `StoryStepsCore_P` | `End\Content\Paks\~mods` | The core's pak: the step rows in `Chapter`, `ChapterReset` and `StoryJump` |
-| `StoryStepsCore` | `ue4ss\Mods` | The core (UE4SS Lua): the step catalogue (`catalogue.tsv`), the jump, the checks, the loading cover |
-| `ChapterSelectPlus` | `ue4ss\Mods` | This mod (UE4SS Lua): the steps page, the keys, the manuscript lock, the messages |
-| `ChapterSelectPlus\dlls\main.dll` | inside the mod folder | The native helper (UE4SS 3.0.1 C++): Confirm and Back on the steps page |
+| `StoryStepsCore` | `End\Mods` | The core (Lua): the step catalogue (`catalogue.tsv`), the jump, the checks, the loading cover |
+| `ChapterSelectPlus` | `End\Mods` | This mod (Lua): the steps page, the keys, the manuscript lock, the messages |
+| `ChapterSelectPlus.mod.dll` | inside the mod folder | Runs both; holds the C++ parts of the mod (`native/src/menu.cpp`) and of the core |
+| `d3d9.dll` | `End\Binaries\Win64` | The Rebirth mod base's starter: loads each `End\Mods\<folder>\*.mod.dll` |
 | `ChapterSelectPlus_P` | `End\Content\Paks\~mods` | The step pictures, one texture per offered step |
 
-UE4SS 3.0.1 makes a Lua mod and a C++ mod from one folder that holds both `Scripts` and `dlls`, and starts both from the
-same `enabled.txt` line. Removing `dlls` leaves the Lua mod alone; `native=0` in `settings.txt` makes Lua ignore a
-helper that is present.
+The DLL is built on our Rebirth mod base (finding game code and objects, calls, hooks) and its Lua host. Up to 1.0.5 the
+mod ran on UE4SS with a separate C++ helper; [How we built it](HOW-WE-BUILT-IT.md) tells that story.
 
-The core loads as a Lua library inside this mod's own Lua state (`require("storysteps.api")`, minimum version 0.3.3).
-The running `StoryStepsCore` mod only does the start-up duties; a copy that finds an equal or newer version already
-running stays passive.
+The core loads as a Lua library inside this mod's own Lua (`require("storysteps.api")`, minimum version 0.4.0). Each mod
+that ships the core calls `storysteps.running`'s `start()`; the first does the shared start-up duties, the others stay
+passive.
 
 ## The pak: rows the game already knows how to use
 
@@ -97,41 +97,27 @@ on the first step; leaving restores 14 cells with the highlight on the chapter (
 | Input | Read by | On the chapters | On the steps page |
 | --- | --- | --- | --- |
 | Y (pad) | Polling `UEndSystemAPI.IsInputKeyDown` every 50 ms | Opens the page | Returns to the chapters |
-| Tab (keyboard) | A UE4SS key bind (the keyboard can't be polled while a menu has focus) | Opens the page | Returns to the chapters |
-| Confirm (A, Enter, click) | The game; the native helper swallows the press | Opens the page | Starts the highlighted row |
-| Back (B, Esc, right-click) | The game's key handler; the native helper takes it | Leaves Chapter Select (vanilla) | Returns to the chapters |
+| Tab (keyboard) | A key bind (the keyboard can't be polled while a menu has focus) | Opens the page | Returns to the chapters |
+| Confirm (A, Enter, click) | The game; the mod keeps the press from it | Opens the page | Starts the highlighted row |
+| Back (B, Esc, right-click) | The game's key handler; the mod takes it | Leaves Chapter Select (vanilla) | Returns to the chapters |
 
 A keyboard expand press counts for 0.75 s, so a Tab pressed in the field doesn't expand a chapter later. The expand
 keys are set by `expand_keys` in `settings.txt`.
 
-## The native helper
+## The menu's events
 
-Lua can't do either Confirm or Back here. `OnChapterListPressedItem`'s native code (`0x14354b66c`) always opens the
-keep-progress prompt unless the menu's state byte (`+0x3c8`) reads 2 (closing), and a Lua hook can't skip native
-code. Back is handled by the menu's C++ key handler (`NativeOnKeyDown`, `0x143548b0c`), which no hook reaches.
+`native/src/menu.cpp` hands four events of the menu to Lua, which answers at once (`csp/presses.lua`) and does the work in
+its next tick.
 
-- **Confirm on a chapter.** A ProcessEvent pre-callback sets the state byte from 1 to 2 for that one press call and the
-  post-callback sets it back to 1. The press does nothing (no prompt, no prompt sounds); Lua's own hooks still run.
-  Only cells 0-13, only chapters with a page, only while Lua says the page isn't showing.
-- **Confirm on a step (protocol 2).** The helper swallows Confirm on the page's step cells too. Lua then has the core
-  check the step and, if it may start, press the step's row itself with the helper told to let it through. A refused
-  step shows only its reason; the game's questions never open behind it. Cell 0, the chapter's own start, stays
-  vanilla.
-- **Back on the page.** The helper puts its own function in slot 118 of `UEndChapterSelectMenu`'s vtable
-  (`0x1465aecc8`). While the page shows, `Virtual_Back` (and its repeats) answers `FReply::Handled`; every other key
-  event, and Back on the chapters, goes to the game's handler unchanged.
-- **The channel to Lua.** Lua calls `KismetMathLibrary:Abs_Int(A)` on the game thread with a tagged `A`; the helper's
-  post-callback overwrites the return value. With no helper, `Abs_Int` returns `A`, which Lua reads as "no helper".
-  Commands: hello (protocol version and what the checks proved), mask (chapters with a page), set (Confirm wanted,
-  page showing, swallow steps), poll (what was swallowed). Set and poll renew a 1.5 s lease; if Lua stops answering,
-  the helper swallows nothing.
-- **Safety.** Everything it relies on is found and checked at start-up, on UE4SS's thread under `__try`
-  (`native/src/sites.hpp`): the press thunk, the press, the key handler and its vtable slot, `FKeyEvent::GetKey` and
-  `FReply::Handled`. At arming, the class default object's vtable pointer must be that vtable. Nothing runs on the game
-  thread until 10 s after start-up. The vtable slot is the one write to the game's image, compare-exchanged and put
-  back on unload. If anything is not as expected, the helper registers nothing.
-- **Builds.** Any: everything is found by name, through the address map library (no address table); see
-  [native/README.md](../native/README.md).
+- **A row is filled, a row is highlighted** (`OnChapterListSetupItem`, `OnChapterListSelectedIndexChanged`). On the steps
+  page Lua answers with the pak row the cell stands for, and the game draws that row and its panel.
+- **Confirm** (`OnChapterListPressedItem`). On a chapter with a page, and on a step, the game's function is not called:
+  Lua opens the page, or has the core check the step and then press the step's own row. A refused step shows only its
+  reason. Cell 0, the chapter's own start, goes to the game as the chapter. The menu's state byte must read 1 (open).
+- **Back.** `UEndChapterSelectMenu`'s key handler is replaced in its vtable. While the page shows, `Virtual_Back` answers
+  `FReply::Handled`; every other key, and Back on the chapters, goes to the game's handler unchanged.
+- **When something isn't as expected.** `native/src/sites.hpp` finds and checks the code for Confirm and Back at start-up,
+  by name, on any build. Without it both stay vanilla. If the list's events can't all be watched, no steps are offered.
 
 ## The manuscript lock
 
@@ -212,14 +198,9 @@ Left out (`data/held.tsv`), among others:
 
 Developer test rows and rows with no official step name are not offered.
 
-## Running on the game thread
+## Timing
 
-- **Start-up gate** (`game_thread_gate.lua`): no game-thread call until the game first possesses a pawn. A call queued
-  while mods start stopped another of our mods' games under Proton.
-- **One call at a time.** Each `ExecuteInGameThread` makes a new Lua thread in UE4SS's unlocked `lua_instances` map;
-  too many at once have crashed the game. A call that never finished stops counting after 2 s.
-- **Ticks.** 50 ms while Chapter Select or the step list is open, 200 ms otherwise. A tick over 15 ms is logged as
-  `slow tick` with its parts.
+Everything runs on the game's thread. One tick every 50 ms; while Chapter Select is closed it reads nothing.
 
 ## The field list (F8)
 
@@ -239,30 +220,26 @@ OK. The F8 field list stays in English.
 
 ## Settings and logs
 
-`settings.txt`: `expand_keys`, `native`, `debug`, `language`, `show_candidates`, `field_list` (see the [guide](GUIDE.md#settings)). Logs in the
-mod folder: `csp-log.txt` (this mod and the core, prefixed `core:`) and `csp-native-trace.txt` (the helper's start-up,
-the build it recognised or why it refused, arming, the first commands and swallowed presses).
+`settings.txt`: `expand_keys`, `native`, `debug`, `language`, `show_candidates`, `field_list` (see the [guide](GUIDE.md#settings)). The log in
+the mod folder is `ChapterSelectPlus.log` (this mod, and the core prefixed `core:`).
 
 ## Building
 
-- **Lua tests:** `python -m pip install lupa`, then `python tests/run_tests.py` (compiles every Lua file with Lua 5.4 and
-  runs `tests/lua/csp_test.lua` with a fake game and core).
+- **Lua tests:** `python -m pip install lupa`, then `python tests/run_tests.py` (compiles every Lua file with Lua 5.4,
+  tests the parts, and runs the whole mod with the real core over a stand-in game).
 - **Steps list:** `tools/build_steps.py`; manuscripts: `tools/build_manuscripts.py`.
-- **Native helper:** Visual Studio 2022 (C++), CMake, the RE-UE4SS 3.0.1 sources and an import library from a 3.0.1
-  build. Copy `native/build-config.example.json` to `native/build-config.local.json`, then
-  `tools/Build-Native.ps1 -BuildDirectory <folder> -ConfigPath native/build-config.local.json`; `-TestsOnly` builds and
-  runs the logic tests alone.
+- **The DLL:** Visual Studio 2022 (C++), CMake, Ninja, the Rebirth mod base and the core's repository. Name them in
+  `native/build-config.local.json` (see `tools/Build-Native.ps1`), then run that script; `-Game <ff7rebirth_.exe>` also
+  checks the code search on a game file.
 - **The core's pak:** in the core's repository, `tools/build_pak_spec.py` from your own export of the Resident tables,
   then `tools/Build-Pak.ps1` (our data-table builder and UnrealReZen).
 - **Pictures:** `tools/make_billboards.py`, then `tools/Build-Billboards.ps1`.
 - **Release:** `tools/make_release.py --version <v>` builds the zip from committed files (both repositories must be
-  clean), the tested pak and the helper DLL, with a manifest of every file's SHA-256 and both commits.
+  clean), the tested pak and the DLLs, with a manifest of every file's SHA-256 and both commits.
 
 ## Limits
 
 - Pad buttons for the expand key are polled every 50 ms; a very short tap of Y can be missed. Confirm and Back come
   through the game and aren't affected.
 - The pointer doesn't move the highlight, as in vanilla Chapter Select.
-- UE4SS 3.0.1 can't remove a ProcessEvent callback, so its hot reload of C++ mods would leave the helper's callbacks
-  pointing into an unloaded DLL. Restart the game instead.
 - A step that doesn't load correctly can be chosen again from Chapter Select.

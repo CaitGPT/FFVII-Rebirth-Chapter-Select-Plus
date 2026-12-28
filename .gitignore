@@ -6,3 +6,5 @@ build/
 *.utoc
 native/build-config.local.json
 csp-native-trace.txt
+ChapterSelectPlus/ChapterSelectPlus.log
+ChapterSelectPlus/settings.txt

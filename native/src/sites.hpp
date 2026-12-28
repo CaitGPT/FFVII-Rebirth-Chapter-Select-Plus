@@ -1,5 +1,5 @@
 // Where the helper's game code is, found at start-up on any build of the game, by name: no address is written here.
-// Plain C++ over the address map library (third_party/rebirth_addr, built as csp_addr), so tests/sites_test.cpp runs
+// Plain C++ over the address map library (the Rebirth mod base's copy), so tests/sites_test.cpp runs
 // the same code on exe files offline. It reads the exe image only (code and .rdata) and writes nothing.
 //
 //   1. The class by the name it registers, EndChapterSelectMenu: its vtable (from its constructor) and its natives
@@ -34,7 +34,7 @@ namespace csp
     {
         inline bool Read(uintptr_t at, void* out, size_t n)
         {
-            if(!csp_addr::rva_of(at) || !csp_addr::rva_of(at + n - 1)) return false;
+            if(!rebirth_addr::rva_of(at) || !rebirth_addr::rva_of(at + n - 1)) return false;
             std::memcpy(out, reinterpret_cast<const void*>(at), n);
             return true;
         }
@@ -54,7 +54,7 @@ namespace csp
         {
             int n = 0;
             for(size_t i = 0; i < span; ++i)
-                if(csp_addr::pattern_at(from + i, pattern) && n++ == 0) first = from + i;
+                if(rebirth_addr::pattern_at(from + i, pattern) && n++ == 0) first = from + i;
             return n;
         }
         // The handler's whole body is about 0x119 bytes; it is searched up to this far.
@@ -62,7 +62,7 @@ namespace csp
         inline bool IsKeyDown(uintptr_t fn, uint32_t stateOffset, uintptr_t handled, Sites& s)
         {
             // prologue: mov rax, rsp; save rbx, rbp, rsi, rdi; push r14
-            if(!csp_addr::pattern_at(fn, "48 8B C4 48 89 58 08 48 89 68 10 48 89 70 18 48")) return false;
+            if(!rebirth_addr::pattern_at(fn, "48 8B C4 48 89 58 08 48 89 68 10 48 89 70 18 48")) return false;
             // GetKey(event, &key) and at once: mov r8, [rip+Virtual_Back]; cmp [rax], r8; jne
             uintptr_t at = 0;
             if(FindIn(fn, 0x60, "E8 ?? ?? ?? ?? 4C 8B 05 ?? ?? ?? ?? 4C 39 00 75", at) != 1) return false;
@@ -90,10 +90,10 @@ namespace csp
     {
         using namespace detail;
         s = Sites{};
-        const auto cls = csp_addr::class_sites("EndChapterSelectMenu");
-        if(!cls) { why = std::string("class EndChapterSelectMenu: ") + csp_addr::status_name(cls.status) + " (" + cls.detail + ")"; return false; }
+        const auto cls = rebirth_addr::class_sites("EndChapterSelectMenu");
+        if(!cls) { why = std::string("class EndChapterSelectMenu: ") + rebirth_addr::status_name(cls.status) + " (" + cls.detail + ")"; return false; }
         if(!cls.vtable) { why = "EndChapterSelectMenu's vtable not found in its constructor"; return false; }
-        const auto thunk = csp_addr::native(cls, "OnChapterListPressedItem");
+        const auto thunk = rebirth_addr::native(cls, "OnChapterListPressedItem");
         if(!thunk) { why = std::string("OnChapterListPressedItem's exec thunk: ") + thunk.detail; return false; }
         s.vtable = cls.vtable;
         s.pressThunk = thunk.exec;
@@ -104,22 +104,22 @@ namespace csp
         uintptr_t tail = 0;
         if(!FindIn(s.pressThunk, 0x200, "48 8B CE 8B 54 24 ?? 40 0F 95 C7 48 01 7B 20 E8", tail)) { why = "press thunk: no call of the press shape"; return false; }
         s.pressCall = tail + 15;
-        if(!csp_addr::pattern_at(s.pressCall + 5, "48 8B 5C 24 ?? 48 8B 74 24 ?? 48 83 C4 ?? 5F C3")) { why = "press thunk: more code after the press"; return false; }
+        if(!rebirth_addr::pattern_at(s.pressCall + 5, "48 8B 5C 24 ?? 48 8B 74 24 ?? 48 83 C4 ?? 5F C3")) { why = "press thunk: more code after the press"; return false; }
         s.press = Rel32(s.pressCall, 1, 5);
-        if(!csp_addr::pattern_at(s.press, "B8 28 00 00 00 E8 ?? ?? ?? ?? 48 2B E0 80 B9")
-           || !csp_addr::pattern_at(s.press + 0x0D, "80 B9 ?? ?? 00 00 02 74 05 E8 ?? ?? ?? ?? 48 83")
-           || !csp_addr::pattern_at(s.press + 0x1B, "48 83 C4 28 C3")) { why = "press at " + Hex(s.press) + ": not the shape expected"; return false; }
+        if(!rebirth_addr::pattern_at(s.press, "B8 28 00 00 00 E8 ?? ?? ?? ?? 48 2B E0 80 B9")
+           || !rebirth_addr::pattern_at(s.press + 0x0D, "80 B9 ?? ?? 00 00 02 74 05 E8 ?? ?? ?? ?? 48 83")
+           || !rebirth_addr::pattern_at(s.press + 0x1B, "48 83 C4 28 C3")) { why = "press at " + Hex(s.press) + ": not the shape expected"; return false; }
         if(!Read(s.press + 0x0F, &s.stateOffset, 4) || s.stateOffset < 0x30 || s.stateOffset > 0x1000) { why = "press: state offset"; return false; }
 
         // 3. the key handler: its vtable slot
-        const auto handled = csp_addr::resolve("ue.FReply.Handled");
-        if(!handled) { why = std::string("ue.FReply.Handled: ") + csp_addr::status_name(handled.status) + " (" + handled.detail + ")"; return false; }
+        const auto handled = rebirth_addr::resolve("ue.FReply.Handled");
+        if(!handled) { why = std::string("ue.FReply.Handled: ") + rebirth_addr::status_name(handled.status) + " (" + handled.detail + ")"; return false; }
         s.replyHandled = handled.address;
-        if(!csp_addr::pattern_at(s.replyHandled, "33 C0 C6 01 01 48 89 41 08 48 89 41 10 88 41 20")) { why = "FReply::Handled: not the leaf expected"; return false; }
+        if(!rebirth_addr::pattern_at(s.replyHandled, "33 C0 C6 01 01 48 89 41 08 48 89 41 10 88 41 20")) { why = "FReply::Handled: not the leaf expected"; return false; }
         int found = 0;
         for(int slot = 0; slot < 400; ++slot) {
             uint64_t fn = 0;
-            if(!Read(s.vtable + uintptr_t(slot) * 8, &fn, 8) || !csp_addr::rva_of(uintptr_t(fn))) break;   // past the vtable
+            if(!Read(s.vtable + uintptr_t(slot) * 8, &fn, 8) || !rebirth_addr::rva_of(uintptr_t(fn))) break;   // past the vtable
             Sites probe = s;
             if(IsKeyDown(uintptr_t(fn), s.stateOffset, s.replyHandled, probe)) {
                 if(found++ == 0) { s.keyDown = probe.keyDown; s.getKey = probe.getKey; s.virtualBack = probe.virtualBack; s.keySlot = slot; }
@@ -129,8 +129,8 @@ namespace csp
         if(!s.keyDown) { why = "no slot of EndChapterSelectMenu's vtable holds the key handler"; return false; }
 
         // 4. GetKey copies the key: FName from event+0x18, details from +0x20 and +0x28
-        if(!csp_addr::pattern_at(s.getKey, "48 8B 41 18 48 89 02 48 8B 41 20 48 89 42 08 48")) { why = "FKeyEvent::GetKey at " + Hex(s.getKey) + ": not the copy expected"; return false; }
-        if(!csp_addr::rva_of(s.virtualBack)) { why = "Virtual_Back global outside the image"; return false; }
+        if(!rebirth_addr::pattern_at(s.getKey, "48 8B 41 18 48 89 02 48 8B 41 20 48 89 42 08 48")) { why = "FKeyEvent::GetKey at " + Hex(s.getKey) + ": not the copy expected"; return false; }
+        if(!rebirth_addr::rva_of(s.virtualBack)) { why = "Virtual_Back global outside the image"; return false; }
         return true;
     }
 }

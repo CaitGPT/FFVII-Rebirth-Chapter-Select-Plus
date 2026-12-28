@@ -32,24 +32,33 @@ The [player guide](docs/GUIDE.md) covers install, use, settings, troubleshooting
 
 ## Requirements
 
-- FINAL FANTASY VII REBIRTH for PC. We tested on the Epic Games Store build 1.005.
-- [RE-UE4SS for FF7 Rebirth](https://www.nexusmods.com/finalfantasy7rebirth/mods/267) (UE4SS v3). On the Epic Games
-  Store build 1.005, also the [UE4SS 1.005 Fix](https://www.nexusmods.com/finalfantasy7rebirth/mods/2521).
-- The native helper (Confirm and Back on the steps page) finds the game code it needs by name, so it works on any
-  build of the game. If it can't find something, it stays off, and Y or Tab still open and close the steps page.
+- FINAL FANTASY VII REBIRTH for PC. We tested on version 1.005, Steam and Epic Games.
+- Nothing else. UE4SS isn't needed; it and the mods that use it can stay.
+- The mod finds the game code it needs by name. If it can't find what Confirm and Back need, those stay vanilla, and Y or
+  Tab still open and close the steps page.
 
 ## Install
 
 1. Close the game.
 2. Extract the release zip into the game's folder (the one that holds `End`), keeping the folders. It adds:
-   - `End\Binaries\Win64\ue4ss\Mods\ChapterSelectPlus` and `End\Binaries\Win64\ue4ss\Mods\StoryStepsCore`
+   - `End\Binaries\Win64\d3d9.dll`, which starts our mods with the game (the same file in each of them)
+   - `End\Mods\ChapterSelectPlus` and `End\Mods\StoryStepsCore`
    - in `End\Content\Paks\~mods`: `StoryStepsCore_P` and `ChapterSelectPlus_P` (`.pak`, `.ucas` and `.utoc` each)
 
-Each mod folder carries its own `enabled.txt`. Save to a spare slot before you use a step, if you want to come back.
+**Updating from 1.0.5 or older**, which ran in UE4SS: extract over it and start the game. A message says that the old version is switched
+off now; close the game and start it again. That second start takes over your settings, so only after it delete `ChapterSelectPlus` and
+`StoryStepsCore` in `End\Binaries\Win64\ue4ss\Mods`. Left there, they do nothing.
+
+With [reLink](https://www.nexusmods.com/finalfantasy7rebirth/mods/2635) 2.1 or later, Options > Mods can switch the mod off, from the next
+start on. An older reLink doesn't stop it. The two paks are entries of their own there: switch them off together with the mod, or
+Chapter Select lists every step in one long list.
+
+Save to a spare slot before you use a step, if you want to come back.
 
 ## Uninstall
 
 Close the game, then delete the two folders and the six `StoryStepsCore_P` and `ChapterSelectPlus_P` files above.
+Leave `d3d9.dll` if another of our mods uses it.
 
 ## Known issues
 
@@ -60,10 +69,10 @@ Close the game, then delete the two folders and the six `StoryStepsCore_P` and `
 
 ## Build from source
 
-This repository holds no game files. Chapter Select Plus is a UE4SS Lua mod, a small UE4SS C++ helper (`native/`)
+This repository holds no game files. Chapter Select Plus is Lua run by one DLL (`native/`, on our Rebirth mod base)
 and a pak of step pictures made from the game's own Story pictures; the step rows are built by the
 [Story Steps core](https://github.com/CaitGPT/FFVII-Rebirth-Story-Steps) from your own copy of the game's tables.
-`tools/make_release.py` lays out the release zip from committed files, the tested pak and the helper DLL.
+`tools/make_release.py` lays out the release zip from committed files, the tested pak and the DLLs.
 [How it works](docs/HOW-IT-WORKS.md) lists the parts and the build steps. Offline tests:
 `python -m pip install lupa`, then `python tests/run_tests.py`.
 
@@ -76,7 +85,8 @@ and a pak of step pictures made from the game's own Story pictures; the step row
 
 ## Credits
 
-- [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) and the FF7 Rebirth build of it on Nexus Mods
+- [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS), which versions up to 1.0.5 ran on
+- [Lua](https://www.lua.org)
 - UnrealReZen, which packs the Story Steps core's pak
 - Microsoft's DirectXTex (`texconv`), for the step pictures
 - The Rebirth modding community

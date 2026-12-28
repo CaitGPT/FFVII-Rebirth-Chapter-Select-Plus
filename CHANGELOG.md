@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0
+
+- **No UE4SS needed.** The mod starts by itself from `End\Mods` and runs beside UE4SS and its mods. An installed older
+  version is switched off, and its settings are taken over.
+- With reLink 2.1 or later, the mod can be switched off in Options > Mods, from the next start on. Without reLink it starts by itself as before.
+- **No frame rate drop while a step starts.** Until the party had caught up, the mod kept searching the whole game: on 1.0.5 about 21 fps
+  instead of 30, with a stall of about 0.4 s every second, for 12 s after arriving. The steps page opens in about 0.01 s instead of 1 s.
+- Confirm and Back on the steps page no longer need a separate helper file.
+- **Backing out of a step's questions no longer starts it later.** Leaving Chapter Select after cancelling a step could bring up a
+  loading screen or "The step didn't finish starting", and so could a few minutes on the questions.
+- The game's own loading can get stuck, rarely, on a black screen. The mod repairs that fault on game version 1.005.
+- Before a step starts, the mod checks that Chapter Select's row is that step's own, by name.
+
 ## 1.0.5
 
 - **No hitch every few seconds on Chapter Select.** To notice Chapter Select closing, the mod looked up the menu by

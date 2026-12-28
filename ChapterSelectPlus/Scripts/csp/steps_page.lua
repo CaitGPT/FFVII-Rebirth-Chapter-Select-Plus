@@ -25,7 +25,7 @@ local function rows_for(chapter_cell, offered, catalogue)
     return rows
 end
 
--- True when the chapter would get a page (at least one step besides its start): the native helper's Confirm opens
+-- True when the chapter would get a page (at least one step besides its start): Confirm opens
 -- only those; the others keep vanilla Confirm.
 function M.has_page(offered, catalogue) return #rows_for(0, offered, catalogue) >= 2 end
 
